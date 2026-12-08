@@ -67,15 +67,29 @@
                                       (with-handlers ([exn? (lambda (e) (hasheq))])
                                         (call-with-input-file STATE read-json))
                                       (hasheq)))])]
-      [else (json-response (hasheq 'ok #f 'error "not found") 404)])))
+      [(and (pair? path) (equal? (car path) "api")) (json-response (hasheq 'ok #f 'error "not found") 404)]
+      [else (serve-static path)])))
+
+(define MIME (hash "html" #"text/html; charset=utf-8" "js" #"text/javascript; charset=utf-8"
+                   "css" #"text/css; charset=utf-8" "json" #"application/json" "svg" #"image/svg+xml"
+                   "png" #"image/png" "ico" #"image/x-icon"))
+(define (serve-static path)
+  (define parts (filter (lambda (p) (and (string? p) (not (member p '("" "." ".."))))) path))
+  (define f (apply build-path PUBLIC (if (null? parts) '("index.html") parts)))
+  (cond
+    [(file-exists? f)
+     (define ext (let ([m (regexp-match #rx"[.]([^.]+)$" (path->string f))]) (if m (cadr m) "")))
+     (response/full 200 #"OK" (current-seconds) (hash-ref MIME ext #"application/octet-stream")
+                    (list (header #"Cache-Control" #"no-cache"))
+                    (list (file->bytes f)))]
+    [else (json-response (hasheq 'ok #f 'error "not found") 404)]))
 
 (printf "CS135 drill on http://localhost:~a\n" PORT)
 (serve/servlet dispatch
                #:port PORT
                #:listen-ip "127.0.0.1"
-               #:servlet-regexp #rx"^/api/"
-               #:servlet-path "/api/bank"
-               #:extra-files-paths (list PUBLIC)
+               #:servlet-regexp #rx""
+               #:servlet-path "/"
                #:launch-browser? #f
                #:banner? #f
                #:log-file #f)

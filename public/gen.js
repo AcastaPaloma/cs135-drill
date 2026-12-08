@@ -261,9 +261,9 @@
   // L18
   add(18, 'fof-predict', () => {
     const a = R(1, 6), b = R(2, 5);
-    const setup = `(define (make-adder n) (lambda (x) (+ x n)))\n(define (compose f g) (lambda (x) (f (g x))))\n(define (twice f) (compose f f))`;
+    const setup = `(define (make-adder n) (lambda (x) (+ x n)))\n(define (my-compose f g) (lambda (x) (f (g x))))\n(define (twice f) (my-compose f f))`;
     const e = pick([
-      `((make-adder ${a}) ${b})`, `((compose sqr (make-adder ${a})) ${b})`, `((compose (make-adder ${a}) sqr) ${b})`,
+      `((make-adder ${a}) ${b})`, `((my-compose sqr (make-adder ${a})) ${b})`, `((my-compose (make-adder ${a}) sqr) ${b})`,
       `((twice (twice (make-adder ${a}))) ${b})`, `((twice sqr) ${b})`, `(((lambda (x) (lambda (y) (- x y))) ${a}) ${b})`,
       `((first (list sqr add1 (make-adder ${a}))) ${b})`, `((third (list sqr add1 (make-adder ${a}))) ${b})`,
     ]);

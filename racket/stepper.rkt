@@ -345,7 +345,19 @@
 (define (grade-trace lang setup expr text)
   (define-values (steps msg) (trace-steps lang setup expr))
   (define canon-strs (for/list ([f steps]) (string-join (map (lambda (d) (show d (not (equal? lang "bsl")))) f) "\n")))
-  (define canon (dedupe (map norm-state steps)))
+  ;; keep raw canonical states (for display) next to their normalized form (for comparing)
+  (define canon-pairs
+    (let loop ([xs (map (lambda (f) (cons (norm-state f) f)) steps)] [acc '()])
+      (cond [(null? xs) (reverse acc)]
+            [(and (pair? acc) (equal? (car (car xs)) (car (car acc)))) (loop (cdr xs) acc)]
+            [else (loop (cdr xs) (cons (car xs) acc))])))
+  (define canon (map car canon-pairs))
+  (define (raw-display k)
+    (define raw (cdr (list-ref canon-pairs k)))
+    (define kept (filter (lambda (f) (not (and (pair? f) (eq? (car f) 'define)
+                                               (null? (norm-state (list f))))))
+                         raw))
+    (string-join (map (lambda (d) (show d (not (equal? lang "bsl")))) (if (null? kept) raw kept)) "\n"))
   (define user-raw
     (for/list ([p (split-steps text)])
       (with-handlers ([exn? (lambda (e) (list 'unreadable p))])
@@ -362,7 +374,7 @@
           'firstWrong (if pass #f
                           (hasheq 'index (add1 n-right)
                                   'expected (if (< n-right (length want))
-                                                (string-join (map (lambda (d) (show d (not (equal? lang "bsl")))) (list-ref want n-right)) "\n")
+                                                (raw-display (add1 n-right))
                                                 "(nothing — you have extra steps)")
                                   'got (if (< n-right (length user*))
                                            (let ([u (list-ref user* n-right)])

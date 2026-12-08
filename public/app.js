@@ -245,11 +245,18 @@
       pass = r.passed === r.total && r.total > 0;
       verdict(pass, `${r.passed}/${r.total} tests`);
       let h = '';
-      for (const t of r.results) {
-        if (t.pass) { h += `<div class="res"><span class="v">✓</span> <span class="d">${esc(t.expr)}</span></div>`; continue; }
+      const seenErr = new Set();
+      let shown = 0, hidden = 0;
+      for (const t of r.results.filter((x) => !x.pass)) {
         if (t.expr === 'rule check') { h += `<div class="res"><span class="x">✗ ${esc(t.error)}</span></div>`; continue; }
+        if ((t.error && seenErr.has(t.error)) || shown >= 4) { hidden++; continue; }
+        if (t.error) seenErr.add(t.error);
+        shown++;
         h += `<div class="res"><span class="x">✗</span> ${esc(t.expr)}\n   ${t.error ? `<span class="x">${esc(t.error)}</span>` : `got <span class="x">${esc(t.actual)}</span>`}\n   want <span class="v">${esc(t.expected)}</span></div>`;
       }
+      if (hidden) h += `<div class="res d">+ ${hidden} more failing</div>`;
+      const okCount = r.results.filter((x) => x.pass).length;
+      if (okCount) h += `<div class="res d"><span class="v">✓</span> ${r.results.filter((x) => x.pass).map((x) => esc(x.expr)).join('   ')}</div>`;
       if (r.output && r.output.trim()) h += `<div class="res-h">your output</div><div class="res d">${esc(r.output)}</div>`;
       res.innerHTML = h;
     } else if (q.type === 'predict') {

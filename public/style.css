@@ -81,7 +81,7 @@ pre.code code { background: none; padding: 0; font-size: inherit; }
 .editor pre { color: #dcdcdc; pointer-events: none; }
 .editor textarea { background: transparent; color: transparent; caret-color: #fff; resize: none; outline: none; }
 .editor .gutter { position: absolute; top: 0; left: 0; width: 48px; padding-top: 26px; text-align: right; color: #5c5c5c;
-  font-family: var(--mono); font-size: 12px; line-height: calc(var(--code-size) * 1.55); pointer-events: none; overflow: hidden; }
+  font-family: var(--mono); font-size: 12px; line-height: calc(var(--code-size) * 1.55); pointer-events: none; overflow: hidden; white-space: pre; }
 .editor textarea::placeholder { color: #707070; }
 
 /* run bar + results */
