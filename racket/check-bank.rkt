@@ -55,7 +55,7 @@
                   (for ([t (hash-ref r 'results)] #:unless (hash-ref t 'pass))
                     (fail! id "~a => ~a, expected ~a ~a" (hash-ref t 'expr) (hash-ref t 'actual "?")
                            (hash-ref t 'expected "?") (hash-ref t 'error "")))]
-                 [(regexp-match? #rx"failed|[Ee]rror" (hash-ref r 'output ""))
+                 [(regexp-match? #rx"failed|[Ff]ailure|[Ee]rror" (hash-ref r 'output ""))
                   (fail! id "solution's own output shows a problem: ~a" (hash-ref r 'output))]
                  [verbose? (printf "  ok ~a (~a tests)\n" id (hash-ref r 'total))])]
           [("predict")

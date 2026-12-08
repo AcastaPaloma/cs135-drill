@@ -310,6 +310,13 @@
      (cond [(regexp-match #rx"^(.+_)[0-9]+$" s) => (lambda (m) (string->symbol (cadr m)))]
            [(equal? s "λ") 'lambda]
            [else d])]
+    [(and (pair? d) (eq? (car d) 'quote) (pair? (cdr d)) (or (pair? (cadr d)) (null? (cadr d))))
+     ;; '(a (b 1)) == (list 'a (list 'b 1))
+     (let unq ([v (cadr d)])
+       (cond [(null? v) 'empty]
+             [(pair? v) (cons 'list (map unq v))]
+             [(symbol? v) (list 'quote (norm v))]
+             [else (norm v)]))]
     [(pair? d)
      (define x (map norm d))
      (match x
@@ -361,7 +368,7 @@
   (define user-raw
     (for/list ([p (split-steps text)])
       (with-handlers ([exn? (lambda (e) (list 'unreadable p))])
-        (if (regexp-match? #rx"^(?i:error)" p) '((error)) (read-all p)))))
+        (if (regexp-match? #rx"^(?i:error)" p) '(error) (read-all p)))))
   (define user (dedupe (map (lambda (u) (if (eq? (car u) 'unreadable) u (norm-state u))) user-raw)))
   (define user* (if (and (pair? user) (pair? canon) (equal? (car user) (car canon))) (cdr user) user))
   (define want (cdr canon))

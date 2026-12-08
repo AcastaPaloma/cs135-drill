@@ -73,6 +73,11 @@
         [(exn? e) (clean-msg (exn-message e) off)]
         [else (format "~a" e)]))
 
+;; a datum -> value. A bare string handed to a sandbox evaluator is treated as program
+;; text, so string literals are returned directly.
+(define (ev-datum ev d)
+  (if (string? d) (string->immutable-string d) (ev d)))
+
 ;; ---------- comparison ----------
 (define (close? a b tol)
   (cond [(and (number? a) (number? b))
@@ -122,13 +127,13 @@
              [(equal? want "!error")
               (define r (with-handlers ([exn:fail:resource? (lambda (e) (raise e))]
                                         [exn? (lambda (e) 'raised)])
-                          (ev (read-one expr))))
+                          (ev-datum ev (read-one expr))))
               (if (eq? r 'raised)
                   (hasheq 'expr expr 'pass #t 'actual "error" 'expected "an error")
                   (hasheq 'expr expr 'pass #f 'actual (render ev r) 'expected "an error"))]
              [else
-              (define e (ev (read-one want)))
-              (define a (ev (read-one expr)))
+              (define e (ev-datum ev (read-one want)))
+              (define a (ev-datum ev (read-one expr)))
               (hasheq 'expr expr 'pass (close? a e tol)
                       'actual (render ev a) 'expected (render ev e))]))))
      (define style (style-problems spec code))
@@ -177,7 +182,7 @@
      (define-values (want want-str want-err)
        (with-handlers ([exn:fail:resource? (lambda (e) (values #f "timeout" #t))]
                        [exn? (lambda (e) (values #f (string-append "error: " (exn->msg e off)) #t))])
-         (define v (ev (read-one expr)))
+         (define v (ev-datum ev (read-one expr)))
          (values v (render ev v) #f)))
      (define result
        (cond
@@ -191,7 +196,7 @@
           (with-handlers ([(lambda (e) #t)
                            (lambda (e) (hasheq 'ok #t 'pass #f 'expected want-str
                                                'actual (string-append "your answer errors: " (exn->msg e 0))))])
-            (define a (ev (read-one answer)))
+            (define a (ev-datum ev (read-one answer)))
             (hasheq 'ok #t 'pass (close? a want 1e-9) 'expected want-str 'actual (render ev a)))]))
      (kill-evaluator ev)
      (hash-set* result 'passed (if (hash-ref result 'pass) 1 0) 'total 1)]))
