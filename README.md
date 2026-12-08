@@ -2,6 +2,8 @@
 
 Question drill for UWaterloo CS135 (Fall 2026). The problem is on the left and you write Racket on the right. Every answer is graded by real Racket in the course's teaching languages (Beginning Student → Intermediate Student with lambda), with DrRacket-style output (`true` / `false` / `empty`, `(list …)`).
 
+**706 verified questions** across L01–L23, from slides, assignments (adapted), the sample midterm, post-mortem traps, final-exam-style sets, and originals. Over 480 of them cover post-midterm material. Plus generated ones without limit:
+
 - **code**: write the function. Hidden tests run, plus your own `check-expect`s.
 - **predict**: type the value, or `error`.
 - **step**: write every substitution step, using the course's exact stepping rules (including `local` renaming and lambda).

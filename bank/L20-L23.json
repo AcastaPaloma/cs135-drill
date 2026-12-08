@@ -1,0 +1,2286 @@
+{
+ "questions": [
+  {
+   "id": "L20-neighbours",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "neighbours",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "A `Graph` is a `(listof (list Sym (listof Sym)))`: each node with its list of out-neighbours. Write `(neighbours v g)`: the out-neighbours of `v`, or `empty` if `v` is not a node.\n\n`(neighbours 'D g)` ⇒ `(list 'F 'J)`",
+   "starter": ";; neighbours: Sym Graph -> (listof Sym)\n(define (neighbours v g)\n  ...)",
+   "preamble": "(define g\n  '((A (C D E))\n    (B (E J))\n    (C ())\n    (D (F J))\n    (E (K))\n    (F (K H))\n    (H ())\n    (J (H))\n    (K ())))\n(define cg '((A (B)) (B (C)) (C (A)) (D ())))",
+   "tests": [
+    [
+     "(neighbours 'D g)",
+     "(list 'F 'J)"
+    ],
+    [
+     "(neighbours 'A g)",
+     "(list 'C 'D 'E)"
+    ],
+    [
+     "(neighbours 'H g)",
+     "empty"
+    ],
+    [
+     "(neighbours 'Z g)",
+     "empty"
+    ],
+    [
+     "(neighbours 'A empty)",
+     "empty"
+    ],
+    [
+     "(neighbours 'C cg)",
+     "(list 'A)"
+    ]
+   ],
+   "solution": ";; neighbours: Sym Graph -> (listof Sym)\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))",
+   "hint": "An association-list lookup: compare `v` with `(first (first g))`.",
+   "tags": [
+    "graph"
+   ]
+  },
+  {
+   "id": "L20-edge",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "edge?",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Write `(edge? v w g)`: is there an edge **from** `v` **to** `w`? (`member?` is not in the allowed list — use `filter` or your own helper.)\n\n`(edge? 'A 'D g)` ⇒ `true` · `(edge? 'D 'A g)` ⇒ `false`",
+   "starter": ";; edge?: Sym Sym Graph -> Bool\n(define (edge? v w g)\n  ...)",
+   "preamble": "(define g\n  '((A (C D E))\n    (B (E J))\n    (C ())\n    (D (F J))\n    (E (K))\n    (F (K H))\n    (H ())\n    (J (H))\n    (K ())))\n(define cg '((A (B)) (B (C)) (C (A)) (D ())))\n\n;; neighbours: Sym Graph -> (listof Sym)\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))",
+   "tests": [
+    [
+     "(edge? 'A 'D g)",
+     "true"
+    ],
+    [
+     "(edge? 'D 'A g)",
+     "false"
+    ],
+    [
+     "(edge? 'F 'H g)",
+     "true"
+    ],
+    [
+     "(edge? 'H 'H g)",
+     "false"
+    ],
+    [
+     "(edge? 'Z 'A g)",
+     "false"
+    ],
+    [
+     "(edge? 'C 'A cg)",
+     "true"
+    ],
+    [
+     "(edge? 'A 'A cg)",
+     "false"
+    ]
+   ],
+   "solution": "(define (edge? v w g)\n  (not (empty? (filter (lambda (x) (symbol=? x w)) (neighbours v g)))))",
+   "tags": [
+    "graph"
+   ]
+  },
+  {
+   "id": "L20-count-edges",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "count-edges",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Write `(count-edges g)`: the total number of edges. Use abstract list functions — no explicit recursion.\n\n`(count-edges cg)` ⇒ `3`",
+   "starter": ";; count-edges: Graph -> Nat\n(define (count-edges g)\n  ...)",
+   "preamble": "(define g\n  '((A (C D E))\n    (B (E J))\n    (C ())\n    (D (F J))\n    (E (K))\n    (F (K H))\n    (H ())\n    (J (H))\n    (K ())))\n(define cg '((A (B)) (B (C)) (C (A)) (D ())))",
+   "tests": [
+    [
+     "(count-edges g)",
+     "11"
+    ],
+    [
+     "(count-edges cg)",
+     "3"
+    ],
+    [
+     "(count-edges empty)",
+     "0"
+    ],
+    [
+     "(count-edges '((A (A))))",
+     "1"
+    ],
+    [
+     "(count-edges '((A ()) (B ())))",
+     "0"
+    ]
+   ],
+   "solution": "(define (count-edges g)\n  (foldr (lambda (p acc) (+ (length (second p)) acc)) 0 g))",
+   "noRecursion": true,
+   "tags": [
+    "graph",
+    "abstract-list-functions"
+   ]
+  },
+  {
+   "id": "L20-in-neighbours",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "in-neighbours",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Write `(in-neighbours v g)`: every node with an edge **to** `v`, in the order the nodes appear in `g`.\n\n`(in-neighbours 'H g)` ⇒ `(list 'F 'J)` · `(in-neighbours 'A cg)` ⇒ `(list 'C)`",
+   "starter": ";; in-neighbours: Sym Graph -> (listof Sym)\n(define (in-neighbours v g)\n  ...)",
+   "preamble": "(define g\n  '((A (C D E))\n    (B (E J))\n    (C ())\n    (D (F J))\n    (E (K))\n    (F (K H))\n    (H ())\n    (J (H))\n    (K ())))\n(define cg '((A (B)) (B (C)) (C (A)) (D ())))\n\n;; in?: Sym (listof Sym) -> Bool\n(define (in? s los)\n  (cond [(empty? los) false]\n        [(symbol=? s (first los)) true]\n        [else (in? s (rest los))]))",
+   "tests": [
+    [
+     "(in-neighbours 'H g)",
+     "(list 'F 'J)"
+    ],
+    [
+     "(in-neighbours 'J g)",
+     "(list 'B 'D)"
+    ],
+    [
+     "(in-neighbours 'K g)",
+     "(list 'E 'F)"
+    ],
+    [
+     "(in-neighbours 'A g)",
+     "empty"
+    ],
+    [
+     "(in-neighbours 'A cg)",
+     "(list 'C)"
+    ],
+    [
+     "(in-neighbours 'Z g)",
+     "empty"
+    ]
+   ],
+   "solution": "(define (in-neighbours v g)\n  (map first (filter (lambda (p) (in? v (second p))) g)))",
+   "tags": [
+    "graph"
+   ]
+  },
+  {
+   "id": "L20-transpose",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "reverse graph",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Write `(transpose g)`: the graph with every edge flipped. Keep the nodes in the same order; each node's new out-neighbour list follows the order of the nodes in `g`.\n\n`(transpose cg)` ⇒ `'((A (C)) (B (A)) (C (B)) (D ()))`\n\n`(transpose '((X (Y Z)) (Y (Z)) (Z ())))` ⇒ `'((X ()) (Y (X)) (Z (X Y)))`",
+   "starter": ";; transpose: Graph -> Graph\n(define (transpose g)\n  ...)",
+   "preamble": "(define g\n  '((A (C D E))\n    (B (E J))\n    (C ())\n    (D (F J))\n    (E (K))\n    (F (K H))\n    (H ())\n    (J (H))\n    (K ())))\n(define cg '((A (B)) (B (C)) (C (A)) (D ())))\n\n;; in?: Sym (listof Sym) -> Bool\n(define (in? s los)\n  (cond [(empty? los) false]\n        [(symbol=? s (first los)) true]\n        [else (in? s (rest los))]))",
+   "tests": [
+    [
+     "(transpose cg)",
+     "'((A (C)) (B (A)) (C (B)) (D ()))"
+    ],
+    [
+     "(transpose '((X (Y Z)) (Y (Z)) (Z ())))",
+     "'((X ()) (Y (X)) (Z (X Y)))"
+    ],
+    [
+     "(transpose g)",
+     "'((A ()) (B ()) (C (A)) (D (A)) (E (A B)) (F (D)) (H (F J)) (J (B D)) (K (E F)))"
+    ],
+    [
+     "(transpose empty)",
+     "empty"
+    ],
+    [
+     "(transpose '((A (A))))",
+     "'((A (A)))"
+    ]
+   ],
+   "solution": "(define (transpose g)\n  (map (lambda (p)\n         (list (first p)\n               (map first (filter (lambda (q) (in? (first p) (second q))) g))))\n       g))",
+   "hint": "For each node, collect the nodes whose lists contain it.",
+   "tags": [
+    "graph"
+   ]
+  },
+  {
+   "id": "L20-valid-path",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "valid-path?",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Write `(valid-path? path g)`: true iff every consecutive pair in the **non-empty** `path` is an edge of `g`. A one-node path is valid. Paths may repeat nodes.\n\n`(valid-path? '(A D F H) g)` ⇒ `true` · `(valid-path? '(A D H) g)` ⇒ `false`",
+   "starter": ";; valid-path?: (listof Sym) Graph -> Bool\n;; Requires: path is non-empty\n(define (valid-path? path g)\n  ...)",
+   "preamble": "(define g\n  '((A (C D E))\n    (B (E J))\n    (C ())\n    (D (F J))\n    (E (K))\n    (F (K H))\n    (H ())\n    (J (H))\n    (K ())))\n(define cg '((A (B)) (B (C)) (C (A)) (D ())))\n\n;; neighbours: Sym Graph -> (listof Sym)\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))\n\n;; in?: Sym (listof Sym) -> Bool\n(define (in? s los)\n  (cond [(empty? los) false]\n        [(symbol=? s (first los)) true]\n        [else (in? s (rest los))]))",
+   "tests": [
+    [
+     "(valid-path? '(A D F H) g)",
+     "true"
+    ],
+    [
+     "(valid-path? '(A D H) g)",
+     "false"
+    ],
+    [
+     "(valid-path? '(A) g)",
+     "true"
+    ],
+    [
+     "(valid-path? '(H F) g)",
+     "false"
+    ],
+    [
+     "(valid-path? '(B E K) g)",
+     "true"
+    ],
+    [
+     "(valid-path? '(A B C A B) cg)",
+     "true"
+    ],
+    [
+     "(valid-path? '(A B C D) cg)",
+     "false"
+    ]
+   ],
+   "solution": ";; valid-path?: (listof Sym) Graph -> Bool\n(define (valid-path? path g)\n  (cond [(empty? (rest path)) true]\n        [else (and (in? (second path) (neighbours (first path) g))\n                   (valid-path? (rest path) g))]))",
+   "tags": [
+    "graph"
+   ]
+  },
+  {
+   "id": "L20-find-path-dag",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "find-path (DAG)",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Write `(find-path orig dest g)` for a **DAG** by backtracking, with a mutually recursive helper `(find-path/list nbrs dest g)`. Try out-neighbours in list order; produce `empty` if no path exists.\n\n`(find-path 'A 'H g)` ⇒ `'(A D F H)` · `(find-path 'A 'A g)` ⇒ `'(A)` · `(find-path 'C 'H g)` ⇒ `empty`",
+   "starter": ";; find-path: Sym Sym DAG -> (listof Sym)\n(define (find-path orig dest g)\n  ...)\n\n;; find-path/list: (listof Sym) Sym DAG -> (listof Sym)\n(define (find-path/list nbrs dest g)\n  ...)",
+   "preamble": "(define g\n  '((A (C D E))\n    (B (E J))\n    (C ())\n    (D (F J))\n    (E (K))\n    (F (K H))\n    (H ())\n    (J (H))\n    (K ())))\n(define cg '((A (B)) (B (C)) (C (A)) (D ())))\n\n;; neighbours: Sym Graph -> (listof Sym)\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))",
+   "tests": [
+    [
+     "(find-path 'A 'H g)",
+     "'(A D F H)"
+    ],
+    [
+     "(find-path 'D 'H g)",
+     "'(D F H)"
+    ],
+    [
+     "(find-path 'C 'H g)",
+     "empty"
+    ],
+    [
+     "(find-path 'A 'A g)",
+     "'(A)"
+    ],
+    [
+     "(find-path 'B 'K g)",
+     "'(B E K)"
+    ],
+    [
+     "(find-path 'A 'K g)",
+     "'(A D F K)"
+    ],
+    [
+     "(find-path 'E 'H g)",
+     "empty"
+    ]
+   ],
+   "solution": ";; find-path: Sym Sym DAG -> (listof Sym)\n(define (find-path orig dest g)\n  (cond [(symbol=? orig dest) (list dest)]\n        [else (local [(define path (find-path/list (neighbours orig g) dest g))]\n                (cond [(empty? path) empty]\n                      [else (cons orig path)]))]))\n\n;; find-path/list: (listof Sym) Sym DAG -> (listof Sym)\n(define (find-path/list nbrs dest g)\n  (cond [(empty? nbrs) empty]\n        [else (local [(define path (find-path (first nbrs) dest g))]\n                (cond [(empty? path) (find-path/list (rest nbrs) dest g)]\n                      [else path]))]))",
+   "hint": "orig = dest ⇒ (list dest); else run find-path/list on the neighbours and cons orig onto a non-empty result.",
+   "require": [
+    "find-path/list"
+   ],
+   "tags": [
+    "graph",
+    "backtracking",
+    "mutual-recursion"
+   ]
+  },
+  {
+   "id": "L20-find-path-cycles",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "find-path (cycles)",
+   "src": "slides",
+   "diff": 3,
+   "prompt": "`cg` and `g2` have cycles, so the DAG `find-path` may never stop. Write `(find-path orig dest g)` for **any** graph: carry an accumulator of visited nodes and never explore a visited node again. Try neighbours in list order; `empty` if no path. (`in?` is given.)\n\n`(find-path 'A 'C cg)` ⇒ `'(A B C)` · `(find-path 'A 'D cg)` ⇒ `empty`",
+   "starter": ";; find-path: Sym Sym Graph -> (listof Sym)\n(define (find-path orig dest g)\n  ...)",
+   "preamble": "(define g\n  '((A (C D E))\n    (B (E J))\n    (C ())\n    (D (F J))\n    (E (K))\n    (F (K H))\n    (H ())\n    (J (H))\n    (K ())))\n(define cg '((A (B)) (B (C)) (C (A)) (D ())))\n(define g2 '((A (B)) (B (A C)) (C (B D)) (D ())))\n\n;; neighbours: Sym Graph -> (listof Sym)\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))\n\n;; in?: Sym (listof Sym) -> Bool\n(define (in? s los)\n  (cond [(empty? los) false]\n        [(symbol=? s (first los)) true]\n        [else (in? s (rest los))]))",
+   "tests": [
+    [
+     "(find-path 'A 'C cg)",
+     "'(A B C)"
+    ],
+    [
+     "(find-path 'A 'D cg)",
+     "empty"
+    ],
+    [
+     "(find-path 'B 'A cg)",
+     "'(B C A)"
+    ],
+    [
+     "(find-path 'A 'A cg)",
+     "'(A)"
+    ],
+    [
+     "(find-path 'A 'H g)",
+     "'(A D F H)"
+    ],
+    [
+     "(find-path 'A 'D g2)",
+     "'(A B C D)"
+    ],
+    [
+     "(find-path 'D 'A g2)",
+     "empty"
+    ]
+   ],
+   "solution": ";; find-path: Sym Sym Graph -> (listof Sym)\n(define (find-path orig dest g)\n  (find-path/acc orig dest g empty))\n\n;; find-path/acc: Sym Sym Graph (listof Sym) -> (listof Sym)\n(define (find-path/acc orig dest g seen)\n  (cond [(symbol=? orig dest) (list dest)]\n        [else (local [(define path (find-path/list (neighbours orig g) dest g\n                                                   (cons orig seen)))]\n                (cond [(empty? path) empty]\n                      [else (cons orig path)]))]))\n\n;; find-path/list: (listof Sym) Sym Graph (listof Sym) -> (listof Sym)\n(define (find-path/list nbrs dest g seen)\n  (cond [(empty? nbrs) empty]\n        [(in? (first nbrs) seen) (find-path/list (rest nbrs) dest g seen)]\n        [else (local [(define path (find-path/acc (first nbrs) dest g seen))]\n                (cond [(empty? path) (find-path/list (rest nbrs) dest g seen)]\n                      [else path]))]))",
+   "hint": "Wrapper starts seen = empty; find-path/acc conses orig onto seen; find-path/list skips nodes in seen.",
+   "tags": [
+    "graph",
+    "backtracking",
+    "accumulator"
+   ]
+  },
+  {
+   "id": "L20-reachable",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "reachable",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Write `(reachable v g)`: every node reachable from `v` (including `v`), listed in the order the nodes appear in `g`. `g` may have cycles. `v` is a node of `g`.\n\n`(reachable 'D g)` ⇒ `'(D F H J K)` · `(reachable 'B cg)` ⇒ `'(A B C)`",
+   "starter": ";; reachable: Sym Graph -> (listof Sym)\n(define (reachable v g)\n  ...)",
+   "preamble": "(define g\n  '((A (C D E))\n    (B (E J))\n    (C ())\n    (D (F J))\n    (E (K))\n    (F (K H))\n    (H ())\n    (J (H))\n    (K ())))\n(define cg '((A (B)) (B (C)) (C (A)) (D ())))\n\n;; neighbours: Sym Graph -> (listof Sym)\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))\n\n;; in?: Sym (listof Sym) -> Bool\n(define (in? s los)\n  (cond [(empty? los) false]\n        [(symbol=? s (first los)) true]\n        [else (in? s (rest los))]))",
+   "tests": [
+    [
+     "(reachable 'D g)",
+     "'(D F H J K)"
+    ],
+    [
+     "(reachable 'A g)",
+     "'(A C D E F H J K)"
+    ],
+    [
+     "(reachable 'B g)",
+     "'(B E H J K)"
+    ],
+    [
+     "(reachable 'H g)",
+     "'(H)"
+    ],
+    [
+     "(reachable 'B cg)",
+     "'(A B C)"
+    ],
+    [
+     "(reachable 'D cg)",
+     "'(D)"
+    ]
+   ],
+   "solution": "(define (reachable v g)\n  (local [;; visit: (listof Sym) (listof Sym) -> (listof Sym)\n          (define (visit todo seen)\n            (cond [(empty? todo) seen]\n                  [(in? (first todo) seen) (visit (rest todo) seen)]\n                  [else (visit (append (neighbours (first todo) g) (rest todo))\n                               (cons (first todo) seen))]))\n          (define found (visit (list v) empty))]\n    (filter (lambda (n) (in? n found)) (map first g))))",
+   "hint": "Keep a to-visit list and a seen list; finally filter g's node names by membership in seen.",
+   "tags": [
+    "graph",
+    "accumulator"
+   ]
+  },
+  {
+   "id": "L20-cyclic",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "cyclic?",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Write `(cyclic? g)`: true iff `g` contains a cycle (a path of at least one edge from some node back to itself).\n\n`(cyclic? g)` ⇒ `false` · `(cyclic? cg)` ⇒ `true` · `(cyclic? '((A (A))))` ⇒ `true`",
+   "starter": ";; cyclic?: Graph -> Bool\n(define (cyclic? g)\n  ...)",
+   "preamble": "(define g\n  '((A (C D E))\n    (B (E J))\n    (C ())\n    (D (F J))\n    (E (K))\n    (F (K H))\n    (H ())\n    (J (H))\n    (K ())))\n(define cg '((A (B)) (B (C)) (C (A)) (D ())))\n(define g2 '((A (B)) (B (A C)) (C (B D)) (D ())))\n(define dg '((D1 (D1a D1b)) (D1a (D2)) (D1b (D2))\n             (D2 (D2a D2b)) (D2a (Y)) (D2b (Y)) (Y ())))\n\n;; neighbours: Sym Graph -> (listof Sym)\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))\n\n;; in?: Sym (listof Sym) -> Bool\n(define (in? s los)\n  (cond [(empty? los) false]\n        [(symbol=? s (first los)) true]\n        [else (in? s (rest los))]))",
+   "tests": [
+    [
+     "(cyclic? g)",
+     "false"
+    ],
+    [
+     "(cyclic? cg)",
+     "true"
+    ],
+    [
+     "(cyclic? '((A (A))))",
+     "true"
+    ],
+    [
+     "(cyclic? empty)",
+     "false"
+    ],
+    [
+     "(cyclic? g2)",
+     "true"
+    ],
+    [
+     "(cyclic? dg)",
+     "false"
+    ],
+    [
+     "(cyclic? '((A (B)) (B (C)) (C ()) (D (D))))",
+     "true"
+    ]
+   ],
+   "solution": "(define (cyclic? g)\n  (local [;; reach: (listof Sym) (listof Sym) -> (listof Sym)\n          (define (reach todo seen)\n            (cond [(empty? todo) seen]\n                  [(in? (first todo) seen) (reach (rest todo) seen)]\n                  [else (reach (append (neighbours (first todo) g) (rest todo))\n                               (cons (first todo) seen))]))\n          (define (on-cycle? v) (in? v (reach (neighbours v g) empty)))]\n    (not (empty? (filter on-cycle? (map first g))))))",
+   "hint": "v is on a cycle iff v is reachable from its own out-neighbours (use a visited list).",
+   "tags": [
+    "graph",
+    "accumulator"
+   ]
+  },
+  {
+   "id": "L20-count-paths",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "count-paths",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Write `(count-paths orig dest g)` for a **DAG**: the number of distinct paths from `orig` to `dest` (a node has 1 path to itself).\n\n`(count-paths 'A 'H g)` ⇒ `2` (A D F H, A D J H) · `(count-paths 'D1 'Y dg)` ⇒ `4`",
+   "starter": ";; count-paths: Sym Sym DAG -> Nat\n(define (count-paths orig dest g)\n  ...)",
+   "preamble": "(define g\n  '((A (C D E))\n    (B (E J))\n    (C ())\n    (D (F J))\n    (E (K))\n    (F (K H))\n    (H ())\n    (J (H))\n    (K ())))\n(define cg '((A (B)) (B (C)) (C (A)) (D ())))\n(define dg '((D1 (D1a D1b)) (D1a (D2)) (D1b (D2))\n             (D2 (D2a D2b)) (D2a (Y)) (D2b (Y)) (Y ())))\n\n;; neighbours: Sym Graph -> (listof Sym)\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))",
+   "tests": [
+    [
+     "(count-paths 'A 'H g)",
+     "2"
+    ],
+    [
+     "(count-paths 'A 'K g)",
+     "2"
+    ],
+    [
+     "(count-paths 'B 'H g)",
+     "1"
+    ],
+    [
+     "(count-paths 'A 'A g)",
+     "1"
+    ],
+    [
+     "(count-paths 'C 'H g)",
+     "0"
+    ],
+    [
+     "(count-paths 'D1 'Y dg)",
+     "4"
+    ],
+    [
+     "(count-paths 'D2 'Y dg)",
+     "2"
+    ]
+   ],
+   "solution": "(define (count-paths orig dest g)\n  (cond [(symbol=? orig dest) 1]\n        [else (foldr + 0 (map (lambda (n) (count-paths n dest g))\n                              (neighbours orig g)))]))",
+   "tags": [
+    "graph"
+   ]
+  },
+  {
+   "id": "L20-all-paths",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "all-paths",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Write `(all-paths orig dest g)` for a **DAG**: a list of every path from `orig` to `dest`, ordered as found by exploring out-neighbours in list order. `empty` if none.\n\n`(all-paths 'A 'H g)` ⇒ `'((A D F H) (A D J H))` · `(all-paths 'A 'A g)` ⇒ `'((A))`",
+   "starter": ";; all-paths: Sym Sym DAG -> (listof (listof Sym))\n(define (all-paths orig dest g)\n  ...)",
+   "preamble": "(define g\n  '((A (C D E))\n    (B (E J))\n    (C ())\n    (D (F J))\n    (E (K))\n    (F (K H))\n    (H ())\n    (J (H))\n    (K ())))\n(define cg '((A (B)) (B (C)) (C (A)) (D ())))\n(define dg '((D1 (D1a D1b)) (D1a (D2)) (D1b (D2))\n             (D2 (D2a D2b)) (D2a (Y)) (D2b (Y)) (Y ())))\n\n;; neighbours: Sym Graph -> (listof Sym)\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))",
+   "tests": [
+    [
+     "(all-paths 'A 'H g)",
+     "'((A D F H) (A D J H))"
+    ],
+    [
+     "(all-paths 'A 'A g)",
+     "'((A))"
+    ],
+    [
+     "(all-paths 'C 'H g)",
+     "empty"
+    ],
+    [
+     "(all-paths 'A 'K g)",
+     "'((A D F K) (A E K))"
+    ],
+    [
+     "(all-paths 'D1 'Y dg)",
+     "'((D1 D1a D2 D2a Y) (D1 D1a D2 D2b Y) (D1 D1b D2 D2a Y) (D1 D1b D2 D2b Y))"
+    ]
+   ],
+   "solution": "(define (all-paths orig dest g)\n  (cond [(symbol=? orig dest) (list (list orig))]\n        [else (foldr append empty\n                     (map (lambda (n) (map (lambda (p) (cons orig p))\n                                           (all-paths n dest g)))\n                          (neighbours orig g)))]))",
+   "tags": [
+    "graph",
+    "backtracking"
+   ]
+  },
+  {
+   "id": "L20-num-path",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "implicit graph",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Implicit graph: from a number `n` you may go to `(* 2 n)` or `(+ n 3)` (try doubling first), never past `goal`. Write `(num-path start goal)` by backtracking (`find-path` style): the list of numbers on the first path found, or `empty`. `start` ≥ 1.\n\n`(num-path 1 11)` ⇒ `(list 1 2 4 8 11)` · `(num-path 1 3)` ⇒ `empty`",
+   "starter": ";; num-path: Nat Nat -> (listof Nat)\n(define (num-path start goal)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(num-path 1 11)",
+     "(list 1 2 4 8 11)"
+    ],
+    [
+     "(num-path 5 5)",
+     "(list 5)"
+    ],
+    [
+     "(num-path 1 3)",
+     "empty"
+    ],
+    [
+     "(num-path 3 12)",
+     "(list 3 6 12)"
+    ],
+    [
+     "(num-path 1 10)",
+     "(list 1 2 4 7 10)"
+    ],
+    [
+     "(num-path 7 5)",
+     "empty"
+    ]
+   ],
+   "solution": "(define (num-path start goal)\n  (local [(define (nbrs n) (filter (lambda (m) (<= m goal)) (list (* 2 n) (+ n 3))))\n          (define (from n)\n            (cond [(= n goal) (list n)]\n                  [else (local [(define p (from-list (nbrs n)))]\n                          (cond [(empty? p) empty]\n                                [else (cons n p)]))]))\n          (define (from-list lon)\n            (cond [(empty? lon) empty]\n                  [else (local [(define p (from (first lon)))]\n                          (cond [(empty? p) (from-list (rest lon))]\n                                [else p]))]))]\n    (from start)))",
+   "hint": "neighbours = the legal moves, generated on demand; the graph is a DAG because values only grow.",
+   "tags": [
+    "backtracking",
+    "implicit-graph"
+   ]
+  },
+  {
+   "id": "L20-queens",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "n-queens",
+   "src": "web",
+   "diff": 3,
+   "prompt": "Place `n` queens on an n×n board, one per row, none attacking (same column or diagonal). A configuration is the list of columns chosen for rows 0, 1, …. Backtrack, trying columns `0` … `n-1` in increasing order. Write `(queens n)`: the first complete placement found, or `false`.\n\n`(queens 4)` ⇒ `(list 1 3 0 2)` · `(queens 3)` ⇒ `false`",
+   "starter": ";; queens: Nat -> (anyof (listof Nat) false)\n(define (queens n)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(queens 4)",
+     "(list 1 3 0 2)"
+    ],
+    [
+     "(queens 1)",
+     "(list 0)"
+    ],
+    [
+     "(queens 2)",
+     "false"
+    ],
+    [
+     "(queens 3)",
+     "false"
+    ],
+    [
+     "(queens 5)",
+     "(list 0 2 4 1 3)"
+    ],
+    [
+     "(queens 6)",
+     "(list 1 3 5 0 2 4)"
+    ]
+   ],
+   "solution": "(define (queens n)\n  (local [;; placed: most recent row first; d = row distance to (first placed)\n          (define (safe? c placed d)\n            (cond [(empty? placed) true]\n                  [(or (= (first placed) c) (= (abs (- (first placed) c)) d)) false]\n                  [else (safe? c (rest placed) (add1 d))]))\n          (define (nbrs placed)\n            (map (lambda (c) (cons c placed))\n                 (filter (lambda (c) (safe? c placed 1)) (build-list n (lambda (i) i)))))\n          (define (solve placed)\n            (cond [(= (length placed) n) (reverse placed)]\n                  [else (solve-list (nbrs placed))]))\n          (define (solve-list loc)\n            (cond [(empty? loc) false]\n                  [else (local [(define r (solve (first loc)))]\n                          (cond [(boolean? r) (solve-list (rest loc))]\n                                [else r]))]))]\n    (solve empty)))",
+   "hint": "Same shape as find-path / find-path/list, but 'reached dest' = n rows placed and failure = false.",
+   "tags": [
+    "backtracking",
+    "implicit-graph"
+   ]
+  },
+  {
+   "id": "L20-get-state",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "get-state",
+   "src": "A10",
+   "diff": 2,
+   "prompt": "A `Grid` is a list of **rows**; a `Cell` is `(list x y)` with `x` = column, `y` = row, both from 0. Write `(get-state grid cell)` without `list-ref` (not allowed).\n\n`(get-state g3 (list 1 0))` ⇒ `'star` · `(get-state g3 (list 0 2))` ⇒ `'star`",
+   "starter": ";; get-state: Grid Cell -> State\n(define (get-state grid cell)\n  ...)",
+   "preamble": ";; A State is (anyof 'free 'star 'blck);  A Cell is a (list Nat Nat) = (list x y)\n;; A Grid is a (listof (listof State)) -- a list of ROWS; (0 0) is top-left\n(define g3 (list (list 'free 'star 'blck)\n                 (list 'blck 'free 'free)\n                 (list 'star 'blck 'free)))",
+   "tests": [
+    [
+     "(get-state g3 (list 1 0))",
+     "'star"
+    ],
+    [
+     "(get-state g3 (list 0 2))",
+     "'star"
+    ],
+    [
+     "(get-state g3 (list 2 0))",
+     "'blck"
+    ],
+    [
+     "(get-state g3 (list 0 1))",
+     "'blck"
+    ],
+    [
+     "(get-state g3 (list 2 2))",
+     "'free"
+    ],
+    [
+     "(get-state (list (list 'free)) (list 0 0))",
+     "'free"
+    ]
+   ],
+   "solution": "(define (get-state grid cell)\n  (local [(define (nth lst k)\n            (cond [(zero? k) (first lst)]\n                  [else (nth (rest lst) (sub1 k))]))]\n    (nth (nth grid (second cell)) (first cell))))",
+   "hint": "Pick the row with y first, then the column with x.",
+   "forbid": [
+    "list-ref"
+   ],
+   "tags": [
+    "A10",
+    "lists-of-lists"
+   ]
+  },
+  {
+   "id": "L20-update-state",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "update-state",
+   "src": "A10",
+   "diff": 2,
+   "prompt": "Write `(update-state grid cell s)`: a new grid identical to `grid` except the state at `cell` (`(list x y)`, x = column) is `s`.\n\n`(update-state g3 (list 2 1) 'blck)` ⇒ `(list (list 'free 'star 'blck) (list 'blck 'free 'blck) (list 'star 'blck 'free))`",
+   "starter": ";; update-state: Grid Cell State -> Grid\n(define (update-state grid cell s)\n  ...)",
+   "preamble": ";; A State is (anyof 'free 'star 'blck);  A Cell is a (list Nat Nat) = (list x y)\n;; A Grid is a (listof (listof State)) -- a list of ROWS; (0 0) is top-left\n(define g3 (list (list 'free 'star 'blck)\n                 (list 'blck 'free 'free)\n                 (list 'star 'blck 'free)))",
+   "tests": [
+    [
+     "(update-state g3 (list 2 1) 'blck)",
+     "(list (list 'free 'star 'blck) (list 'blck 'free 'blck) (list 'star 'blck 'free))"
+    ],
+    [
+     "(update-state g3 (list 0 0) 'star)",
+     "(list (list 'star 'star 'blck) (list 'blck 'free 'free) (list 'star 'blck 'free))"
+    ],
+    [
+     "(update-state g3 (list 0 2) 'free)",
+     "(list (list 'free 'star 'blck) (list 'blck 'free 'free) (list 'free 'blck 'free))"
+    ],
+    [
+     "(update-state (list (list 'free)) (list 0 0) 'star)",
+     "(list (list 'star))"
+    ],
+    [
+     "(update-state (list (list 'free 'free)) (list 1 0) 'blck)",
+     "(list (list 'free 'blck))"
+    ]
+   ],
+   "solution": "(define (update-state grid cell s)\n  (local [(define (nth lst k)\n            (cond [(zero? k) (first lst)] [else (nth (rest lst) (sub1 k))]))\n          (define (set-nth lst k v)\n            (cond [(zero? k) (cons v (rest lst))]\n                  [else (cons (first lst) (set-nth (rest lst) (sub1 k) v))]))]\n    (set-nth grid (second cell)\n             (set-nth (nth grid (second cell)) (first cell) s))))",
+   "forbid": [
+    "list-ref"
+   ],
+   "tags": [
+    "A10",
+    "lists-of-lists"
+   ]
+  },
+  {
+   "id": "L20-touch",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "touch?",
+   "src": "A10",
+   "diff": 1,
+   "prompt": "Star Battle forbids stars in touching cells. Write `(touch? c1 c2)`: true iff the **distinct** cells `c1`, `c2` (each `(list x y)`) are adjacent horizontally, vertically or diagonally.\n\n`(touch? (list 0 0) (list 1 1))` ⇒ `true` · `(touch? (list 0 0) (list 0 0))` ⇒ `false`",
+   "starter": ";; touch?: Cell Cell -> Bool\n(define (touch? c1 c2)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(touch? (list 0 0) (list 1 1))",
+     "true"
+    ],
+    [
+     "(touch? (list 0 0) (list 0 0))",
+     "false"
+    ],
+    [
+     "(touch? (list 3 3) (list 3 4))",
+     "true"
+    ],
+    [
+     "(touch? (list 5 5) (list 4 6))",
+     "true"
+    ],
+    [
+     "(touch? (list 2 3) (list 2 5))",
+     "false"
+    ],
+    [
+     "(touch? (list 0 0) (list 2 0))",
+     "false"
+    ]
+   ],
+   "solution": "(define (touch? c1 c2)\n  (local [(define dx (abs (- (first c1) (first c2))))\n          (define dy (abs (- (second c1) (second c2))))]\n    (and (<= dx 1) (<= dy 1) (not (and (= dx 0) (= dy 0))))))",
+   "tags": [
+    "A10"
+   ]
+  },
+  {
+   "id": "L20-cell-pairs",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "cell-pairs",
+   "src": "A10",
+   "diff": 3,
+   "prompt": "Write `(cell-pairs cells)`: every pair `(list ci cj)` with i < j (list positions) such that `ci` and `cj` don't touch (`touch?` given). Order by i, then j. Cells in `cells` are distinct.\n\n`(cell-pairs (list (list 0 0) (list 1 0) (list 2 0)))` ⇒ `(list (list (list 0 0) (list 2 0)))`",
+   "starter": ";; cell-pairs: (listof Cell) -> (listof (list Cell Cell))\n(define (cell-pairs cells)\n  ...)",
+   "preamble": ";; touch?: Cell Cell -> Bool   ; distinct and adjacent (incl. diagonally)\n(define (touch? c1 c2)\n  (local [(define dx (abs (- (first c1) (first c2))))\n          (define dy (abs (- (second c1) (second c2))))]\n    (and (<= dx 1) (<= dy 1) (not (and (= dx 0) (= dy 0))))))",
+   "tests": [
+    [
+     "(cell-pairs (list (list 0 0) (list 1 0) (list 2 0)))",
+     "(list (list (list 0 0) (list 2 0)))"
+    ],
+    [
+     "(cell-pairs empty)",
+     "empty"
+    ],
+    [
+     "(cell-pairs (list (list 4 4)))",
+     "empty"
+    ],
+    [
+     "(cell-pairs (list (list 0 0) (list 0 2) (list 2 2)))",
+     "(list (list (list 0 0) (list 0 2)) (list (list 0 0) (list 2 2)) (list (list 0 2) (list 2 2)))"
+    ],
+    [
+     "(cell-pairs (list (list 0 0) (list 1 1) (list 0 2) (list 5 5)))",
+     "(list (list (list 0 0) (list 0 2)) (list (list 0 0) (list 5 5)) (list (list 1 1) (list 5 5)) (list (list 0 2) (list 5 5)))"
+    ]
+   ],
+   "solution": "(define (cell-pairs cells)\n  (cond [(empty? cells) empty]\n        [else (append (map (lambda (c) (list (first cells) c))\n                           (filter (lambda (c) (not (touch? (first cells) c))) (rest cells)))\n                      (cell-pairs (rest cells)))]))",
+   "hint": "Pair (first cells) with each non-touching later cell, then recurse on (rest cells).",
+   "tags": [
+    "A10"
+   ]
+  },
+  {
+   "id": "L20-pred-shape",
+   "lecture": 20,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "wrong shape",
+   "src": "original",
+   "diff": 2,
+   "prompt": "`neighbours` is the slides' version. The graph below breaks the data definition. Value? (`error` if it errors.)",
+   "setup": ";; neighbours: Sym Graph -> (listof Sym)\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))",
+   "expr": "(neighbours 'A '((A B C) (B (C))))",
+   "tags": [
+    "graph"
+   ]
+  },
+  {
+   "id": "L20-pred-shape-err",
+   "lecture": 20,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "missing list",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "setup": ";; neighbours: Sym Graph -> (listof Sym)\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))",
+   "expr": "(neighbours 'A '((A) (B (A))))",
+   "tags": [
+    "graph"
+   ]
+  },
+  {
+   "id": "L20-pred-fp-AK",
+   "lecture": 20,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "find-path order",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Slides' DAG `find-path` on `g` (A→C,D,E · B→E,J · D→F,J · E→K · F→K,H · J→H). Value?",
+   "setup": "(define g\n  '((A (C D E))\n    (B (E J))\n    (C ())\n    (D (F J))\n    (E (K))\n    (F (K H))\n    (H ())\n    (J (H))\n    (K ())))\n(define cg '((A (B)) (B (C)) (C (A)) (D ())))\n;; neighbours: Sym Graph -> (listof Sym)\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))\n;; find-path: Sym Sym DAG -> (listof Sym)\n(define (find-path orig dest g)\n  (cond [(symbol=? orig dest) (list dest)]\n        [else (local [(define path (find-path/list (neighbours orig g) dest g))]\n                (cond [(empty? path) empty]\n                      [else (cons orig path)]))]))\n\n;; find-path/list: (listof Sym) Sym DAG -> (listof Sym)\n(define (find-path/list nbrs dest g)\n  (cond [(empty? nbrs) empty]\n        [else (local [(define path (find-path (first nbrs) dest g))]\n                (cond [(empty? path) (find-path/list (rest nbrs) dest g)]\n                      [else path]))]))",
+   "expr": "(find-path 'A 'K g)",
+   "tags": [
+    "backtracking"
+   ]
+  },
+  {
+   "id": "L20-pred-acc-h",
+   "lecture": 20,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "visited acc",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Cycle-safe `find-path` (visited accumulator) on `h` = A→B,C · B→C,D · C→B,E. Value?",
+   "setup": ";; neighbours: Sym Graph -> (listof Sym)\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))\n;; in?: Sym (listof Sym) -> Bool\n(define (in? s los)\n  (cond [(empty? los) false]\n        [(symbol=? s (first los)) true]\n        [else (in? s (rest los))]))\n;; find-path: Sym Sym Graph -> (listof Sym)\n(define (find-path orig dest g)\n  (find-path/acc orig dest g empty))\n\n;; find-path/acc: Sym Sym Graph (listof Sym) -> (listof Sym)\n(define (find-path/acc orig dest g seen)\n  (cond [(symbol=? orig dest) (list dest)]\n        [else (local [(define path (find-path/list (neighbours orig g) dest g\n                                                   (cons orig seen)))]\n                (cond [(empty? path) empty]\n                      [else (cons orig path)]))]))\n\n;; find-path/list: (listof Sym) Sym Graph (listof Sym) -> (listof Sym)\n(define (find-path/list nbrs dest g seen)\n  (cond [(empty? nbrs) empty]\n        [(in? (first nbrs) seen) (find-path/list (rest nbrs) dest g seen)]\n        [else (local [(define path (find-path/acc (first nbrs) dest g seen))]\n                (cond [(empty? path) (find-path/list (rest nbrs) dest g seen)]\n                      [else path]))]))\n(define h '((A (B C)) (B (C D)) (C (B E)) (D ()) (E ())))",
+   "expr": "(find-path 'A 'E h)",
+   "tags": [
+    "backtracking",
+    "accumulator"
+   ]
+  },
+  {
+   "id": "L20-pred-acc-cg",
+   "lecture": 20,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "around the cycle",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Cycle-safe `find-path` on `cg` = A→B · B→C · C→A · D. Value?",
+   "setup": "(define g\n  '((A (C D E))\n    (B (E J))\n    (C ())\n    (D (F J))\n    (E (K))\n    (F (K H))\n    (H ())\n    (J (H))\n    (K ())))\n(define cg '((A (B)) (B (C)) (C (A)) (D ())))\n;; neighbours: Sym Graph -> (listof Sym)\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))\n;; in?: Sym (listof Sym) -> Bool\n(define (in? s los)\n  (cond [(empty? los) false]\n        [(symbol=? s (first los)) true]\n        [else (in? s (rest los))]))\n;; find-path: Sym Sym Graph -> (listof Sym)\n(define (find-path orig dest g)\n  (find-path/acc orig dest g empty))\n\n;; find-path/acc: Sym Sym Graph (listof Sym) -> (listof Sym)\n(define (find-path/acc orig dest g seen)\n  (cond [(symbol=? orig dest) (list dest)]\n        [else (local [(define path (find-path/list (neighbours orig g) dest g\n                                                   (cons orig seen)))]\n                (cond [(empty? path) empty]\n                      [else (cons orig path)]))]))\n\n;; find-path/list: (listof Sym) Sym Graph (listof Sym) -> (listof Sym)\n(define (find-path/list nbrs dest g seen)\n  (cond [(empty? nbrs) empty]\n        [(in? (first nbrs) seen) (find-path/list (rest nbrs) dest g seen)]\n        [else (local [(define path (find-path/acc (first nbrs) dest g seen))]\n                (cond [(empty? path) (find-path/list (rest nbrs) dest g seen)]\n                      [else path]))]))",
+   "expr": "(find-path 'B 'A cg)",
+   "tags": [
+    "backtracking",
+    "accumulator"
+   ]
+  },
+  {
+   "id": "L20-step-neighbours",
+   "lecture": 20,
+   "type": "step",
+   "lang": "isl+",
+   "title": "neighbours",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Show each substitution step.",
+   "setup": "(define sg (list (list 'A (list 'B 'C)) (list 'B (list 'C)) (list 'C empty)))\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))",
+   "expr": "(neighbours 'B sg)",
+   "tags": [
+    "graph"
+   ]
+  },
+  {
+   "id": "L20-step-count-paths",
+   "lecture": 20,
+   "type": "step",
+   "lang": "isl+",
+   "title": "count-paths",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Show each substitution step. (Treat the `map` application as one step.)",
+   "setup": "(define tg (list (list 'A (list 'B)) (list 'B empty)))\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))\n(define (count-paths orig dest g)\n  (cond [(symbol=? orig dest) 1]\n        [else (foldr + 0 (map (lambda (n) (count-paths n dest g))\n                              (neighbours orig g)))]))",
+   "expr": "(count-paths 'A 'B tg)",
+   "tags": [
+    "graph"
+   ]
+  },
+  {
+   "id": "L20-step-edge",
+   "lecture": 20,
+   "type": "step",
+   "lang": "isl+",
+   "title": "edge? via in?",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Show each substitution step.",
+   "setup": "(define tg (list (list 'A (list 'B)) (list 'B empty)))\n(define (in? s los)\n  (cond [(empty? los) false]\n        [(symbol=? s (first los)) true]\n        [else (in? s (rest los))]))\n(define (edge? v w g)\n  (cond [(empty? g) false]\n        [(symbol=? v (first (first g))) (in? w (second (first g)))]\n        [else (edge? v w (rest g))]))",
+   "expr": "(edge? 'A 'B tg)",
+   "tags": [
+    "graph"
+   ]
+  },
+  {
+   "id": "L20-mcq-cycle",
+   "lecture": 20,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "DAG code on a cycle",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Using the **DAG-only** `find-path` (no visited list), what does `(find-path 'A 'D cg)` do? (`cg`: A→B, B→C, C→A, D has no edges.)",
+   "choices": [
+    "Produces `empty`",
+    "Runs forever: A → B → C → A → …",
+    "Produces `'(A D)`",
+    "Raises an error"
+   ],
+   "answer": 1,
+   "explain": "Without a visited accumulator the search keeps going around the cycle and never reaches find-path/list's empty case."
+  },
+  {
+   "id": "L20-mcq-diamonds",
+   "lecture": 20,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "efficiency",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "A graph chains `d` diamonds D1 → {D1a, D1b} → D2 → … → Y and also has an unreachable node Z. How many paths does `find-path` explore for `(find-path 'D1 'Z ...)`?",
+   "choices": [
+    "2^d",
+    "d",
+    "3d + 2",
+    "d²"
+   ],
+   "answer": 0,
+   "explain": "With no path, backtracking tries every path from D1; each diamond doubles them, so 2^d (exponential) although there are only 3d+2 nodes."
+  },
+  {
+   "id": "L20-mcq-acc-where",
+   "lecture": 20,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "who updates seen",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "In the cycle-safe version (`find-path`, `find-path/acc`, `find-path/list`), where does a node get added to the visited list?",
+   "choices": [
+    "`find-path/acc` passes `(cons orig seen)` to `find-path/list`",
+    "`find-path/list` conses `(first nbrs)` before recursing",
+    "The wrapper `find-path` adds `orig`",
+    "Nowhere — `seen` is only read"
+   ],
+   "answer": 0,
+   "explain": "find-path/list only checks seen; find-path/acc adds the origin before exploring its neighbours."
+  },
+  {
+   "id": "L20-text-graph-dd",
+   "lecture": 20,
+   "type": "text",
+   "lang": "isl+",
+   "title": "Graph data def",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Complete the slides' data definition (nodes are symbols): `;; A Graph is a ___`",
+   "accept": [
+    "(listof (list Sym (listof Sym)))",
+    "(listof (list Sym Set))"
+   ],
+   "explain": "An association list from each node to its list (set) of out-neighbours."
+  },
+  {
+   "id": "L20-text-contract",
+   "lecture": 20,
+   "type": "text",
+   "lang": "isl+",
+   "title": "contract",
+   "src": "post-mortem",
+   "diff": 2,
+   "prompt": "Contract for the cycle-safe `(find-path/list nbrs dest g seen)`? (Use `Graph`.)",
+   "accept": [
+    "find-path/list: (listof Sym) Sym Graph (listof Sym) -> (listof Sym)"
+   ],
+   "explain": "Name, colon, consumed types separated by spaces (no commas), arrow, produced type."
+  },
+  {
+   "id": "L20-mcq-terminate",
+   "lecture": 20,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "why it terminates",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Why does the DAG `find-path` always terminate?",
+   "choices": [
+    "Every call to `find-path/list` gets a shorter list",
+    "`neighbours` always produces a shorter graph",
+    "The origin can never reappear in a later call (that would be a cycle), so each subproblem has fewer reachable nodes",
+    "Racket stops recursion automatically after enough calls"
+   ],
+   "answer": 2,
+   "explain": "In a DAG the origin is never explored again, so the subproblems shrink until there are no reachable nodes left."
+  },
+  {
+   "id": "L20-mcq-implicit",
+   "lecture": 20,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "implicit graphs",
+   "src": "A10",
+   "diff": 2,
+   "prompt": "In backtracking on an **implicit** graph (Sudoku, 8-queens, A10 Star Battle), what replaces the adjacency-list lookup?",
+   "choices": [
+    "A `neighbours` function that generates the successor configurations of the current one",
+    "A precomputed list of every possible configuration",
+    "Choosing a successor with `random`",
+    "A visited list of all configurations"
+   ],
+   "answer": 0,
+   "explain": "Nodes are configurations; edges are moves, generated on demand. Moves only add pieces, so the graph is acyclic."
+  },
+  {
+   "id": "L21-middle-square",
+   "lecture": 21,
+   "type": "code",
+   "lang": "isl+",
+   "title": "middle-square-4",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "von Neumann's middle-square PRNG: square `n`, pad to 8 digits, keep the middle 4. Write `(middle-square-4 n)` for 0 ≤ n ≤ 9999.\n\n`(middle-square-4 519)` ⇒ `2693` (519² = 269361 → 00**2693**61)",
+   "starter": ";; middle-square-4: Nat -> Nat\n(define (middle-square-4 n)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(middle-square-4 519)",
+     "2693"
+    ],
+    [
+     "(middle-square-4 2693)",
+     "2522"
+    ],
+    [
+     "(middle-square-4 0)",
+     "0"
+    ],
+    [
+     "(middle-square-4 2500)",
+     "2500"
+    ],
+    [
+     "(middle-square-4 9999)",
+     "9800"
+    ],
+    [
+     "(middle-square-4 1234)",
+     "5227"
+    ]
+   ],
+   "solution": ";; middle-square-4: Nat -> Nat\n(define (middle-square-4 n)\n  (quotient (remainder (sqr n) 1000000) 100))",
+   "hint": "Drop the last 2 digits with quotient, keep 4 with remainder.",
+   "tags": [
+    "prng"
+   ]
+  },
+  {
+   "id": "L21-lcg-next",
+   "lecture": 21,
+   "type": "code",
+   "lang": "isl+",
+   "title": "LCG",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Linear congruential generator from the slides: R′ = (1103515245·R + 12345) mod 2³¹. Write `(lcg-next r)`. (Use `remainder`; `modulo` isn't in the allowed list.)\n\n`(lcg-next 0)` ⇒ `12345`",
+   "starter": ";; lcg-next: Nat -> Nat\n(define (lcg-next r)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(lcg-next 0)",
+     "12345"
+    ],
+    [
+     "(lcg-next 1)",
+     "1103527590"
+    ],
+    [
+     "(lcg-next 42)",
+     "1250496027"
+    ],
+    [
+     "(lcg-next 12345)",
+     "1406932606"
+    ],
+    [
+     "(lcg-next 2147483647)",
+     "1043980748"
+    ]
+   ],
+   "solution": ";; lcg-next: Nat -> Nat\n(define (lcg-next r)\n  (remainder (+ (* 1103515245 r) 12345) (expt 2 31)))",
+   "tags": [
+    "prng"
+   ]
+  },
+  {
+   "id": "L21-prng-list",
+   "lecture": 21,
+   "type": "code",
+   "lang": "isl+",
+   "title": "prng-list",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Write `(prng-list next n seed)`: `seed` followed by the next `n` values of generator `next` (a list of length n+1). `middle-square-4` is given.\n\n`(prng-list middle-square-4 3 519)` ⇒ `(list 519 2693 2522 3604)`",
+   "starter": ";; prng-list: (Nat -> Nat) Nat Nat -> (listof Nat)\n(define (prng-list next n seed)\n  ...)",
+   "preamble": ";; middle-square-4: Nat -> Nat\n(define (middle-square-4 n)\n  (quotient (remainder (sqr n) 1000000) 100))",
+   "tests": [
+    [
+     "(prng-list middle-square-4 3 519)",
+     "(list 519 2693 2522 3604)"
+    ],
+    [
+     "(prng-list add1 3 0)",
+     "(list 0 1 2 3)"
+    ],
+    [
+     "(prng-list add1 0 7)",
+     "(list 7)"
+    ],
+    [
+     "(prng-list (lambda (r) (remainder (* 3 r) 7)) 6 1)",
+     "(list 1 3 2 6 4 5 1)"
+    ],
+    [
+     "(prng-list middle-square-4 4 6100)",
+     "(list 6100 2100 4100 8100 6100)"
+    ]
+   ],
+   "solution": "(define (prng-list next n seed)\n  (cond [(zero? n) (list seed)]\n        [else (cons seed (prng-list next (sub1 n) (next seed)))]))",
+   "tags": [
+    "prng",
+    "higher-order"
+   ]
+  },
+  {
+   "id": "L21-roll",
+   "lecture": 21,
+   "type": "code",
+   "lang": "isl+",
+   "title": "roll (state)",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "A PRNG consumes a state and produces `(list new-state number)`. With `lcg-next` (given), write `(roll s)`: `s2 = (lcg-next s)` paired with the die value `(add1 (remainder s2 6))`.\n\n`(roll 0)` ⇒ `(list 12345 4)`",
+   "starter": ";; roll: Nat -> (list Nat Nat)\n(define (roll s)\n  ...)",
+   "preamble": ";; lcg-next: Nat -> Nat\n(define (lcg-next r)\n  (remainder (+ (* 1103515245 r) 12345) (expt 2 31)))",
+   "tests": [
+    [
+     "(roll 0)",
+     "(list 12345 4)"
+    ],
+    [
+     "(roll 1)",
+     "(list 1103527590 1)"
+    ],
+    [
+     "(roll 42)",
+     "(list 1250496027 4)"
+    ],
+    [
+     "(roll 12345)",
+     "(list 1406932606 5)"
+    ],
+    [
+     "(<= 1 (second (roll 777)) 6)",
+     "true"
+    ]
+   ],
+   "solution": "(define (roll s)\n  (local [(define s2 (lcg-next s))]\n    (list s2 (add1 (remainder s2 6)))))",
+   "tags": [
+    "prng"
+   ]
+  },
+  {
+   "id": "L21-roll-n",
+   "lecture": 21,
+   "type": "code",
+   "lang": "isl+",
+   "title": "roll-n",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Write `(roll-n n s)`: `n` die values, **threading the state** — the first roll uses `s`, each later roll uses the state produced by the previous roll. `roll` (State → `(list State Nat)`) is given.\n\n`(roll-n 3 0)` ⇒ `(list 4 5 6)`",
+   "starter": ";; roll-n: Nat Nat -> (listof Nat)\n(define (roll-n n s)\n  ...)",
+   "preamble": ";; lcg-next: Nat -> Nat\n(define (lcg-next r)\n  (remainder (+ (* 1103515245 r) 12345) (expt 2 31)))\n\n;; roll: Nat -> (list Nat Nat)    ; State -> (list State Nat)\n(define (roll s)\n  (local [(define s2 (lcg-next s))]\n    (list s2 (add1 (remainder s2 6)))))",
+   "tests": [
+    [
+     "(roll-n 0 5)",
+     "empty"
+    ],
+    [
+     "(roll-n 1 0)",
+     "(list 4)"
+    ],
+    [
+     "(roll-n 3 0)",
+     "(list 4 5 6)"
+    ],
+    [
+     "(roll-n 5 42)",
+     "(list 4 3 6 5 2)"
+    ],
+    [
+     "(length (roll-n 40 9))",
+     "40"
+    ]
+   ],
+   "solution": "(define (roll-n n s)\n  (cond [(zero? n) empty]\n        [else (local [(define r (roll s))]\n                (cons (second r) (roll-n (sub1 n) (first r))))]))",
+   "hint": "Recurse with (first (roll s)), not s — reusing s repeats the same roll.",
+   "tags": [
+    "prng",
+    "accumulator"
+   ]
+  },
+  {
+   "id": "L21-shuffle",
+   "lecture": 21,
+   "type": "code",
+   "lang": "isl+",
+   "title": "seeded shuffle",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Write `(shuffle lst seed)` using `lcg-next` (given): let `s = (lcg-next seed)`; the result starts with the item at 0-based index `(remainder s (length lst))`, followed by the shuffle of the remaining items (order kept) with seed `s`.\n\n`(shuffle (list 1 2 3 4 5) 0)` ⇒ `(list 1 4 5 2 3)`",
+   "starter": ";; shuffle: (listof X) Nat -> (listof X)\n(define (shuffle lst seed)\n  ...)",
+   "preamble": ";; lcg-next: Nat -> Nat\n(define (lcg-next r)\n  (remainder (+ (* 1103515245 r) 12345) (expt 2 31)))",
+   "tests": [
+    [
+     "(shuffle empty 3)",
+     "empty"
+    ],
+    [
+     "(shuffle (list 'a) 99)",
+     "(list 'a)"
+    ],
+    [
+     "(shuffle (list 1 2 3 4 5) 0)",
+     "(list 1 4 5 2 3)"
+    ],
+    [
+     "(shuffle (list 1 2 3 4 5) 42)",
+     "(list 3 1 5 2 4)"
+    ],
+    [
+     "(shuffle (list 'a 'b) 0)",
+     "(list 'b 'a)"
+    ],
+    [
+     "(shuffle (list 'a 'b 'c 'd 'e 'f) 7)",
+     "(list 'a 'e 'd 'b 'c 'f)"
+    ],
+    [
+     "(sort (shuffle (list 5 3 9 1 7) 11) <)",
+     "(list 1 3 5 7 9)"
+    ]
+   ],
+   "solution": "(define (shuffle lst seed)\n  (cond [(empty? lst) empty]\n        [else\n         (local [(define s (lcg-next seed))\n                 (define k (remainder s (length lst)))\n                 (define (pick l i)\n                   (cond [(zero? i) (first l)] [else (pick (rest l) (sub1 i))]))\n                 (define (drop-at l i)\n                   (cond [(zero? i) (rest l)] [else (cons (first l) (drop-at (rest l) (sub1 i)))]))]\n           (cons (pick lst k) (shuffle (drop-at lst k) s)))]))",
+   "tags": [
+    "prng"
+   ]
+  },
+  {
+   "id": "L21-steps-to-repeat",
+   "lecture": 21,
+   "type": "code",
+   "lang": "isl+",
+   "title": "cycle detection",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Every PRNG on a finite state space eventually repeats. Write `(steps-to-repeat next seed)`: how many times `next` must be applied, starting from `seed`, until it produces a value already in the sequence (seed included).\n\n`(steps-to-repeat middle-square-4 6100)` ⇒ `4` (6100 → 2100 → 4100 → 8100 → 6100)",
+   "starter": ";; steps-to-repeat: (Nat -> Nat) Nat -> Nat\n(define (steps-to-repeat next seed)\n  ...)",
+   "preamble": ";; middle-square-4: Nat -> Nat\n(define (middle-square-4 n)\n  (quotient (remainder (sqr n) 1000000) 100))",
+   "tests": [
+    [
+     "(steps-to-repeat middle-square-4 6100)",
+     "4"
+    ],
+    [
+     "(steps-to-repeat middle-square-4 0)",
+     "1"
+    ],
+    [
+     "(steps-to-repeat middle-square-4 10)",
+     "3"
+    ],
+    [
+     "(steps-to-repeat middle-square-4 2500)",
+     "1"
+    ],
+    [
+     "(steps-to-repeat (lambda (r) (remainder (* 3 r) 7)) 1)",
+     "6"
+    ],
+    [
+     "(steps-to-repeat (lambda (r) (remainder (+ r 1) 5)) 2)",
+     "5"
+    ]
+   ],
+   "solution": "(define (steps-to-repeat next seed)\n  (local [(define (mem? x lon)\n            (cond [(empty? lon) false]\n                  [(= x (first lon)) true]\n                  [else (mem? x (rest lon))]))\n          ;; go: Nat (listof Nat) Nat -> Nat   ; r = latest value, seen = values so far, n = applications\n          (define (go r seen n)\n            (local [(define r2 (next r))]\n              (cond [(mem? r2 seen) (add1 n)]\n                    [else (go r2 (cons r2 seen) (add1 n))])))]\n    (go seed (list seed) 0)))",
+   "hint": "Same idea as the visited accumulator in find-path: remember every value produced so far.",
+   "tags": [
+    "prng",
+    "accumulator"
+   ]
+  },
+  {
+   "id": "L21-returns",
+   "lecture": 21,
+   "type": "code",
+   "lang": "isl+",
+   "title": "deterministic walk",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "`random-moves` is hard to test, so make it deterministic: write `(returns? moves)` — start at `(list 0 0)`, apply each move code (0 N, 1 S, 2 E, 3 W) with the given `move`; true iff the walker is back at the origin after some move.\n\n`(returns? (list 0 2 1 3))` ⇒ `true` · `(returns? (list 0 0 1))` ⇒ `false`",
+   "starter": ";; returns?: (listof Nat) -> Bool\n(define (returns? moves)\n  ...)",
+   "preamble": ";; move: (list Int Int) Nat -> (list Int Int)    ; 0 N, 1 S, 2 E, 3 W\n(define (move loc m)\n  (local [(define x (first loc))\n          (define y (second loc))]\n    (cond [(zero? m) (list x (add1 y))]\n          [(= 1 m) (list x (sub1 y))]\n          [(= 2 m) (list (add1 x) y)]\n          [else (list (sub1 x) y)])))",
+   "tests": [
+    [
+     "(returns? (list 0 2 1 3))",
+     "true"
+    ],
+    [
+     "(returns? (list 0 1))",
+     "true"
+    ],
+    [
+     "(returns? (list 0 0 1))",
+     "false"
+    ],
+    [
+     "(returns? empty)",
+     "false"
+    ],
+    [
+     "(returns? (list 2 3 2))",
+     "true"
+    ],
+    [
+     "(returns? (list 0 2 1))",
+     "false"
+    ],
+    [
+     "(returns? (list 0 2 2 3 1 3))",
+     "true"
+    ]
+   ],
+   "solution": "(define (returns? moves)\n  (local [(define (walk ms loc)\n            (cond [(empty? ms) false]\n                  [else (local [(define new (move loc (first ms)))]\n                          (cond [(and (zero? (first new)) (zero? (second new))) true]\n                                [else (walk (rest ms) new)]))]))]\n    (walk moves (list 0 0))))",
+   "hint": "The start (0,0) doesn't count — only positions after a move.",
+   "tags": [
+    "accumulator"
+   ]
+  },
+  {
+   "id": "L21-random-element",
+   "lecture": 21,
+   "type": "code",
+   "lang": "isl+",
+   "title": "random-element",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Write `(random-element lst)`: a uniformly random element of the non-empty `lst`, using `random`.\n\n`(random-element (list 'x))` ⇒ `'x` · `(random-element (list 1 2 3))` ⇒ `1`, `2` or `3`",
+   "starter": ";; random-element: (listof X) -> X\n;; Requires: lst is non-empty\n(define (random-element lst)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(random-element (list 'x))",
+     "'x"
+    ],
+    [
+     "(andmap (lambda (v) (or (= v 1) (= v 2) (= v 3))) (build-list 100 (lambda (i) (random-element (list 1 2 3)))))",
+     "true"
+    ],
+    [
+     "(empty? (filter (lambda (v) (= v 3)) (build-list 200 (lambda (i) (random-element (list 1 2 3))))))",
+     "false"
+    ],
+    [
+     "(empty? (filter (lambda (v) (= v 1)) (build-list 200 (lambda (i) (random-element (list 1 2 3))))))",
+     "false"
+    ],
+    [
+     "(symbol? (random-element (list 'a 'b)))",
+     "true"
+    ]
+   ],
+   "solution": "(define (random-element lst)\n  (local [(define (nth l k)\n            (cond [(zero? k) (first l)] [else (nth (rest l) (sub1 k))]))]\n    (nth lst (random (length lst)))))",
+   "hint": "(random n) gives 0 … n-1 — exactly the valid indices.",
+   "require": [
+    "random"
+   ],
+   "tags": [
+    "random"
+   ]
+  },
+  {
+   "id": "L21-random-walk",
+   "lecture": 21,
+   "type": "code",
+   "lang": "isl+",
+   "title": "random-walk",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Write `(random-walk n)`: the `(list x y)` position after `n` uniformly random unit moves (N, S, E or W) from `(list 0 0)`. Use `random`.\n\n`(random-walk 0)` ⇒ `(list 0 0)` · `(random-walk 1)` ⇒ one of `(list 0 1)`, `(list 0 -1)`, `(list 1 0)`, `(list -1 0)`",
+   "starter": ";; random-walk: Nat -> (list Int Int)\n(define (random-walk n)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(random-walk 0)",
+     "(list 0 0)"
+    ],
+    [
+     "(length (random-walk 3))",
+     "2"
+    ],
+    [
+     "(andmap (lambda (p) (and (<= (+ (abs (first p)) (abs (second p))) 5) (odd? (+ (first p) (second p))))) (build-list 50 (lambda (i) (random-walk 5))))",
+     "true"
+    ],
+    [
+     "(andmap (lambda (p) (even? (+ (first p) (second p)))) (build-list 50 (lambda (i) (random-walk 4))))",
+     "true"
+    ],
+    [
+     "(empty? (filter (lambda (p) (= (first p) 1)) (build-list 100 (lambda (i) (random-walk 1)))))",
+     "false"
+    ],
+    [
+     "(empty? (filter (lambda (p) (= (second p) -1)) (build-list 100 (lambda (i) (random-walk 1)))))",
+     "false"
+    ]
+   ],
+   "solution": "(define (random-walk n)\n  (cond [(zero? n) (list 0 0)]\n        [else (local [(define p (random-walk (sub1 n)))\n                      (define m (random 4))]\n                (cond [(= m 0) (list (first p) (add1 (second p)))]\n                      [(= m 1) (list (first p) (sub1 (second p)))]\n                      [(= m 2) (list (add1 (first p)) (second p))]\n                      [else (list (sub1 (first p)) (second p))]))]))",
+   "hint": "Tests can only check properties: distance ≤ n, parity of x+y matches n.",
+   "require": [
+    "random"
+   ],
+   "tags": [
+    "random"
+   ]
+  },
+  {
+   "id": "L21-random-path",
+   "lecture": 21,
+   "type": "code",
+   "lang": "isl+",
+   "title": "random graph walk",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Write `(random-path v g n)`: a random walk in graph `g` from `v` — repeatedly move to a uniformly random out-neighbour, stopping after `n` moves or at a node with no out-neighbours. Produce the path (starts with `v`).\n\n`(random-path 'H g 5)` ⇒ `'(H)` · `(random-path 'A cg 4)` ⇒ `'(A B C A B)`",
+   "starter": ";; random-path: Sym Graph Nat -> (listof Sym)\n(define (random-path v g n)\n  ...)",
+   "preamble": "(define g\n  '((A (C D E))\n    (B (E J))\n    (C ())\n    (D (F J))\n    (E (K))\n    (F (K H))\n    (H ())\n    (J (H))\n    (K ())))\n(define cg '((A (B)) (B (C)) (C (A)) (D ())))\n\n;; neighbours: Sym Graph -> (listof Sym)\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))\n\n;; in?: Sym (listof Sym) -> Bool\n(define (in? s los)\n  (cond [(empty? los) false]\n        [(symbol=? s (first los)) true]\n        [else (in? s (rest los))]))\n\n;; valid-path?: (listof Sym) Graph -> Bool\n(define (valid-path? path g)\n  (cond [(empty? (rest path)) true]\n        [else (and (in? (second path) (neighbours (first path) g))\n                   (valid-path? (rest path) g))]))",
+   "tests": [
+    [
+     "(random-path 'H g 5)",
+     "'(H)"
+    ],
+    [
+     "(random-path 'A cg 4)",
+     "'(A B C A B)"
+    ],
+    [
+     "(random-path 'A g 0)",
+     "'(A)"
+    ],
+    [
+     "(andmap (lambda (p) (and (symbol=? (first p) 'A) (valid-path? p g) (<= (length p) 4))) (build-list 30 (lambda (i) (random-path 'A g 3))))",
+     "true"
+    ],
+    [
+     "(andmap (lambda (p) (empty? (neighbours (first (reverse p)) g))) (build-list 30 (lambda (i) (random-path 'A g 10))))",
+     "true"
+    ],
+    [
+     "(empty? (filter (lambda (p) (symbol=? (second p) 'E)) (build-list 100 (lambda (i) (random-path 'A g 1)))))",
+     "false"
+    ]
+   ],
+   "solution": "(define (random-path v g n)\n  (local [(define nbrs (neighbours v g))\n          (define (nth l k)\n            (cond [(zero? k) (first l)] [else (nth (rest l) (sub1 k))]))]\n    (cond [(or (zero? n) (empty? nbrs)) (list v)]\n          [else (cons v (random-path (nth nbrs (random (length nbrs))) g (sub1 n)))])))",
+   "require": [
+    "random"
+   ],
+   "tags": [
+    "random",
+    "graph"
+   ]
+  },
+  {
+   "id": "L21-pred-random1",
+   "lecture": 21,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "random 1",
+   "src": "original",
+   "diff": 1,
+   "prompt": "`(random n)` produces a number from 0 to n−1. Value? (`error` if it errors.)",
+   "setup": "",
+   "expr": "(random 1)",
+   "tags": [
+    "random"
+   ]
+  },
+  {
+   "id": "L21-pred-random0",
+   "lecture": 21,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "random 0",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "setup": "",
+   "expr": "(random 0)",
+   "tags": [
+    "random"
+   ]
+  },
+  {
+   "id": "L21-pred-ms-fixed",
+   "lecture": 21,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "fixed point",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Slides' `middle-square-4`. Value?",
+   "setup": ";; middle-square-4: Nat -> Nat\n(define (middle-square-4 n)\n  (quotient (remainder (sqr n) 1000000) 100))",
+   "expr": "(middle-square-4 2500)",
+   "tags": [
+    "prng"
+   ]
+  },
+  {
+   "id": "L21-pred-ms-cycle",
+   "lecture": 21,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "short cycle",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Slides' `random-list` (middle-square). Value?",
+   "setup": ";; middle-square-4: Nat -> Nat\n(define (middle-square-4 n)\n  (quotient (remainder (sqr n) 1000000) 100))\n\n;; random-list: Nat Nat -> (listof Nat)\n(define (random-list n seed)\n  (reverse\n   (foldr (lambda (x y) (cons (middle-square-4 (first y)) y))\n          (list seed)\n          (build-list n (lambda (n) n)))))",
+   "expr": "(random-list 4 6100)",
+   "tags": [
+    "prng"
+   ]
+  },
+  {
+   "id": "L21-pred-ms-collapse",
+   "lecture": 21,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "collapse to 0",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Slides' `random-list` (middle-square). Value?",
+   "setup": ";; middle-square-4: Nat -> Nat\n(define (middle-square-4 n)\n  (quotient (remainder (sqr n) 1000000) 100))\n\n;; random-list: Nat Nat -> (listof Nat)\n(define (random-list n seed)\n  (reverse\n   (foldr (lambda (x y) (cons (middle-square-4 (first y)) y))\n          (list seed)\n          (build-list n (lambda (n) n)))))",
+   "expr": "(random-list 3 10)",
+   "tags": [
+    "prng"
+   ]
+  },
+  {
+   "id": "L21-step-ms",
+   "lecture": 21,
+   "type": "step",
+   "lang": "isl+",
+   "title": "middle-square",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Show each substitution step.",
+   "setup": ";; middle-square-4: Nat -> Nat\n(define (middle-square-4 n)\n  (quotient (remainder (sqr n) 1000000) 100))",
+   "expr": "(middle-square-4 519)",
+   "tags": [
+    "prng"
+   ]
+  },
+  {
+   "id": "L21-step-lcg",
+   "lecture": 21,
+   "type": "step",
+   "lang": "isl+",
+   "title": "tiny LCG",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Show each substitution step.",
+   "setup": "(define (lcg-next r) (remainder (+ (* 5 r) 3) 16))",
+   "expr": "(lcg-next (lcg-next 7))",
+   "tags": [
+    "prng"
+   ]
+  },
+  {
+   "id": "L21-step-roll",
+   "lecture": 21,
+   "type": "step",
+   "lang": "isl+",
+   "title": "roll with local",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Show each substitution step.",
+   "setup": "(define (lcg-next r) (remainder (+ (* 5 r) 3) 16))\n(define (roll s)\n  (local [(define s2 (lcg-next s))]\n    (list s2 (add1 (remainder s2 6)))))",
+   "expr": "(roll 7)",
+   "tags": [
+    "prng",
+    "local"
+   ]
+  },
+  {
+   "id": "L21-mcq-power",
+   "lecture": 21,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "randomness & power",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Adding a source of **true** randomness to our model of computation…",
+   "choices": [
+    "lets it compute functions it couldn't compute before",
+    "makes it equivalent to a Turing machine for the first time",
+    "is impossible, since Racket has `random`",
+    "doesn't change what is computable, but can make some computations faster or simpler"
+   ],
+   "answer": 3,
+   "explain": "Every random outcome could be explored deterministically (e.g. by backtracking); randomness only helps efficiency."
+  },
+  {
+   "id": "L21-mcq-test",
+   "lecture": 21,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "testing random",
+   "src": "original",
+   "diff": 2,
+   "prompt": "`(define (roll-die n) (add1 (random n)))`. Which test passes **every** time for a correct `roll-die`?",
+   "choices": [
+    "`(check-expect (roll-die 6) 4)`",
+    "`(check-expect (roll-die 6) (roll-die 6))`",
+    "`(check-expect (<= 1 (roll-die 6) 6) true)`",
+    "`(check-expect (sub1 (roll-die 6)) (random 6))`"
+   ],
+   "answer": 2,
+   "explain": "Random results can only be tested by properties (range, length, membership) that hold for every outcome."
+  },
+  {
+   "id": "L21-mcq-side-effect",
+   "lecture": 21,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "side effect",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Why do the slides call `random` a *side effect* in ISL+?",
+   "choices": [
+    "It prints its result",
+    "It consumes and updates hidden state, so the same expression `(random 10)` can produce different values",
+    "It mutates the list it is applied to",
+    "It is slower than other built-ins"
+   ],
+   "answer": 1,
+   "explain": "Substitution assumes an expression always has the same value; random's hidden state breaks that (and can't be seeded in ISL+)."
+  },
+  {
+   "id": "L21-text-prng-contract",
+   "lecture": 21,
+   "type": "text",
+   "lang": "isl+",
+   "title": "PRNG contract",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "The slides model a PRNG as consuming its current state and producing the new state plus a random natural number. Write its contract (function `prng`, state type `State`).",
+   "accept": [
+    "prng: State -> (list State Nat)"
+   ],
+   "explain": "Often the number itself is the next state (Si = Ri), as in middle-square and LCG."
+  },
+  {
+   "id": "L22-mcq-algorithm",
+   "lecture": 22,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "word 'algorithm'",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "The word *algorithm* comes from the name of…",
+   "choices": [
+    "Euclid",
+    "Liu Hui",
+    "Al-Khwarizmi",
+    "Charles Babbage"
+   ],
+   "answer": 2,
+   "explain": "Al-Khwarizmi (c. 800 CE) wrote on arithmetic with Indo-Arabic numerals."
+  },
+  {
+   "id": "L22-mcq-lovelace",
+   "lecture": 22,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "first programmer",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Who is often called the \"first computer programmer\" for describing the operation and use of Babbage's Analytical Engine?",
+   "choices": [
+    "Grace Hopper",
+    "Katherine Johnson",
+    "Ada Byron (Lovelace)",
+    "Nicole-Reine Lepaute"
+   ],
+   "answer": 2,
+   "explain": "Hopper wrote early compilers/COBOL; Johnson and Lepaute were human computers."
+  },
+  {
+   "id": "L22-mcq-goedel",
+   "lecture": 22,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "Gödel vs Hilbert",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Hilbert asked whether mathematics is complete, consistent and decidable. What did Gödel's incompleteness theorems (1931) settle?",
+   "choices": [
+    "Only decidability",
+    "All three, answering yes",
+    "None — they were about computers",
+    "Completeness and consistency (a consistent system for arithmetic is incomplete and can't prove its own consistency); decidability stayed open"
+   ],
+   "answer": 3,
+   "explain": "The decidability question was answered \"no\" later by Church (1936) and Turing."
+  },
+  {
+   "id": "L22-mcq-church",
+   "lecture": 22,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "Church",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Who first answered \"no\" to Hilbert's decidability question (1936) using the lambda calculus?",
+   "choices": [
+    "Alonzo Church",
+    "Kurt Gödel",
+    "John von Neumann",
+    "John McCarthy"
+   ],
+   "answer": 0,
+   "explain": "Church showed no procedure decides whether two lambda expressions are equivalent; Turing gave a simpler proof months later."
+  },
+  {
+   "id": "L22-mcq-vonneumann",
+   "lecture": 22,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "von Neumann",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "The stored-program design (memory, CPU, fetch-execute loop) described in the EDVAC report — the basis of your laptop — is named after…",
+   "choices": [
+    "John von Neumann",
+    "Alan Turing",
+    "Charles Babbage",
+    "John Backus"
+   ],
+   "answer": 0,
+   "explain": "von Neumann is also sometimes credited with inventing mergesort."
+  },
+  {
+   "id": "L22-mcq-lisp",
+   "lecture": 22,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "car and cdr",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "McCarthy's Lisp (1958) primitives `car` and `cdr` are today's Racket…",
+   "choices": [
+    "`cons` and `list`",
+    "`map` and `filter`",
+    "`define` and `lambda`",
+    "`first` and `rest`"
+   ],
+   "answer": 3,
+   "explain": "Lisp drew on the lambda calculus; it led to Scheme and then Racket."
+  },
+  {
+   "id": "L22-mcq-languages",
+   "lecture": 22,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "who made what",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Which pairing is **wrong**?",
+   "choices": [
+    "FORTRAN — John Backus",
+    "COBOL — Grace Hopper",
+    "Scheme — Alan Turing",
+    "Lisp — John McCarthy"
+   ],
+   "answer": 2,
+   "explain": "Scheme was created by Gerald Sussman and Guy Steele (mid-1970s)."
+  },
+  {
+   "id": "L22-mcq-paradigm",
+   "lecture": 22,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "functional vs imperative",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Intermediate Student (with lambda) Racket is essentially a purely ___ language, while C (CS 136) is essentially purely ___.",
+   "choices": [
+    "functional; imperative",
+    "imperative; functional",
+    "functional; functional",
+    "object-oriented; imperative"
+   ],
+   "answer": 0,
+   "explain": "Functional = computing new values by applying first-class functions; imperative = manipulating stored data."
+  },
+  {
+   "id": "L22-pred-church",
+   "lecture": 22,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "Church numerals",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Church numerals from the slides (n applies `f` n times). Value?",
+   "setup": "(define zero (lambda (f) (lambda (x) x)))\n(define successor (lambda (n) (lambda (f) (lambda (x) (f ((n f) x))))))\n(define one (successor zero))\n(define two (successor one))\n(define three (successor two))",
+   "expr": "((two (lambda (x) (* 3 x))) 1)",
+   "tags": [
+    "lambda"
+   ]
+  },
+  {
+   "id": "L22-step-church",
+   "lecture": 22,
+   "type": "step",
+   "lang": "isl+",
+   "title": "Church one",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Show each substitution step.",
+   "setup": "(define zero (lambda (f) (lambda (x) x)))\n(define successor (lambda (n) (lambda (f) (lambda (x) (f ((n f) x))))))",
+   "expr": "(((successor zero) add1) 0)",
+   "tags": [
+    "lambda"
+   ]
+  },
+  {
+   "id": "L23-match",
+   "lecture": 23,
+   "type": "code",
+   "lang": "isl+",
+   "title": "match?",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "A `Machine` is a `(listof (list (list Sym Digit) Action))`, Action = `(list Sym Digit Direction)`. Write `(match? entry state value)`: does this table entry's key equal `(list state value)`?\n\n`(match? (list (list 'A 0) (list 'B 1 'right)) 'A 0)` ⇒ `true`",
+   "starter": ";; match?: (list (list Sym Digit) Action) Sym Digit -> Bool\n(define (match? entry state value)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(match? (list (list 'A 0) (list 'B 1 'right)) 'A 0)",
+     "true"
+    ],
+    [
+     "(match? (list (list 'A 0) (list 'B 1 'right)) 'A 1)",
+     "false"
+    ],
+    [
+     "(match? (list (list 'A 0) (list 'B 1 'right)) 'B 0)",
+     "false"
+    ],
+    [
+     "(match? (list (list 'C 1) (list 'halt 1 'left)) 'C 1)",
+     "true"
+    ],
+    [
+     "(match? (list (list 'B 1) (list 'A 0 'left)) 'A 0)",
+     "false"
+    ]
+   ],
+   "solution": ";; match?: (list (list Sym Digit) Action) Sym Digit -> Bool\n(define (match? entry state value)\n  (and (symbol=? state (first (first entry)))\n       (= value (second (first entry)))))",
+   "forbid": [
+    "equal?"
+   ],
+   "tags": [
+    "turing-machine"
+   ]
+  },
+  {
+   "id": "L23-transition",
+   "lecture": 23,
+   "type": "code",
+   "lang": "isl+",
+   "title": "transition",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Write `(transition machine state value)`: the Action of the first entry matching `state` and `value` (`match?` given). If nothing matches it must produce an error (taking `first` of `empty` is fine).\n\n`(transition machine2 'A 0)` ⇒ `(list 'B 1 'right)`",
+   "starter": ";; transition: Machine Sym Digit -> Action\n(define (transition machine state value)\n  ...)",
+   "preamble": "(define machine2\n  (list (list (list 'A 0) (list 'B 1 'right))\n        (list (list 'A 1) (list 'B 1 'left))\n        (list (list 'B 0) (list 'A 1 'left))\n        (list (list 'B 1) (list 'halt 1 'right))))\n\n;; match?: (list (list Sym Digit) Action) Sym Digit -> Bool\n(define (match? entry state value)\n  (and (symbol=? state (first (first entry)))\n       (= value (second (first entry)))))",
+   "tests": [
+    [
+     "(transition machine2 'A 0)",
+     "(list 'B 1 'right)"
+    ],
+    [
+     "(transition machine2 'A 1)",
+     "(list 'B 1 'left)"
+    ],
+    [
+     "(transition machine2 'B 1)",
+     "(list 'halt 1 'right)"
+    ],
+    [
+     "(transition machine2 'B 0)",
+     "(list 'A 1 'left)"
+    ],
+    [
+     "(transition machine2 'C 0)",
+     "!error"
+    ],
+    [
+     "(transition empty 'A 0)",
+     "!error"
+    ]
+   ],
+   "solution": "(define (transition machine state value)\n  (cond [(match? (first machine) state value) (second (first machine))]\n        [else (transition (rest machine) state value)]))",
+   "tags": [
+    "turing-machine"
+   ]
+  },
+  {
+   "id": "L23-number-tape",
+   "lecture": 23,
+   "type": "code",
+   "lang": "isl+",
+   "title": "tape as a number",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "A half-tape of 0/1 digits can be stored as one `Nat` (front digit = least-significant bit; the tape is 0s forever). Write `(push value tape)`, `(pop tape)` and `(front tape)` on `Nat` tapes — no lists.\n\n`(push 1 2)` ⇒ `5` · `(pop 5)` ⇒ `2` · `(front 5)` ⇒ `1`",
+   "starter": ";; push: Digit Nat -> Nat\n(define (push value tape)\n  ...)\n\n;; pop: Nat -> Nat\n(define (pop tape)\n  ...)\n\n;; front: Nat -> Digit\n(define (front tape)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(push 1 2)",
+     "5"
+    ],
+    [
+     "(push 0 5)",
+     "10"
+    ],
+    [
+     "(push 1 0)",
+     "1"
+    ],
+    [
+     "(pop 10)",
+     "5"
+    ],
+    [
+     "(pop 0)",
+     "0"
+    ],
+    [
+     "(front 5)",
+     "1"
+    ],
+    [
+     "(front 0)",
+     "0"
+    ],
+    [
+     "(front (pop (push 1 (push 0 (push 1 0)))))",
+     "0"
+    ]
+   ],
+   "solution": ";; push: Digit Nat -> Nat\n(define (push value tape) (+ (* 2 tape) value))\n;; pop: Nat -> Nat\n(define (pop tape) (quotient tape 2))\n;; front: Nat -> Digit\n(define (front tape) (remainder tape 2))",
+   "hint": "push = 2·tape + value; front = tape mod 2.",
+   "forbid": [
+    "cons",
+    "list",
+    "first",
+    "rest"
+   ],
+   "tags": [
+    "turing-machine"
+   ]
+  },
+  {
+   "id": "L23-tm-step",
+   "lecture": 23,
+   "type": "code",
+   "lang": "isl+",
+   "title": "one step",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Write `(tm-step machine state left head right)`: perform **one** transition and produce `(list state′ left′ head′ right′)`. Moving right: push the written digit onto `left`, new head = `(front right)`, new right = `(pop right)`; moving left is symmetric. `transition`, `get-state`/`get-value`/`get-direction`, `push`/`pop`/`front` (list tapes) and `machine2` are given.\n\n`(tm-step machine2 'A empty 0 empty)` ⇒ `(list 'B (list 1) 0 empty)`",
+   "starter": ";; tm-step: Machine Sym (listof Digit) Digit (listof Digit)\n;;          -> (list Sym (listof Digit) Digit (listof Digit))\n(define (tm-step machine state left head right)\n  ...)",
+   "preamble": "(define machine2\n  (list (list (list 'A 0) (list 'B 1 'right))\n        (list (list 'A 1) (list 'B 1 'left))\n        (list (list 'B 0) (list 'A 1 'left))\n        (list (list 'B 1) (list 'halt 1 'right))))\n\n;; match?: (list (list Sym Digit) Action) Sym Digit -> Bool\n(define (match? entry state value)\n  (and (symbol=? state (first (first entry)))\n       (= value (second (first entry)))))\n\n;; transition: Machine Sym Digit -> Action\n(define (transition machine state value)\n  (cond [(match? (first machine) state value) (second (first machine))]\n        [else (transition (rest machine) state value)]))\n(define (get-state action) (first action))\n(define (get-value action) (second action))\n(define (get-direction action) (third action))\n\n;; push: Digit (listof Digit) -> (listof Digit)\n(define (push value tape) (cons value tape))\n;; pop: (listof Digit) -> (listof Digit)\n(define (pop tape) (cond [(empty? tape) empty] [else (rest tape)]))\n;; front: (listof Digit) -> Digit       ; the tape is all 0s past its end\n(define (front tape) (cond [(empty? tape) 0] [else (first tape)]))",
+   "tests": [
+    [
+     "(tm-step machine2 'A empty 0 empty)",
+     "(list 'B (list 1) 0 empty)"
+    ],
+    [
+     "(tm-step machine2 'B (list 1) 0 empty)",
+     "(list 'A empty 1 (list 1))"
+    ],
+    [
+     "(tm-step machine2 'B (list 1 1) 0 (list 1))",
+     "(list 'A (list 1) 1 (list 1 1))"
+    ],
+    [
+     "(tm-step machine2 'A (list 1) 1 empty)",
+     "(list 'B empty 1 (list 1))"
+    ],
+    [
+     "(tm-step machine2 'B empty 1 (list 0 1))",
+     "(list 'halt (list 1) 0 (list 1))"
+    ]
+   ],
+   "solution": "(define (tm-step machine state left head right)\n  (local [(define action (transition machine state head))]\n    (cond [(symbol=? 'right (get-direction action))\n           (list (get-state action) (push (get-value action) left) (front right) (pop right))]\n          [else\n           (list (get-state action) (pop left) (front left) (push (get-value action) right))])))",
+   "tags": [
+    "turing-machine"
+   ]
+  },
+  {
+   "id": "L23-run",
+   "lecture": 23,
+   "type": "code",
+   "lang": "isl+",
+   "title": "run a machine",
+   "src": "slides",
+   "diff": 3,
+   "prompt": "Write `(run machine)`: the number of steps the machine takes, starting in state `'A` with the head on an all-0 tape, until it enters `'halt`. Helpers `transition`, `get-*`, `push`/`pop`/`front` (list tapes) are given.\n\n`(run machine2)` ⇒ `6` (BB(2)) · `(run machine3)` ⇒ `21`",
+   "starter": ";; run: Machine -> Nat\n(define (run machine)\n  ...)",
+   "preamble": "(define machine2\n  (list (list (list 'A 0) (list 'B 1 'right))\n        (list (list 'A 1) (list 'B 1 'left))\n        (list (list 'B 0) (list 'A 1 'left))\n        (list (list 'B 1) (list 'halt 1 'right))))\n(define machine3\n  (list (list (list 'A 0) (list 'B 1 'right))\n        (list (list 'A 1) (list 'halt 1 'right))\n        (list (list 'B 0) (list 'B 1 'left))\n        (list (list 'B 1) (list 'C 0 'right))\n        (list (list 'C 0) (list 'C 1 'left))\n        (list (list 'C 1) (list 'A 1 'left))))\n(define machine4\n  (list (list (list 'A 0) (list 'B 1 'right))\n        (list (list 'A 1) (list 'B 1 'left))\n        (list (list 'B 0) (list 'A 1 'left))\n        (list (list 'B 1) (list 'C 0 'left))\n        (list (list 'C 0) (list 'halt 1 'right))\n        (list (list 'C 1) (list 'D 1 'left))\n        (list (list 'D 0) (list 'D 1 'right))\n        (list (list 'D 1) (list 'A 0 'right))))\n\n;; match?: (list (list Sym Digit) Action) Sym Digit -> Bool\n(define (match? entry state value)\n  (and (symbol=? state (first (first entry)))\n       (= value (second (first entry)))))\n\n;; transition: Machine Sym Digit -> Action\n(define (transition machine state value)\n  (cond [(match? (first machine) state value) (second (first machine))]\n        [else (transition (rest machine) state value)]))\n(define (get-state action) (first action))\n(define (get-value action) (second action))\n(define (get-direction action) (third action))\n\n;; push: Digit (listof Digit) -> (listof Digit)\n(define (push value tape) (cons value tape))\n;; pop: (listof Digit) -> (listof Digit)\n(define (pop tape) (cond [(empty? tape) empty] [else (rest tape)]))\n;; front: (listof Digit) -> Digit       ; the tape is all 0s past its end\n(define (front tape) (cond [(empty? tape) 0] [else (first tape)]))",
+   "tests": [
+    [
+     "(run machine2)",
+     "6"
+    ],
+    [
+     "(run machine3)",
+     "21"
+    ],
+    [
+     "(run machine4)",
+     "107"
+    ],
+    [
+     "(run (list (list (list 'A 0) (list 'halt 1 'right))))",
+     "1"
+    ],
+    [
+     "(run (list (list (list 'A 0) (list 'B 1 'right)) (list (list 'B 0) (list 'C 1 'left)) (list (list 'C 1) (list 'halt 0 'right))))",
+     "3"
+    ]
+   ],
+   "solution": ";; turing: Machine Sym (listof Digit) Digit (listof Digit) Nat -> Nat\n(define (turing machine state left head right steps)\n  (cond [(symbol=? 'halt state) steps]\n        [else\n         (local [(define action (transition machine state head))]\n           (cond [(symbol=? 'right (get-direction action))\n                  (turing machine (get-state action)\n                          (push (get-value action) left) (front right) (pop right)\n                          (add1 steps))]\n                 [else\n                  (turing machine (get-state action)\n                          (pop left) (front left) (push (get-value action) right)\n                          (add1 steps))]))]))\n\n;; run: Machine -> Nat\n(define (run machine) (turing machine 'A empty 0 empty 0))",
+   "hint": "Helper (turing machine state left head right steps); stop when state is 'halt.",
+   "tags": [
+    "turing-machine"
+   ]
+  },
+  {
+   "id": "L23-ones",
+   "lecture": 23,
+   "type": "code",
+   "lang": "isl+",
+   "title": "ones on tape",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Write `(ones machine)`: run the machine from state `'A` on an all-0 tape until `'halt`, then count the 1s on the whole tape (left + head + right). `transition`, `get-*` and `push`/`pop`/`front` (list tapes) are given.\n\n`(ones machine2)` ⇒ `4`",
+   "starter": ";; ones: Machine -> Nat\n(define (ones machine)\n  ...)",
+   "preamble": "(define machine2\n  (list (list (list 'A 0) (list 'B 1 'right))\n        (list (list 'A 1) (list 'B 1 'left))\n        (list (list 'B 0) (list 'A 1 'left))\n        (list (list 'B 1) (list 'halt 1 'right))))\n(define machine3\n  (list (list (list 'A 0) (list 'B 1 'right))\n        (list (list 'A 1) (list 'halt 1 'right))\n        (list (list 'B 0) (list 'B 1 'left))\n        (list (list 'B 1) (list 'C 0 'right))\n        (list (list 'C 0) (list 'C 1 'left))\n        (list (list 'C 1) (list 'A 1 'left))))\n(define machine4\n  (list (list (list 'A 0) (list 'B 1 'right))\n        (list (list 'A 1) (list 'B 1 'left))\n        (list (list 'B 0) (list 'A 1 'left))\n        (list (list 'B 1) (list 'C 0 'left))\n        (list (list 'C 0) (list 'halt 1 'right))\n        (list (list 'C 1) (list 'D 1 'left))\n        (list (list 'D 0) (list 'D 1 'right))\n        (list (list 'D 1) (list 'A 0 'right))))\n\n;; match?: (list (list Sym Digit) Action) Sym Digit -> Bool\n(define (match? entry state value)\n  (and (symbol=? state (first (first entry)))\n       (= value (second (first entry)))))\n\n;; transition: Machine Sym Digit -> Action\n(define (transition machine state value)\n  (cond [(match? (first machine) state value) (second (first machine))]\n        [else (transition (rest machine) state value)]))\n(define (get-state action) (first action))\n(define (get-value action) (second action))\n(define (get-direction action) (third action))\n\n;; push: Digit (listof Digit) -> (listof Digit)\n(define (push value tape) (cons value tape))\n;; pop: (listof Digit) -> (listof Digit)\n(define (pop tape) (cond [(empty? tape) empty] [else (rest tape)]))\n;; front: (listof Digit) -> Digit       ; the tape is all 0s past its end\n(define (front tape) (cond [(empty? tape) 0] [else (first tape)]))",
+   "tests": [
+    [
+     "(ones machine2)",
+     "4"
+    ],
+    [
+     "(ones machine3)",
+     "5"
+    ],
+    [
+     "(ones machine4)",
+     "13"
+    ],
+    [
+     "(ones (list (list (list 'A 0) (list 'halt 1 'right))))",
+     "1"
+    ],
+    [
+     "(ones (list (list (list 'A 0) (list 'halt 0 'left))))",
+     "0"
+    ]
+   ],
+   "solution": "(define (ones machine)\n  (local [(define (go state left head right)\n            (cond [(symbol=? 'halt state)\n                   (+ head (foldr + 0 left) (foldr + 0 right))]\n                  [else\n                   (local [(define a (transition machine state head))]\n                     (cond [(symbol=? 'right (get-direction a))\n                            (go (get-state a) (push (get-value a) left) (front right) (pop right))]\n                           [else\n                            (go (get-state a) (pop left) (front left) (push (get-value a) right))]))]))]\n    (go 'A empty 0 empty)))",
+   "tags": [
+    "turing-machine"
+   ]
+  },
+  {
+   "id": "L23-pred-trans",
+   "lecture": 23,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "transition",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Slides' `transition` and `machine2`. Value?",
+   "setup": "(define machine2\n  (list (list (list 'A 0) (list 'B 1 'right))\n        (list (list 'A 1) (list 'B 1 'left))\n        (list (list 'B 0) (list 'A 1 'left))\n        (list (list 'B 1) (list 'halt 1 'right))))\n;; match?: (list (list Sym Digit) Action) Sym Digit -> Bool\n(define (match? entry state value)\n  (and (symbol=? state (first (first entry)))\n       (= value (second (first entry)))))\n\n;; transition: Machine Sym Digit -> Action\n(define (transition machine state value)\n  (cond [(match? (first machine) state value) (second (first machine))]\n        [else (transition (rest machine) state value)]))\n(define (get-state action) (first action))\n(define (get-value action) (second action))\n(define (get-direction action) (third action))",
+   "expr": "(transition machine2 'B 0)",
+   "tags": [
+    "turing-machine"
+   ]
+  },
+  {
+   "id": "L23-pred-trans-err",
+   "lecture": 23,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "no match",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Slides' `transition` and `machine2`. Value? (`error` if it errors.)",
+   "setup": "(define machine2\n  (list (list (list 'A 0) (list 'B 1 'right))\n        (list (list 'A 1) (list 'B 1 'left))\n        (list (list 'B 0) (list 'A 1 'left))\n        (list (list 'B 1) (list 'halt 1 'right))))\n;; match?: (list (list Sym Digit) Action) Sym Digit -> Bool\n(define (match? entry state value)\n  (and (symbol=? state (first (first entry)))\n       (= value (second (first entry)))))\n\n;; transition: Machine Sym Digit -> Action\n(define (transition machine state value)\n  (cond [(match? (first machine) state value) (second (first machine))]\n        [else (transition (rest machine) state value)]))\n(define (get-state action) (first action))\n(define (get-value action) (second action))\n(define (get-direction action) (third action))",
+   "expr": "(transition machine2 'C 1)",
+   "tags": [
+    "turing-machine"
+   ]
+  },
+  {
+   "id": "L23-pred-run3",
+   "lecture": 23,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "tiny machine",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Slides' `run` (counts steps until `'halt`, starting in `'A` on all 0s). Value?",
+   "setup": ";; match?: (list (list Sym Digit) Action) Sym Digit -> Bool\n(define (match? entry state value)\n  (and (symbol=? state (first (first entry)))\n       (= value (second (first entry)))))\n\n;; transition: Machine Sym Digit -> Action\n(define (transition machine state value)\n  (cond [(match? (first machine) state value) (second (first machine))]\n        [else (transition (rest machine) state value)]))\n(define (get-state action) (first action))\n(define (get-value action) (second action))\n(define (get-direction action) (third action))\n;; push: Digit (listof Digit) -> (listof Digit)\n(define (push value tape) (cons value tape))\n;; pop: (listof Digit) -> (listof Digit)\n(define (pop tape) (cond [(empty? tape) empty] [else (rest tape)]))\n;; front: (listof Digit) -> Digit       ; the tape is all 0s past its end\n(define (front tape) (cond [(empty? tape) 0] [else (first tape)]))\n;; turing: Machine Sym (listof Digit) Digit (listof Digit) Nat -> Nat\n(define (turing machine state left head right steps)\n  (cond [(symbol=? 'halt state) steps]\n        [else\n         (local [(define action (transition machine state head))]\n           (cond [(symbol=? 'right (get-direction action))\n                  (turing machine (get-state action)\n                          (push (get-value action) left) (front right) (pop right)\n                          (add1 steps))]\n                 [else\n                  (turing machine (get-state action)\n                          (pop left) (front left) (push (get-value action) right)\n                          (add1 steps))]))]))\n\n;; run: Machine -> Nat\n(define (run machine) (turing machine 'A empty 0 empty 0))\n(define m (list (list (list 'A 0) (list 'B 1 'right))\n                (list (list 'B 0) (list 'C 1 'left))\n                (list (list 'C 1) (list 'halt 0 'right))))",
+   "expr": "(run m)",
+   "tags": [
+    "turing-machine"
+   ]
+  },
+  {
+   "id": "L23-step-match",
+   "lecture": 23,
+   "type": "step",
+   "lang": "isl+",
+   "title": "match?",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Show each substitution step.",
+   "setup": ";; match?: (list (list Sym Digit) Action) Sym Digit -> Bool\n(define (match? entry state value)\n  (and (symbol=? state (first (first entry)))\n       (= value (second (first entry)))))",
+   "expr": "(match? (list (list 'A 1) (list 'B 1 'left)) 'A 0)",
+   "tags": [
+    "turing-machine"
+   ]
+  },
+  {
+   "id": "L23-step-ntape",
+   "lecture": 23,
+   "type": "step",
+   "lang": "isl+",
+   "title": "number tape",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Show each substitution step.",
+   "setup": ";; push: Digit Nat -> Nat\n(define (push value tape) (+ (* 2 tape) value))\n;; pop: Nat -> Nat\n(define (pop tape) (quotient tape 2))\n;; front: Nat -> Digit\n(define (front tape) (remainder tape 2))",
+   "expr": "(front (pop (push 1 6)))",
+   "tags": [
+    "turing-machine"
+   ]
+  },
+  {
+   "id": "L23-mcq-halting",
+   "lecture": 23,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "halting problem",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "What did Turing prove about the halting problem?",
+   "choices": [
+    "Every machine eventually halts if the tape is long enough",
+    "Some machines can't be simulated by a universal machine",
+    "Halting can be decided by running the machine long enough",
+    "No procedure can decide, for **every** machine and input, whether it halts"
+   ],
+   "answer": 3,
+   "explain": "Running it only tells you if it halts; if it keeps running you never learn whether it will stop later."
+  },
+  {
+   "id": "L23-mcq-proof",
+   "lecture": 23,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "the contradiction",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Assume a machine H decides halting. Build D: on input x (a machine description), D runs forever if H says x halts on x, else halts. What happens when D is given its own description?",
+   "choices": [
+    "D halts, so H is correct",
+    "D runs forever, so H is correct",
+    "D halts iff D doesn't halt — contradiction, so H can't exist",
+    "H runs forever, so D never starts"
+   ],
+   "answer": 2,
+   "explain": "Diagonalization: self-application forces a contradiction."
+  },
+  {
+   "id": "L23-mcq-church-turing",
+   "lecture": 23,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "Church–Turing",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "The Church–Turing thesis says…",
+   "choices": [
+    "every Turing machine halts",
+    "lambda calculus is strictly more powerful than Turing machines",
+    "computers can think",
+    "any reasonable general model of computation is equivalent (in what it can compute) to Turing machines / lambda calculus"
+   ],
+   "answer": 3,
+   "explain": "A model equivalent to a Turing machine is called Turing complete."
+  },
+  {
+   "id": "L23-mcq-l04",
+   "lecture": 23,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "back to L04",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "L23 shows our L04 subset of Racket is Turing complete. Which features are enough?",
+   "choices": [
+    "Arbitrarily large numbers, conditional expressions, recursion",
+    "Lists, lambda, local",
+    "Structures and mutation",
+    "random and recursion"
+   ],
+   "answer": 0,
+   "explain": "Tapes become Nats (push = 2t+v, pop = quotient, front = remainder) and the table becomes a cond."
+  },
+  {
+   "id": "L23-text-bb2",
+   "lecture": 23,
+   "type": "text",
+   "lang": "isl+",
+   "title": "BB(2)",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "The 2-state busy beaver `machine2` (our TM version) halts after how many steps?",
+   "accept": [
+    "6",
+    "6 steps"
+   ],
+   "explain": "BB(3) takes 21, BB(4) 107, BB(5) 47,176,870."
+  }
+ ]
+}

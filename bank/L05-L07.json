@@ -1,0 +1,2160 @@
+{
+ "questions": [
+  {
+   "id": "L05-pred-cons-number",
+   "lecture": 5,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "cons onto a number",
+   "src": "post-mortem",
+   "diff": 1,
+   "prompt": "Value of the expression? Type `error` if it fails.",
+   "hint": "What must the second argument of cons be?",
+   "tags": [
+    "cons-list-append"
+   ],
+   "setup": "",
+   "expr": "(cons 1 2)"
+  },
+  {
+   "id": "L05-pred-rest-single",
+   "lecture": 5,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "rest of one item",
+   "src": "post-mortem",
+   "diff": 1,
+   "prompt": "Value? (The rest of a list is always a ___.)",
+   "tags": [
+    "cons-list-append"
+   ],
+   "setup": "",
+   "expr": "(rest (cons 'apple empty))"
+  },
+  {
+   "id": "L05-pred-first-rest-single",
+   "lecture": 5,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "first of nothing",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Value of the expression? Type `error` if it fails.",
+   "tags": [
+    "cons-list-append"
+   ],
+   "setup": "",
+   "expr": "(first (rest (cons 'apple empty)))"
+  },
+  {
+   "id": "L05-pred-cons-empty-empty",
+   "lecture": 5,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "list of empty",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Value? (bsl+ prints `(cons 1 empty)` as `(list 1)`; either notation is accepted.)",
+   "tags": [
+    "cons-list-append"
+   ],
+   "setup": "",
+   "expr": "(cons empty empty)"
+  },
+  {
+   "id": "L05-pred-nested-mix",
+   "lecture": 5,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "nested first/rest",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Value of the expression? Type `error` if it fails.",
+   "tags": [
+    "cons-list-append"
+   ],
+   "setup": "(define pts (cons (cons 1 (cons 2 empty))\n                  (cons (cons 3 (cons 4 empty)) empty)))",
+   "expr": "(cons (first (first pts)) (rest pts))"
+  },
+  {
+   "id": "L05-pred-exam-chain",
+   "lecture": 5,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "first/rest chain",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Given the definitions, give the final value or `error`.",
+   "tags": [
+    "cons-list-append"
+   ],
+   "setup": "(define a (cons 5 (cons 6 (cons 7 (cons 8 empty)))))\n(define b (cons 'x (cons 'y (cons 'z empty))))",
+   "expr": "(cons (first (rest b)) (cons (first (rest (rest a))) (rest (rest b))))"
+  },
+  {
+   "id": "L05-pred-cons-swapped",
+   "lecture": 5,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "cons args swapped",
+   "src": "post-mortem",
+   "diff": 2,
+   "prompt": "Given the definitions, give the final value or `error`.",
+   "tags": [
+    "cons-list-append"
+   ],
+   "setup": "(define a (cons 5 (cons 6 (cons 7 (cons 8 empty)))))\n(define b (cons 'x (cons 'y (cons 'z empty))))",
+   "expr": "(cons (rest a) (first b))"
+  },
+  {
+   "id": "L05-swap-xy",
+   "lecture": 5,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "swap-xy",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "A Point is `(cons Num (cons Num empty))`. Write `(swap-xy p)`: the Point with its coordinates swapped.\n\n`(swap-xy (cons 3 (cons -1 empty)))` ⇒ `(list -1 3)`\n\n(bsl+ prints `(cons -1 (cons 3 empty))` as `(list -1 3)`.)",
+   "tags": [
+    "composite"
+   ],
+   "starter": ";; swap-xy: Point -> Point\n(define (swap-xy p)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(swap-xy (cons 3 (cons -1 empty)))",
+     "(cons -1 (cons 3 empty))"
+    ],
+    [
+     "(swap-xy (cons 0 (cons 0 empty)))",
+     "(cons 0 (cons 0 empty))"
+    ],
+    [
+     "(swap-xy (cons 1/2 (cons 7 empty)))",
+     "(cons 7 (cons 1/2 empty))"
+    ],
+    [
+     "(first (swap-xy (cons 5 (cons 9 empty))))",
+     "9"
+    ],
+    [
+     "(rest (rest (swap-xy (cons 1 (cons 2 empty)))))",
+     "empty"
+    ]
+   ],
+   "solution": "(define (swap-xy p)\n  (cons (first (rest p)) (cons (first p) empty)))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L05-roots",
+   "lecture": 5,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "quadratic roots",
+   "src": "post-mortem",
+   "diff": 2,
+   "prompt": "Write `(roots a b c)`: the roots of ax² + bx + c as a 2-element list — the `−√` root first, then the `+√` root. Always 2 elements, even for a double root.\n\n`(roots 1 -3 2)` ⇒ `(list 1 2)` · `(roots 1 2 1)` ⇒ `(list -1 -1)`",
+   "hint": "Don't forget the final empty: a 2-element list is (cons r1 (cons r2 empty)).",
+   "tags": [
+    "composite"
+   ],
+   "starter": ";; roots: Num Num Num -> (cons Num (cons Num empty))\n;; Requires: a is not 0, b^2 - 4ac >= 0\n(define (roots a b c)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(roots 1 -3 2)",
+     "(cons 1 (cons 2 empty))"
+    ],
+    [
+     "(roots 1 2 1)",
+     "(cons -1 (cons -1 empty))"
+    ],
+    [
+     "(roots 2 0 -8)",
+     "(cons -2 (cons 2 empty))"
+    ],
+    [
+     "(roots -1 0 4)",
+     "(cons 2 (cons -2 empty))"
+    ],
+    [
+     "(roots 1 0 0)",
+     "(cons 0 (cons 0 empty))"
+    ],
+    [
+     "(roots 1 0 -2)",
+     "(cons -1.41421 (cons 1.41421 empty))"
+    ]
+   ],
+   "solution": ";; sqrt-disc: Num Num Num -> Num\n(define (sqrt-disc a b c)\n  (sqrt (- (sqr b) (* 4 a c))))\n\n(define (roots a b c)\n  (cons (/ (- (- b) (sqrt-disc a b c)) (* 2 a))\n        (cons (/ (+ (- b) (sqrt-disc a b c)) (* 2 a)) empty)))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "within": 0.001
+  },
+  {
+   "id": "L05-card-eq",
+   "lecture": 5,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "card=?",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Write `(card=? c1 c2)`: `true` iff the two Cards have the same suit and rank. A Rank is a number **or** a symbol; `=` and `symbol=?` error on the wrong type, and `equal?` is not allowed.\n\n`(card=? (cons 'club (cons 'king empty)) (cons 'club (cons 'king empty)))` ⇒ `true`\n`(card=? (cons 'heart (cons 10 empty)) (cons 'heart (cons 'jack empty)))` ⇒ `false`",
+   "hint": "Write rank=?: check number?/symbol? on both before comparing.",
+   "tags": [
+    "composite",
+    "anyof"
+   ],
+   "starter": ";; card=?: Card Card -> Bool\n(define (card=? c1 c2)\n  ...)",
+   "preamble": ";; A Suit is (anyof 'spade 'heart 'diamond 'club)\n;; A Rank is (anyof 2 3 4 5 6 7 8 9 10 'jack 'queen 'king 'ace)\n;; A Card is a (cons Suit (cons Rank empty))\n;; get-suit: Card -> Suit\n(define (get-suit card) (first card))\n;; get-rank: Card -> Rank\n(define (get-rank card) (first (rest card)))",
+   "tests": [
+    [
+     "(card=? (cons 'heart (cons 6 empty)) (cons 'heart (cons 6 empty)))",
+     "true"
+    ],
+    [
+     "(card=? (cons 'heart (cons 6 empty)) (cons 'heart (cons 'king empty)))",
+     "false"
+    ],
+    [
+     "(card=? (cons 'club (cons 'king empty)) (cons 'club (cons 'king empty)))",
+     "true"
+    ],
+    [
+     "(card=? (cons 'club (cons 'king empty)) (cons 'spade (cons 'king empty)))",
+     "false"
+    ],
+    [
+     "(card=? (cons 'heart (cons 'ace empty)) (cons 'heart (cons 2 empty)))",
+     "false"
+    ],
+    [
+     "(card=? (cons 'diamond (cons 7 empty)) (cons 'diamond (cons 8 empty)))",
+     "false"
+    ],
+    [
+     "(card=? (cons 'spade (cons 10 empty)) (cons 'club (cons 10 empty)))",
+     "false"
+    ]
+   ],
+   "solution": ";; rank=?: Rank Rank -> Bool\n(define (rank=? r0 r1)\n  (or (and (symbol? r0) (symbol? r1) (symbol=? r0 r1))\n      (and (number? r0) (number? r1) (= r0 r1))))\n\n(define (card=? c1 c2)\n  (and (symbol=? (get-suit c1) (get-suit c2))\n       (rank=? (get-rank c1) (get-rank c2))))",
+   "forbid": [
+    "equal?",
+    "eqv?",
+    "eq?"
+   ],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L05-turn-left",
+   "lecture": 5,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "robot turn-left",
+   "src": "A03",
+   "diff": 2,
+   "prompt": "Write `(turn-left s)`: same position, now facing 90° counter-clockwise ('North → 'West → 'South → 'East → 'North). Use `first`/`rest` only (`second`/`third` come in L07).\n\n`(turn-left (cons 3 (cons 4 (cons 'North empty))))` ⇒ `(list 3 4 'West)`",
+   "tags": [
+    "composite"
+   ],
+   "starter": ";; turn-left: State -> State\n(define (turn-left s)\n  ...)",
+   "preamble": ";; A Direction is (anyof 'North 'East 'South 'West)\n;; A State is a (cons Nat (cons Nat (cons Direction empty)))   ; x y direction",
+   "tests": [
+    [
+     "(turn-left (cons 3 (cons 4 (cons 'North empty))))",
+     "(cons 3 (cons 4 (cons 'West empty)))"
+    ],
+    [
+     "(turn-left (cons 3 (cons 4 (cons 'West empty))))",
+     "(cons 3 (cons 4 (cons 'South empty)))"
+    ],
+    [
+     "(turn-left (cons 0 (cons 10 (cons 'South empty))))",
+     "(cons 0 (cons 10 (cons 'East empty)))"
+    ],
+    [
+     "(turn-left (cons 7 (cons 0 (cons 'East empty))))",
+     "(cons 7 (cons 0 (cons 'North empty)))"
+    ],
+    [
+     "(turn-left (turn-left (cons 1 (cons 2 (cons 'East empty)))))",
+     "(cons 1 (cons 2 (cons 'West empty)))"
+    ]
+   ],
+   "solution": ";; left-of: Direction -> Direction\n(define (left-of d)\n  (cond [(symbol=? d 'North) 'West]\n        [(symbol=? d 'West) 'South]\n        [(symbol=? d 'South) 'East]\n        [else 'North]))\n\n(define (turn-left s)\n  (cons (first s)\n        (cons (first (rest s))\n              (cons (left-of (first (rest (rest s)))) empty))))",
+   "forbid": [
+    "second",
+    "third"
+   ],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L05-point-pred",
+   "lecture": 5,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "point? predicate",
+   "src": "A03",
+   "diff": 3,
+   "prompt": "Write the type predicate `(point? v)`: `true` iff `v` is a list of exactly two numbers. It consumes Any, so it must never error.\n\n`(point? (cons 1 (cons 2 empty)))` ⇒ `true` · `(point? (cons 1 empty))` ⇒ `false` · `(point? 'a)` ⇒ `false`",
+   "hint": "and short-circuits: test cons? before every first/rest.",
+   "tags": [
+    "composite",
+    "predicate"
+   ],
+   "starter": ";; point?: Any -> Bool\n(define (point? v)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(point? (cons 1 (cons 2 empty)))",
+     "true"
+    ],
+    [
+     "(point? 5)",
+     "false"
+    ],
+    [
+     "(point? empty)",
+     "false"
+    ],
+    [
+     "(point? (cons 1 empty))",
+     "false"
+    ],
+    [
+     "(point? (cons 1 (cons 'a empty)))",
+     "false"
+    ],
+    [
+     "(point? (cons 1 (cons 2 (cons 3 empty))))",
+     "false"
+    ],
+    [
+     "(point? (cons 'x (cons 2 empty)))",
+     "false"
+    ],
+    [
+     "(point? (cons -1/2 (cons 0 empty)))",
+     "true"
+    ],
+    [
+     "(point? (cons (cons 1 (cons 2 empty)) empty))",
+     "false"
+    ]
+   ],
+   "solution": "(define (point? v)\n  (and (cons? v)\n       (number? (first v))\n       (cons? (rest v))\n       (number? (first (rest v)))\n       (empty? (rest (rest v)))))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L05-robot-forward",
+   "lecture": 5,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "robot forward",
+   "src": "A03",
+   "diff": 3,
+   "prompt": "Write `(forward s)`: move one unit the way the robot faces ('North y+1, 'South y−1, 'East x+1, 'West x−1). The grid is 0–10 on both axes (inclusive); if the move would leave it, produce `s` unchanged.\n\n`(forward (mk-state 3 4 'North))` ⇒ `(list 3 5 'North)` · `(forward (mk-state 10 2 'East))` ⇒ `(list 10 2 'East)`",
+   "hint": "add1 isn't allowed until L06 — use (+ y 1).",
+   "tags": [
+    "composite"
+   ],
+   "starter": ";; forward: State -> State\n(define (forward s)\n  ...)",
+   "preamble": ";; A Direction is (anyof 'North 'East 'South 'West)\n;; A State is a (cons Nat (cons Nat (cons Direction empty)))   ; x y direction\n\n(define (mk-state x y d) (cons x (cons y (cons d empty))))\n(define (get-x s) (first s))\n(define (get-y s) (first (rest s)))\n(define (get-dir s) (first (rest (rest s))))",
+   "tests": [
+    [
+     "(forward (mk-state 3 4 'North))",
+     "(mk-state 3 5 'North)"
+    ],
+    [
+     "(forward (mk-state 3 10 'North))",
+     "(mk-state 3 10 'North)"
+    ],
+    [
+     "(forward (mk-state 2 1 'South))",
+     "(mk-state 2 0 'South)"
+    ],
+    [
+     "(forward (mk-state 0 0 'South))",
+     "(mk-state 0 0 'South)"
+    ],
+    [
+     "(forward (mk-state 9 5 'East))",
+     "(mk-state 10 5 'East)"
+    ],
+    [
+     "(forward (mk-state 10 2 'East))",
+     "(mk-state 10 2 'East)"
+    ],
+    [
+     "(forward (mk-state 1 7 'West))",
+     "(mk-state 0 7 'West)"
+    ],
+    [
+     "(forward (mk-state 0 7 'West))",
+     "(mk-state 0 7 'West)"
+    ]
+   ],
+   "solution": "(define (forward s)\n  (cond [(and (symbol=? (get-dir s) 'North) (< (get-y s) 10))\n         (mk-state (get-x s) (+ (get-y s) 1) 'North)]\n        [(and (symbol=? (get-dir s) 'South) (> (get-y s) 0))\n         (mk-state (get-x s) (- (get-y s) 1) 'South)]\n        [(and (symbol=? (get-dir s) 'East) (< (get-x s) 10))\n         (mk-state (+ (get-x s) 1) (get-y s) 'East)]\n        [(and (symbol=? (get-dir s) 'West) (> (get-x s) 0))\n         (mk-state (- (get-x s) 1) (get-y s) 'West)]\n        [else s]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L05-step-swap",
+   "lecture": 5,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "swap-xy steps",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Show each substitution step.",
+   "tags": [
+    "composite"
+   ],
+   "setup": "(define (get-y p) (first (rest p)))\n(define (swap-xy p) (cons (get-y p) (cons (first p) empty)))",
+   "expr": "(swap-xy (cons 1 (cons 2 empty)))"
+  },
+  {
+   "id": "L05-step-point-pred",
+   "lecture": 5,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "and short-circuit",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Show each step (remember how `and` short-circuits).",
+   "tags": [
+    "predicate"
+   ],
+   "setup": "(define (point? v)\n  (and (cons? v) (number? (first v))\n       (cons? (rest v)) (number? (first (rest v)))\n       (empty? (rest (rest v)))))",
+   "expr": "(point? (cons 7 empty))"
+  },
+  {
+   "id": "L05-def-suit",
+   "lecture": 5,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "Suit data def",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Complete the data definition for the four suits (symbols `'spade 'heart 'diamond 'club`, in that order):\n\n`;; A Suit is ____`",
+   "tags": [
+    "data-definition"
+   ],
+   "accept": [
+    "(anyof 'spade 'heart 'diamond 'club)",
+    "A Suit is (anyof 'spade 'heart 'diamond 'club)"
+   ],
+   "explain": "A finite set of symbols is written with anyof."
+  },
+  {
+   "id": "L05-contract-distance",
+   "lecture": 5,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "fixed-length contract",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Contract for `(distance p q)` (distance between two points, each a list of two numbers), **without** a Point data definition?",
+   "tags": [
+    "contract"
+   ],
+   "accept": [
+    "distance: (cons Num (cons Num empty)) (cons Num (cons Num empty)) -> Num"
+   ],
+   "explain": "A fixed-length list is spelled out with cons … empty; (listof Num) would allow any length."
+  },
+  {
+   "id": "L05-mcq-length-two",
+   "lecture": 5,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "which has 2 items",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Which expression produces a list of **length 2**?",
+   "tags": [
+    "cons-list-append"
+   ],
+   "choices": [
+    "`(cons 1 2)`",
+    "`(cons (cons 1 (cons 2 empty)) empty)`",
+    "`(cons 1 (cons 2 empty))`",
+    "`(cons empty (cons 1 2))`"
+   ],
+   "answer": 2,
+   "explain": "(cons 1 2) and the last one are errors; the 2nd is a 1-item list whose item is a list."
+  },
+  {
+   "id": "L06-product",
+   "lecture": 6,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "product",
+   "src": "post-mortem",
+   "diff": 1,
+   "prompt": "Write `(product lon)`: the product of all numbers in `lon` (the product of `empty` is 1).\n\n`(product (cons 2 (cons 3 (cons 4 empty))))` ⇒ `24`",
+   "hint": "A base case of 0 would make every answer 0.",
+   "tags": [
+    "fold"
+   ],
+   "starter": ";; product: (listof Num) -> Num\n(define (product lon)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(product empty)",
+     "1"
+    ],
+    [
+     "(product (cons 5 empty))",
+     "5"
+    ],
+    [
+     "(product (cons 2 (cons 3 (cons 4 empty))))",
+     "24"
+    ],
+    [
+     "(product (cons 2 (cons 0 (cons 9 empty))))",
+     "0"
+    ],
+    [
+     "(product (cons -1 (cons -2 (cons -3 empty))))",
+     "-6"
+    ],
+    [
+     "(product (cons 1/2 (cons 4 empty)))",
+     "2"
+    ]
+   ],
+   "solution": "(define (product lon)\n  (cond [(empty? lon) 1]\n        [else (* (first lon) (product (rest lon)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L06-contains-symbol",
+   "lecture": 6,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "contains-symbol?",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Write `(contains-symbol? target los)`: does `target` occur in `los`? No `member?`/`equal?`.\n\n`(contains-symbol? 'egg (cons 'milk (cons 'egg empty)))` ⇒ `true`",
+   "tags": [
+    "predicate"
+   ],
+   "starter": ";; contains-symbol?: Sym (listof Sym) -> Bool\n(define (contains-symbol? target los)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(contains-symbol? 'a empty)",
+     "false"
+    ],
+    [
+     "(contains-symbol? 'egg (cons 'milk (cons 'egg empty)))",
+     "true"
+    ],
+    [
+     "(contains-symbol? 'milk (cons 'milk (cons 'egg empty)))",
+     "true"
+    ],
+    [
+     "(contains-symbol? 'tea (cons 'milk (cons 'egg empty)))",
+     "false"
+    ],
+    [
+     "(contains-symbol? 'x (cons 'x empty))",
+     "true"
+    ]
+   ],
+   "solution": "(define (contains-symbol? target los)\n  (cond [(empty? los) false]\n        [(symbol=? target (first los)) true]\n        [else (contains-symbol? target (rest los))]))",
+   "forbid": [
+    "member?",
+    "member",
+    "memq",
+    "equal?"
+   ],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L06-count-within-range",
+   "lecture": 6,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "count-within-range",
+   "src": "A03",
+   "diff": 1,
+   "prompt": "Write `(count-within-range lon lo hi)`: how many numbers x in `lon` satisfy lo ≤ x ≤ hi (bounds inclusive). Requires: lo ≤ hi.\n\n`(count-within-range (cons 1 (cons 5 (cons 10 empty))) 1 5)` ⇒ `2`",
+   "tags": [
+    "fold"
+   ],
+   "starter": ";; count-within-range: (listof Num) Num Num -> Nat\n;; Requires: lo <= hi\n(define (count-within-range lon lo hi)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(count-within-range empty 0 10)",
+     "0"
+    ],
+    [
+     "(count-within-range (cons 1 (cons 5 (cons 10 empty))) 1 5)",
+     "2"
+    ],
+    [
+     "(count-within-range (cons 3 (cons 3 (cons 3 empty))) 3 3)",
+     "3"
+    ],
+    [
+     "(count-within-range (cons -2 (cons 0 (cons 2 empty))) -1 1)",
+     "1"
+    ],
+    [
+     "(count-within-range (cons 1.5 (cons 2.5 empty)) 2 3)",
+     "1"
+    ],
+    [
+     "(count-within-range (cons 7 empty) 0 6)",
+     "0"
+    ]
+   ],
+   "solution": "(define (count-within-range lon lo hi)\n  (cond [(empty? lon) 0]\n        [(and (<= lo (first lon)) (<= (first lon) hi))\n         (add1 (count-within-range (rest lon) lo hi))]\n        [else (count-within-range (rest lon) lo hi)]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L06-contains-mixed",
+   "lecture": 6,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "contains? (Sym or Num)",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Write `(contains? target lst)` where `lst` is a `(listof (anyof Sym Num))` and `target` is a Sym or Num. `symbol=?` and `=` error on the wrong type; `equal?`/`member?` are banned.\n\n`(contains? 3 (cons 'a (cons 3 empty)))` ⇒ `true` · `(contains? 'a (cons 1 empty))` ⇒ `false`",
+   "hint": "Write a same? helper that checks types before comparing.",
+   "tags": [
+    "predicate",
+    "anyof"
+   ],
+   "starter": ";; contains?: (anyof Sym Num) (listof (anyof Sym Num)) -> Bool\n(define (contains? target lst)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(contains? 3 (cons 'a (cons 3 empty)))",
+     "true"
+    ],
+    [
+     "(contains? 'a (cons 1 empty))",
+     "false"
+    ],
+    [
+     "(contains? 'a empty)",
+     "false"
+    ],
+    [
+     "(contains? 'b (cons 1 (cons 'b (cons 2 empty))))",
+     "true"
+    ],
+    [
+     "(contains? 5 (cons 'x (cons 'y empty)))",
+     "false"
+    ],
+    [
+     "(contains? 'x (cons 1 (cons 2 (cons 'y (cons 'x empty)))))",
+     "true"
+    ],
+    [
+     "(contains? 1/2 (cons 'half (cons 0.5 empty)))",
+     "true"
+    ]
+   ],
+   "solution": ";; same?: (anyof Sym Num) (anyof Sym Num) -> Bool\n(define (same? a b)\n  (or (and (symbol? a) (symbol? b) (symbol=? a b))\n      (and (number? a) (number? b) (= a b))))\n\n(define (contains? target lst)\n  (cond [(empty? lst) false]\n        [(same? target (first lst)) true]\n        [else (contains? target (rest lst))]))",
+   "forbid": [
+    "member?",
+    "member",
+    "memq",
+    "equal?",
+    "eqv?",
+    "eq?"
+   ],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L06-odd-sum",
+   "lecture": 6,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "odd-sum",
+   "src": "A03",
+   "diff": 2,
+   "prompt": "Write `(odd-sum loi)`: the sum of the odd integers in `loi`. `odd?`/`even?` aren't allowed until L07 — use `remainder`, and watch negatives: `(remainder -3 2)` is `-1`.\n\n`(odd-sum (cons 1 (cons 2 (cons -3 empty))))` ⇒ `-2`",
+   "hint": "Test for even with (zero? (remainder x 2)); odd is everything else.",
+   "tags": [
+    "fold"
+   ],
+   "starter": ";; odd-sum: (listof Int) -> Int\n(define (odd-sum loi)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(odd-sum empty)",
+     "0"
+    ],
+    [
+     "(odd-sum (cons 2 (cons 4 empty)))",
+     "0"
+    ],
+    [
+     "(odd-sum (cons 1 (cons 2 (cons -3 empty))))",
+     "-2"
+    ],
+    [
+     "(odd-sum (cons -5 empty))",
+     "-5"
+    ],
+    [
+     "(odd-sum (cons 7 (cons 7 empty)))",
+     "14"
+    ],
+    [
+     "(odd-sum (cons 0 (cons -1 (cons -2 (cons 3 empty)))))",
+     "2"
+    ]
+   ],
+   "solution": "(define (odd-sum loi)\n  (cond [(empty? loi) 0]\n        [(zero? (remainder (first loi) 2)) (odd-sum (rest loi))]\n        [else (+ (first loi) (odd-sum (rest loi)))]))",
+   "forbid": [
+    "odd?",
+    "even?"
+   ],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L06-weird-sum",
+   "lecture": 6,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "weird-sum",
+   "src": "A03",
+   "diff": 2,
+   "prompt": "Write `(weird-sum lst)` for a `(listof (anyof Num Sym Bool))`: add up the numbers, plus 2 for every symbol; booleans add nothing. One pass.\n\n`(weird-sum (cons 3 (cons 'a (cons true (cons -1 empty)))))` ⇒ `4`",
+   "tags": [
+    "fold",
+    "anyof"
+   ],
+   "starter": ";; weird-sum: (listof (anyof Num Sym Bool)) -> Num\n(define (weird-sum lst)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(weird-sum empty)",
+     "0"
+    ],
+    [
+     "(weird-sum (cons 3 (cons 'a (cons true (cons -1 empty)))))",
+     "4"
+    ],
+    [
+     "(weird-sum (cons 'x (cons 'y empty)))",
+     "4"
+    ],
+    [
+     "(weird-sum (cons true (cons false empty)))",
+     "0"
+    ],
+    [
+     "(weird-sum (cons 1/2 (cons 'z empty)))",
+     "5/2"
+    ],
+    [
+     "(weird-sum (cons -10 (cons false (cons 'q empty))))",
+     "-8"
+    ]
+   ],
+   "solution": "(define (weird-sum lst)\n  (cond [(empty? lst) 0]\n        [(number? (first lst)) (+ (first lst) (weird-sum (rest lst)))]\n        [(symbol? (first lst)) (+ 2 (weird-sum (rest lst)))]\n        [else (weird-sum (rest lst))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L06-identical",
+   "lecture": 6,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "identical?",
+   "src": "post-mortem",
+   "diff": 2,
+   "prompt": "Write `(identical? los)`: `true` iff every symbol in the **non-empty** list `los` is the same. Base case `(empty? (rest los))`, not `(= (length los) 1)`.\n\n`(identical? (cons 'a (cons 'a empty)))` ⇒ `true` · `(identical? (cons 'a (cons 'b (cons 'a empty))))` ⇒ `false`",
+   "hint": "Compare (first los) with (first (rest los)), then recur on (rest los).",
+   "tags": [
+    "predicate"
+   ],
+   "starter": ";; identical?: (listof Sym) -> Bool\n;; Requires: los is non-empty\n(define (identical? los)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(identical? (cons 'a empty))",
+     "true"
+    ],
+    [
+     "(identical? (cons 'a (cons 'a empty)))",
+     "true"
+    ],
+    [
+     "(identical? (cons 'a (cons 'b (cons 'a empty))))",
+     "false"
+    ],
+    [
+     "(identical? (cons 'b (cons 'b (cons 'b (cons 'c empty)))))",
+     "false"
+    ],
+    [
+     "(identical? (cons 'z (cons 'z (cons 'z (cons 'z empty)))))",
+     "true"
+    ],
+    [
+     "(identical? (cons 'x (cons 'y empty)))",
+     "false"
+    ]
+   ],
+   "solution": "(define (identical? los)\n  (cond [(empty? (rest los)) true]\n        [(symbol=? (first los) (first (rest los))) (identical? (rest los))]\n        [else false]))",
+   "forbid": [
+    "equal?"
+   ],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L06-contains-all",
+   "lecture": 6,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "contains-all?",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Write `(contains-all? targets los)`: `true` iff every symbol in `targets` occurs somewhere in `los` (both `(listof Sym)`). An empty `targets` gives `true`.\n\n`(contains-all? (cons 'b (cons 'a empty)) (cons 'a (cons 'b (cons 'c empty))))` ⇒ `true`",
+   "hint": "Recur on targets; los never changes. A membership helper does the inner search.",
+   "tags": [
+    "predicate",
+    "helper"
+   ],
+   "starter": ";; contains-all?: (listof Sym) (listof Sym) -> Bool\n(define (contains-all? targets los)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(contains-all? empty (cons 'a empty))",
+     "true"
+    ],
+    [
+     "(contains-all? empty empty)",
+     "true"
+    ],
+    [
+     "(contains-all? (cons 'b (cons 'a empty)) (cons 'a (cons 'b (cons 'c empty))))",
+     "true"
+    ],
+    [
+     "(contains-all? (cons 'a (cons 'd empty)) (cons 'a (cons 'b empty)))",
+     "false"
+    ],
+    [
+     "(contains-all? (cons 'a empty) empty)",
+     "false"
+    ],
+    [
+     "(contains-all? (cons 'a (cons 'a empty)) (cons 'a empty))",
+     "true"
+    ]
+   ],
+   "solution": ";; contains-symbol?: Sym (listof Sym) -> Bool\n(define (contains-symbol? target los)\n  (cond [(empty? los) false]\n        [(symbol=? target (first los)) true]\n        [else (contains-symbol? target (rest los))]))\n\n(define (contains-all? targets los)\n  (cond [(empty? targets) true]\n        [(contains-symbol? (first targets) los) (contains-all? (rest targets) los)]\n        [else false]))",
+   "forbid": [
+    "member?",
+    "member",
+    "memq",
+    "equal?"
+   ],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L06-eval-poly",
+   "lecture": 6,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "Horner eval-poly",
+   "src": "A04",
+   "diff": 2,
+   "prompt": "A polynomial a₀ + a₁x + … + aₙxⁿ is the list `(cons a0 (cons a1 ...))`; `empty` is the polynomial 0. Write `(eval-poly coeffs x)` by Horner's rule: no `expt`, one `*` and one `+` per coefficient.\n\n`(eval-poly (cons -4 (cons 7 (cons 0 (cons 2 empty)))) 3)` ⇒ `71`",
+   "hint": "a₀ + x·(a₁ + x·(a₂ + …))",
+   "tags": [
+    "fold"
+   ],
+   "starter": ";; eval-poly: (listof Num) Num -> Num\n(define (eval-poly coeffs x)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(eval-poly empty 5)",
+     "0"
+    ],
+    [
+     "(eval-poly (cons 7 empty) 100)",
+     "7"
+    ],
+    [
+     "(eval-poly (cons -4 (cons 7 (cons 0 (cons 2 empty)))) 3)",
+     "71"
+    ],
+    [
+     "(eval-poly (cons 1 (cons 1 empty)) -1)",
+     "0"
+    ],
+    [
+     "(eval-poly (cons 0 (cons 0 (cons 1 empty))) 1/2)",
+     "1/4"
+    ],
+    [
+     "(eval-poly (cons 2 (cons 3 empty)) 0)",
+     "2"
+    ]
+   ],
+   "solution": "(define (eval-poly coeffs x)\n  (cond [(empty? coeffs) 0]\n        [else (+ (first coeffs) (* x (eval-poly (rest coeffs) x)))]))",
+   "forbid": [
+    "expt"
+   ],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L06-alt-sum",
+   "lecture": 6,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "alternating sum",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Write `(alt-sum lon)`: a₀ − a₁ + a₂ − a₃ + … (`empty` ⇒ 0).\n\n`(alt-sum (cons 5 (cons 3 (cons 1 empty))))` ⇒ `3`",
+   "hint": "a₀ − (a₁ − (a₂ − …))",
+   "tags": [
+    "fold"
+   ],
+   "starter": ";; alt-sum: (listof Num) -> Num\n(define (alt-sum lon)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(alt-sum empty)",
+     "0"
+    ],
+    [
+     "(alt-sum (cons 4 empty))",
+     "4"
+    ],
+    [
+     "(alt-sum (cons 5 (cons 3 (cons 1 empty))))",
+     "3"
+    ],
+    [
+     "(alt-sum (cons 1 (cons 2 (cons 3 (cons 4 empty)))))",
+     "-2"
+    ],
+    [
+     "(alt-sum (cons -1 (cons -1 empty)))",
+     "0"
+    ],
+    [
+     "(alt-sum (cons 10 (cons 1/2 empty)))",
+     "19/2"
+    ]
+   ],
+   "solution": "(define (alt-sum lon)\n  (cond [(empty? lon) 0]\n        [else (- (first lon) (alt-sum (rest lon)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L06-count-types",
+   "lecture": 6,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "count-types",
+   "src": "A03",
+   "diff": 3,
+   "prompt": "Write `(count-types lst)` for a `(listof (anyof Num Sym Bool))`: a 3-element list `(cons n (cons s (cons b empty)))` counting numbers, symbols and booleans. Plain structural recursion — no accumulator.\n\n`(count-types (cons 1 (cons 'a (cons 2 empty))))` ⇒ `(list 2 1 0)`",
+   "hint": "Recur first, then rebuild the 3-list with one count bumped.",
+   "tags": [
+    "fold",
+    "anyof"
+   ],
+   "starter": ";; count-types: (listof (anyof Num Sym Bool)) -> (cons Nat (cons Nat (cons Nat empty)))\n(define (count-types lst)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(count-types empty)",
+     "(cons 0 (cons 0 (cons 0 empty)))"
+    ],
+    [
+     "(count-types (cons 1 (cons 'a (cons 2 empty))))",
+     "(cons 2 (cons 1 (cons 0 empty)))"
+    ],
+    [
+     "(count-types (cons true (cons false empty)))",
+     "(cons 0 (cons 0 (cons 2 empty)))"
+    ],
+    [
+     "(count-types (cons 'x empty))",
+     "(cons 0 (cons 1 (cons 0 empty)))"
+    ],
+    [
+     "(count-types (cons -1 (cons 'b (cons false (cons 'c (cons 3/4 (cons true empty)))))))",
+     "(cons 2 (cons 2 (cons 2 empty)))"
+    ]
+   ],
+   "solution": ";; bump-n, bump-s, bump-b: add 1 to one count of a 3-element count list\n(define (bump-n c) (cons (add1 (first c)) (rest c)))\n(define (bump-s c) (cons (first c) (cons (add1 (first (rest c))) (rest (rest c)))))\n(define (bump-b c)\n  (cons (first c) (cons (first (rest c)) (cons (add1 (first (rest (rest c)))) empty))))\n\n(define (count-types lst)\n  (cond [(empty? lst) (cons 0 (cons 0 (cons 0 empty)))]\n        [(number? (first lst)) (bump-n (count-types (rest lst)))]\n        [(symbol? (first lst)) (bump-s (count-types (rest lst)))]\n        [else (bump-b (count-types (rest lst)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L06-index-of",
+   "lecture": 6,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "index-of",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Write `(index-of target los)`: the 0-based position of the first `target` in `los`, or `false` if absent. Structural recursion, no accumulator, and never make the same recursive call twice (that's exponential).\n\n`(index-of 'c (cons 'a (cons 'b (cons 'c empty))))` ⇒ `2` · `(index-of 'z empty)` ⇒ `false`",
+   "hint": "Pass the recursive result to a helper: false stays false, a number gets add1.",
+   "tags": [
+    "fold",
+    "anyof",
+    "helper"
+   ],
+   "starter": ";; index-of: Sym (listof Sym) -> (anyof Nat false)\n(define (index-of target los)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(index-of 'c (cons 'a (cons 'b (cons 'c empty))))",
+     "2"
+    ],
+    [
+     "(index-of 'a (cons 'a (cons 'a empty)))",
+     "0"
+    ],
+    [
+     "(index-of 'z empty)",
+     "false"
+    ],
+    [
+     "(index-of 'z (cons 'a (cons 'b empty)))",
+     "false"
+    ],
+    [
+     "(index-of 'b (cons 'a (cons 'b (cons 'b empty))))",
+     "1"
+    ],
+    [
+     "(index-of 'z (list 'a 'b 'c 'd 'e 'f 'g 'h 'i 'j 'k 'l 'm 'n 'o 'p 'q 'r 's 't 'u 'v 'w 'x 'y 'z))",
+     "25"
+    ]
+   ],
+   "solution": ";; add1-or-false: (anyof Nat false) -> (anyof Nat false)\n(define (add1-or-false r)\n  (cond [(boolean? r) false]\n        [else (add1 r)]))\n\n(define (index-of target los)\n  (cond [(empty? los) false]\n        [(symbol=? target (first los)) 0]\n        [else (add1-or-false (index-of target (rest los)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L06-pred-product-bug",
+   "lecture": 6,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "wrong base case",
+   "src": "post-mortem",
+   "diff": 1,
+   "prompt": "Value of the expression? Type `error` if it fails.",
+   "tags": [
+    "fold"
+   ],
+   "setup": "(define (prod lon)\n  (cond [(empty? lon) 0]\n        [else (* (first lon) (prod (rest lon)))]))",
+   "expr": "(prod (cons 2 (cons 3 empty)))"
+  },
+  {
+   "id": "L06-pred-recur-bug",
+   "lecture": 6,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "bad recursive call",
+   "src": "post-mortem",
+   "diff": 2,
+   "prompt": "Value of the expression? Type `error` if it fails.",
+   "tags": [
+    "fold"
+   ],
+   "setup": "(define (total lon)\n  (cond [(empty? lon) 0]\n        [else (+ (first lon) (total (first (rest lon))))]))",
+   "expr": "(total (cons 1 (cons 2 empty)))"
+  },
+  {
+   "id": "L06-step-len",
+   "lecture": 6,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "len steps",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Show each substitution step.",
+   "tags": [
+    "fold"
+   ],
+   "setup": "(define (len lst)\n  (cond [(empty? lst) 0]\n        [else (add1 (len (rest lst)))]))",
+   "expr": "(len (cons 'a (cons 'b empty)))"
+  },
+  {
+   "id": "L06-step-count-symbol",
+   "lecture": 6,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "count-symbol steps",
+   "src": "slides",
+   "diff": 3,
+   "prompt": "Show each substitution step.",
+   "tags": [
+    "fold"
+   ],
+   "setup": "(define (count-symbol target lst)\n  (cond [(empty? lst) 0]\n        [(symbol=? target (first lst)) (add1 (count-symbol target (rest lst)))]\n        [else (count-symbol target (rest lst))]))",
+   "expr": "(count-symbol 'a (cons 'b (cons 'a empty)))"
+  },
+  {
+   "id": "L06-step-all-positive",
+   "lecture": 6,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "short-circuit steps",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Show each substitution step.",
+   "tags": [
+    "predicate"
+   ],
+   "setup": "(define (all-positive? lon)\n  (cond [(empty? lon) true]\n        [(<= (first lon) 0) false]\n        [else (all-positive? (rest lon))]))",
+   "expr": "(all-positive? (cons 3 (cons -2 (cons 5 empty))))"
+  },
+  {
+   "id": "L06-mcq-recursive-call",
+   "lecture": 6,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "Rules for Recursion",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "`(define (f n lst) ...)` recurs on `lst`. Which recursive call follows the Rules for Recursion (second version)?",
+   "choices": [
+    "`(f n (rest (rest lst)))`",
+    "`(f (sub1 n) (rest lst))`",
+    "`(f n (rest lst))`",
+    "`(f n (cons (first lst) (rest lst)))`"
+   ],
+   "answer": 2,
+   "explain": "Exactly one argument changes, by (rest lst); every other argument is passed unchanged."
+  },
+  {
+   "id": "L06-mcq-base-case-bug",
+   "lecture": 6,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "broken base case",
+   "src": "post-mortem",
+   "diff": 2,
+   "prompt": "What does `(all-neg? (cons -1 (cons -2 empty)))` do?\n\n```racket\n(define (all-neg? lon)\n  (cond [(empty? (first lon)) true]\n        [(>= (first lon) 0) false]\n        [else (all-neg? (rest lon))]))\n```",
+   "tags": [
+    "predicate"
+   ],
+   "choices": [
+    "produces `true`",
+    "produces `false`",
+    "errors: `first` of an empty list",
+    "runs forever"
+   ],
+   "answer": 2,
+   "explain": "The base case tests the first element instead of the list, so recursion reaches (first empty)."
+  },
+  {
+   "id": "L06-contract-sum",
+   "lecture": 6,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "sum contract",
+   "src": "post-mortem",
+   "diff": 1,
+   "prompt": "Contract for `(sum lon)`, which adds up a list of numbers?",
+   "tags": [
+    "contract"
+   ],
+   "accept": [
+    "sum: (listof Num) -> Num"
+   ],
+   "explain": "Types are capitalized (Num), listof is lowercase, no commas — not (list Num) or (listof num)."
+  },
+  {
+   "id": "L06-contract-weird-sum",
+   "lecture": 6,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "anyof contract",
+   "src": "post-mortem",
+   "diff": 2,
+   "prompt": "Contract for `weird-sum`: consumes a list whose elements are each a number, symbol or boolean; produces a number.",
+   "tags": [
+    "contract",
+    "anyof"
+   ],
+   "accept": [
+    "weird-sum: (listof (anyof Num Sym Bool)) -> Num",
+    "weird-sum: (listof (anyof Num Bool Sym)) -> Num",
+    "weird-sum: (listof (anyof Sym Num Bool)) -> Num",
+    "weird-sum: (listof (anyof Sym Bool Num)) -> Num",
+    "weird-sum: (listof (anyof Bool Num Sym)) -> Num",
+    "weird-sum: (listof (anyof Bool Sym Num)) -> Num"
+   ],
+   "explain": "Mixed element types need anyof inside listof; (listof Num Sym Bool) is not a type."
+  },
+  {
+   "id": "L06-datadef-listof",
+   "lecture": 6,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "list data definition",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Fill in the blank:\n\n```racket\n;; A (listof Food) is one of:\n;; * empty\n;; * ____\n```",
+   "tags": [
+    "data-definition"
+   ],
+   "accept": [
+    "(cons Food (listof Food))",
+    "* (cons Food (listof Food))"
+   ],
+   "explain": "The self-reference (listof Food) is what makes the template recur on (rest lst)."
+  },
+  {
+   "id": "L06-contract-index-of",
+   "lecture": 6,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "anyof false contract",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Contract for `index-of`: consumes a symbol and a list of symbols; produces a position or `false`.",
+   "tags": [
+    "contract",
+    "anyof"
+   ],
+   "accept": [
+    "index-of: Sym (listof Sym) -> (anyof Nat false)",
+    "index-of: Sym (listof Sym) -> (anyof false Nat)"
+   ],
+   "explain": "It can produce false but never true, so write false, not Bool; positions are Nat."
+  },
+  {
+   "id": "L07-keep-in-range",
+   "lecture": 7,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "keep-in-range",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Write `(keep-in-range lon lo hi)`: the numbers x in `lon` with lo ≤ x ≤ hi, in their original order.\n\n`(keep-in-range (cons 5 (cons -1 (cons 3 empty))) 0 4)` ⇒ `(list 3)`",
+   "tags": [
+    "filter"
+   ],
+   "starter": ";; keep-in-range: (listof Num) Num Num -> (listof Num)\n(define (keep-in-range lon lo hi)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(keep-in-range empty 0 4)",
+     "empty"
+    ],
+    [
+     "(keep-in-range (cons 5 (cons -1 (cons 3 empty))) 0 4)",
+     "(cons 3 empty)"
+    ],
+    [
+     "(keep-in-range (cons 1 (cons 2 (cons 3 empty))) 1 3)",
+     "(cons 1 (cons 2 (cons 3 empty)))"
+    ],
+    [
+     "(keep-in-range (cons 9 (cons 8 empty)) 0 1)",
+     "empty"
+    ],
+    [
+     "(keep-in-range (cons 2 (cons 7 (cons 2 empty))) 2 2)",
+     "(cons 2 (cons 2 empty))"
+    ]
+   ],
+   "solution": "(define (keep-in-range lon lo hi)\n  (cond [(empty? lon) empty]\n        [(and (<= lo (first lon)) (<= (first lon) hi))\n         (cons (first lon) (keep-in-range (rest lon) lo hi))]\n        [else (keep-in-range (rest lon) lo hi)]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L07-replace",
+   "lecture": 7,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "replace symbol",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Write `(replace old new los)`: `los` with every `old` replaced by `new`.\n\n`(replace 'apple 'orange (cons 'apple (cons 'egg (cons 'apple empty))))` ⇒ `(list 'orange 'egg 'orange)`",
+   "tags": [
+    "map"
+   ],
+   "starter": ";; replace: Sym Sym (listof Sym) -> (listof Sym)\n(define (replace old new los)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(replace 'a 'b empty)",
+     "empty"
+    ],
+    [
+     "(replace 'apple 'orange (cons 'apple (cons 'egg (cons 'apple empty))))",
+     "(cons 'orange (cons 'egg (cons 'orange empty)))"
+    ],
+    [
+     "(replace 'x 'y (cons 'a (cons 'b empty)))",
+     "(cons 'a (cons 'b empty))"
+    ],
+    [
+     "(replace 'x 'y (cons 'x (cons 'x empty)))",
+     "(cons 'y (cons 'y empty))"
+    ],
+    [
+     "(replace 'a 'a (cons 'a (cons 'b empty)))",
+     "(cons 'a (cons 'b empty))"
+    ]
+   ],
+   "solution": "(define (replace old new los)\n  (cond [(empty? los) empty]\n        [(symbol=? old (first los)) (cons new (replace old new (rest los)))]\n        [else (cons (first los) (replace old new (rest los)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L07-next-day",
+   "lecture": 7,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "next-day",
+   "src": "A04",
+   "diff": 1,
+   "prompt": "Each count `c` becomes `(+ (* factor c) 1)`. Write `(next-day factor cultures)`. Requires: factor > 0.\n\n`(next-day 2 (cons 5 (cons 0 (cons 12 empty))))` ⇒ `(list 11 1 25)`",
+   "tags": [
+    "map"
+   ],
+   "starter": ";; next-day: Nat (listof Nat) -> (listof Nat)\n;; Requires: factor > 0\n(define (next-day factor cultures)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(next-day 2 (cons 5 (cons 0 (cons 12 empty))))",
+     "(cons 11 (cons 1 (cons 25 empty)))"
+    ],
+    [
+     "(next-day 3 empty)",
+     "empty"
+    ],
+    [
+     "(next-day 1 (cons 0 empty))",
+     "(cons 1 empty)"
+    ],
+    [
+     "(next-day 10 (cons 1 (cons 2 empty)))",
+     "(cons 11 (cons 21 empty))"
+    ],
+    [
+     "(next-day 2 (cons 0 (cons 0 (cons 0 empty))))",
+     "(cons 1 (cons 1 (cons 1 empty)))"
+    ]
+   ],
+   "solution": "(define (next-day factor cultures)\n  (cond [(empty? cultures) empty]\n        [else (cons (+ (* factor (first cultures)) 1)\n                    (next-day factor (rest cultures)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L07-stutter",
+   "lecture": 7,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "stutter",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Write `(stutter lst)`: every element appears twice in a row.\n\n`(stutter (cons 1 (cons 'a empty)))` ⇒ `(list 1 1 'a 'a)`",
+   "tags": [
+    "map"
+   ],
+   "starter": ";; stutter: (listof Any) -> (listof Any)\n(define (stutter lst)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(stutter empty)",
+     "empty"
+    ],
+    [
+     "(stutter (cons 1 (cons 'a empty)))",
+     "(cons 1 (cons 1 (cons 'a (cons 'a empty))))"
+    ],
+    [
+     "(stutter (cons true empty))",
+     "(cons true (cons true empty))"
+    ],
+    [
+     "(stutter (cons 3 (cons 3 empty)))",
+     "(cons 3 (cons 3 (cons 3 (cons 3 empty))))"
+    ],
+    [
+     "(stutter (cons 1 (cons 2 (cons 3 empty))))",
+     "(cons 1 (cons 1 (cons 2 (cons 2 (cons 3 (cons 3 empty))))))"
+    ]
+   ],
+   "solution": "(define (stutter lst)\n  (cond [(empty? lst) empty]\n        [else (cons (first lst) (cons (first lst) (stutter (rest lst))))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L07-remove-first",
+   "lecture": 7,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "remove-first",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Write `(remove-first target los)`: `los` with only the **first** occurrence of `target` removed (unchanged if absent).\n\n`(remove-first 'a (cons 'b (cons 'a (cons 'a empty))))` ⇒ `(list 'b 'a)`",
+   "hint": "Once you find it, you're done: the answer is just the rest.",
+   "tags": [
+    "filter"
+   ],
+   "starter": ";; remove-first: Sym (listof Sym) -> (listof Sym)\n(define (remove-first target los)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(remove-first 'a empty)",
+     "empty"
+    ],
+    [
+     "(remove-first 'a (cons 'b (cons 'a (cons 'a empty))))",
+     "(cons 'b (cons 'a empty))"
+    ],
+    [
+     "(remove-first 'z (cons 'b (cons 'a empty)))",
+     "(cons 'b (cons 'a empty))"
+    ],
+    [
+     "(remove-first 'b (cons 'b (cons 'a (cons 'b empty))))",
+     "(cons 'a (cons 'b empty))"
+    ],
+    [
+     "(remove-first 'x (cons 'x empty))",
+     "empty"
+    ]
+   ],
+   "solution": "(define (remove-first target los)\n  (cond [(empty? los) empty]\n        [(symbol=? target (first los)) (rest los)]\n        [else (cons (first los) (remove-first target (rest los)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L07-insert-desc",
+   "lecture": 7,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "insert (descending)",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Write `(insert-desc n lon)`: insert `n` into `lon`, which is in **descending** order, so the result stays descending.\n\n`(insert-desc 4 (cons 9 (cons 5 (cons 1 empty))))` ⇒ `(list 9 5 4 1)`",
+   "tags": [
+    "sorted"
+   ],
+   "starter": ";; insert-desc: Num (listof Num) -> (listof Num)\n;; Requires: lon is in descending (non-increasing) order\n(define (insert-desc n lon)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(insert-desc 7 empty)",
+     "(cons 7 empty)"
+    ],
+    [
+     "(insert-desc 4 (cons 9 (cons 5 (cons 1 empty))))",
+     "(cons 9 (cons 5 (cons 4 (cons 1 empty))))"
+    ],
+    [
+     "(insert-desc 10 (cons 9 (cons 5 empty)))",
+     "(cons 10 (cons 9 (cons 5 empty)))"
+    ],
+    [
+     "(insert-desc 0 (cons 9 (cons 5 empty)))",
+     "(cons 9 (cons 5 (cons 0 empty)))"
+    ],
+    [
+     "(insert-desc 5 (cons 9 (cons 5 (cons 1 empty))))",
+     "(cons 9 (cons 5 (cons 5 (cons 1 empty))))"
+    ],
+    [
+     "(insert-desc -3 (cons -1 (cons -5 empty)))",
+     "(cons -1 (cons -3 (cons -5 empty)))"
+    ]
+   ],
+   "solution": "(define (insert-desc n lon)\n  (cond [(empty? lon) (cons n empty)]\n        [(>= n (first lon)) (cons n lon)]\n        [else (cons (first lon) (insert-desc n (rest lon)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L07-sort-asc",
+   "lecture": 7,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "insertion sort",
+   "src": "slides",
+   "diff": 3,
+   "prompt": "Write `(sort-asc lon)`: `lon` in ascending (non-decreasing) order by insertion sort — sort the rest, then insert the first. Write your own `insert` helper; `sort` is not allowed.\n\n`(sort-asc (cons 3 (cons 1 (cons 2 empty))))` ⇒ `(list 1 2 3)`",
+   "tags": [
+    "sorted",
+    "helper"
+   ],
+   "starter": ";; sort-asc: (listof Num) -> (listof Num)\n(define (sort-asc lon)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(sort-asc empty)",
+     "empty"
+    ],
+    [
+     "(sort-asc (cons 3 (cons 1 (cons 2 empty))))",
+     "(cons 1 (cons 2 (cons 3 empty)))"
+    ],
+    [
+     "(sort-asc (cons 5 empty))",
+     "(cons 5 empty)"
+    ],
+    [
+     "(sort-asc (cons 2 (cons 1 (cons 2 (cons 1 empty)))))",
+     "(cons 1 (cons 1 (cons 2 (cons 2 empty))))"
+    ],
+    [
+     "(sort-asc (cons 1 (cons 2 (cons 3 empty))))",
+     "(cons 1 (cons 2 (cons 3 empty)))"
+    ],
+    [
+     "(sort-asc (cons 5 (cons 4 (cons 3 (cons 2 (cons 1 empty))))))",
+     "(cons 1 (cons 2 (cons 3 (cons 4 (cons 5 empty)))))"
+    ],
+    [
+     "(sort-asc (cons 0 (cons -1/2 (cons -3 empty))))",
+     "(cons -3 (cons -1/2 (cons 0 empty)))"
+    ]
+   ],
+   "solution": ";; insert: Num (listof Num) -> (listof Num)\n;; Requires: lon is in ascending order\n(define (insert n lon)\n  (cond [(empty? lon) (cons n empty)]\n        [(<= n (first lon)) (cons n lon)]\n        [else (cons (first lon) (insert n (rest lon)))]))\n\n(define (sort-asc lon)\n  (cond [(empty? lon) empty]\n        [else (insert (first lon) (sort-asc (rest lon)))]))",
+   "forbid": [
+    "sort",
+    "quicksort"
+   ],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L07-compress",
+   "lecture": 7,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "compress runs",
+   "src": "web",
+   "diff": 2,
+   "prompt": "Write `(compress los)`: collapse every run of adjacent equal symbols into one.\n\n`(compress (cons 'a (cons 'a (cons 'b (cons 'a empty)))))` ⇒ `(list 'a 'b 'a)`",
+   "hint": "Two base cases: empty, and a single element.",
+   "tags": [
+    "filter"
+   ],
+   "starter": ";; compress: (listof Sym) -> (listof Sym)\n(define (compress los)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(compress empty)",
+     "empty"
+    ],
+    [
+     "(compress (cons 'a empty))",
+     "(cons 'a empty)"
+    ],
+    [
+     "(compress (cons 'a (cons 'a (cons 'b (cons 'a empty)))))",
+     "(cons 'a (cons 'b (cons 'a empty)))"
+    ],
+    [
+     "(compress (cons 'x (cons 'x (cons 'x empty))))",
+     "(cons 'x empty)"
+    ],
+    [
+     "(compress (cons 'a (cons 'b (cons 'c empty))))",
+     "(cons 'a (cons 'b (cons 'c empty)))"
+    ],
+    [
+     "(compress (cons 'a (cons 'b (cons 'b (cons 'b (cons 'c (cons 'c empty)))))))",
+     "(cons 'a (cons 'b (cons 'c empty)))"
+    ]
+   ],
+   "solution": "(define (compress los)\n  (cond [(empty? los) empty]\n        [(empty? (rest los)) los]\n        [(symbol=? (first los) (second los)) (compress (rest los))]\n        [else (cons (first los) (compress (rest los)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L07-deltas",
+   "lecture": 7,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "deltas",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Write `(deltas lon)`: the differences between consecutive numbers (next − current). n numbers give n−1 differences; `empty` and 1-element lists give `empty`.\n\n`(deltas (cons 1 (cons 4 (cons 9 (cons 16 empty)))))` ⇒ `(list 3 5 7)`",
+   "tags": [
+    "map",
+    "pairwise"
+   ],
+   "starter": ";; deltas: (listof Num) -> (listof Num)\n(define (deltas lon)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(deltas empty)",
+     "empty"
+    ],
+    [
+     "(deltas (cons 5 empty))",
+     "empty"
+    ],
+    [
+     "(deltas (cons 1 (cons 4 (cons 9 (cons 16 empty)))))",
+     "(cons 3 (cons 5 (cons 7 empty)))"
+    ],
+    [
+     "(deltas (cons 3 (cons 3 empty)))",
+     "(cons 0 empty)"
+    ],
+    [
+     "(deltas (cons 10 (cons 4 (cons 6 empty))))",
+     "(cons -6 (cons 2 empty))"
+    ]
+   ],
+   "solution": "(define (deltas lon)\n  (cond [(or (empty? lon) (empty? (rest lon))) empty]\n        [else (cons (- (second lon) (first lon)) (deltas (rest lon)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L07-max-list",
+   "lecture": 7,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "max of non-empty",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Write `(max-list lon)`: the largest number in the **non-empty** list `lon`, with base case `(empty? (rest lon))`. Combine with `max` — calling `max-list` twice on the same rest is exponential.\n\n`(max-list (cons 3 (cons 9 (cons -2 empty))))` ⇒ `9`",
+   "tags": [
+    "fold"
+   ],
+   "starter": ";; max-list: (listof Num) -> Num\n;; Requires: lon is non-empty\n(define (max-list lon)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(max-list (cons 7 empty))",
+     "7"
+    ],
+    [
+     "(max-list (cons 3 (cons 9 (cons -2 empty))))",
+     "9"
+    ],
+    [
+     "(max-list (cons -5 (cons -1 (cons -9 empty))))",
+     "-1"
+    ],
+    [
+     "(max-list (cons 4 (cons 4 empty)))",
+     "4"
+    ],
+    [
+     "(max-list (cons 1/2 (cons 1/3 empty)))",
+     "1/2"
+    ],
+    [
+     "(max-list (list 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30))",
+     "30"
+    ]
+   ],
+   "solution": "(define (max-list lon)\n  (cond [(empty? (rest lon)) (first lon)]\n        [else (max (first lon) (max-list (rest lon)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L07-dedupe",
+   "lecture": 7,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "remove duplicates",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Write `(dedupe los)`: remove duplicate symbols, keeping the **last** occurrence of each (drop `(first los)` if it appears again in the rest).\n\n`(dedupe (cons 'a (cons 'b (cons 'a (cons 'c (cons 'b empty))))))` ⇒ `(list 'a 'c 'b)`",
+   "tags": [
+    "filter",
+    "helper"
+   ],
+   "starter": ";; dedupe: (listof Sym) -> (listof Sym)\n(define (dedupe los)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(dedupe empty)",
+     "empty"
+    ],
+    [
+     "(dedupe (cons 'a (cons 'b (cons 'a (cons 'c (cons 'b empty))))))",
+     "(cons 'a (cons 'c (cons 'b empty)))"
+    ],
+    [
+     "(dedupe (cons 'x empty))",
+     "(cons 'x empty)"
+    ],
+    [
+     "(dedupe (cons 'a (cons 'a (cons 'a empty))))",
+     "(cons 'a empty)"
+    ],
+    [
+     "(dedupe (cons 'a (cons 'b (cons 'c empty))))",
+     "(cons 'a (cons 'b (cons 'c empty)))"
+    ],
+    [
+     "(dedupe (cons 'b (cons 'a (cons 'b empty))))",
+     "(cons 'a (cons 'b empty))"
+    ]
+   ],
+   "solution": ";; contains-symbol?: Sym (listof Sym) -> Bool\n(define (contains-symbol? target los)\n  (cond [(empty? los) false]\n        [(symbol=? target (first los)) true]\n        [else (contains-symbol? target (rest los))]))\n\n(define (dedupe los)\n  (cond [(empty? los) empty]\n        [(contains-symbol? (first los) (rest los)) (dedupe (rest los))]\n        [else (cons (first los) (dedupe (rest los)))]))",
+   "forbid": [
+    "member?",
+    "member",
+    "memq",
+    "equal?",
+    "remove-duplicates"
+   ],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L07-running-sum",
+   "lecture": 7,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "running sums",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Write `(running-sum lon)`: element i is the sum of the first i+1 numbers. Structural recursion only — no accumulator.\n\n`(running-sum (cons 1 (cons 2 (cons 3 empty))))` ⇒ `(list 1 3 6)`",
+   "hint": "Running-sum the rest, add (first lon) to each of those, then cons (first lon) on the front.",
+   "tags": [
+    "map",
+    "helper"
+   ],
+   "starter": ";; running-sum: (listof Num) -> (listof Num)\n(define (running-sum lon)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(running-sum empty)",
+     "empty"
+    ],
+    [
+     "(running-sum (cons 5 empty))",
+     "(cons 5 empty)"
+    ],
+    [
+     "(running-sum (cons 1 (cons 2 (cons 3 empty))))",
+     "(cons 1 (cons 3 (cons 6 empty)))"
+    ],
+    [
+     "(running-sum (cons 1 (cons -1 (cons 1 (cons -1 empty)))))",
+     "(cons 1 (cons 0 (cons 1 (cons 0 empty))))"
+    ],
+    [
+     "(running-sum (cons 0 (cons 0 empty)))",
+     "(cons 0 (cons 0 empty))"
+    ],
+    [
+     "(running-sum (cons 1/2 (cons 1/2 (cons 1 empty))))",
+     "(cons 1/2 (cons 1 (cons 2 empty)))"
+    ]
+   ],
+   "solution": ";; add-to-all: Num (listof Num) -> (listof Num)\n(define (add-to-all k lon)\n  (cond [(empty? lon) empty]\n        [else (cons (+ k (first lon)) (add-to-all k (rest lon)))]))\n\n(define (running-sum lon)\n  (cond [(empty? lon) empty]\n        [else (cons (first lon)\n                    (add-to-all (first lon) (running-sum (rest lon))))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L07-every-other",
+   "lecture": 7,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "every-other",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Write `(every-other lst)`: the elements at positions 0, 2, 4, … Recur only on `(rest lst)` — no `(rest (rest lst))`. Hint: two functions that call each other (one keeps, one skips).\n\n`(every-other (cons 'a (cons 'b (cons 'c empty))))` ⇒ `(list 'a 'c)`",
+   "tags": [
+    "filter",
+    "mutual-recursion"
+   ],
+   "starter": ";; every-other: (listof Any) -> (listof Any)\n(define (every-other lst)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(every-other empty)",
+     "empty"
+    ],
+    [
+     "(every-other (cons 'a empty))",
+     "(cons 'a empty)"
+    ],
+    [
+     "(every-other (cons 'a (cons 'b (cons 'c empty))))",
+     "(cons 'a (cons 'c empty))"
+    ],
+    [
+     "(every-other (cons 1 (cons 2 (cons 3 (cons 4 empty)))))",
+     "(cons 1 (cons 3 empty))"
+    ],
+    [
+     "(every-other (cons 1 (cons 2 empty)))",
+     "(cons 1 empty)"
+    ],
+    [
+     "(every-other (cons true (cons false (cons true (cons false (cons true empty))))))",
+     "(cons true (cons true (cons true empty)))"
+    ]
+   ],
+   "solution": ";; skip-one: (listof Any) -> (listof Any)\n;; drops the first element, then keeps every other one\n(define (skip-one lst)\n  (cond [(empty? lst) empty]\n        [else (every-other (rest lst))]))\n\n(define (every-other lst)\n  (cond [(empty? lst) empty]\n        [else (cons (first lst) (skip-one (rest lst)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L07-split-parity",
+   "lecture": 7,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "split evens/odds",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Write `(split-parity loi)`: the 2-element list `(cons evens (cons odds empty))`, each in original order. One structural recursion, no accumulator.\n\n`(split-parity (cons 1 (cons 2 (cons 3 (cons 4 empty)))))` ⇒ `(list (list 2 4) (list 1 3))`",
+   "hint": "Split the rest, then cons (first loi) onto the correct half.",
+   "tags": [
+    "filter",
+    "helper"
+   ],
+   "starter": ";; split-parity: (listof Int) -> (cons (listof Int) (cons (listof Int) empty))\n(define (split-parity loi)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(split-parity empty)",
+     "(cons empty (cons empty empty))"
+    ],
+    [
+     "(split-parity (cons 1 (cons 2 (cons 3 (cons 4 empty)))))",
+     "(cons (cons 2 (cons 4 empty)) (cons (cons 1 (cons 3 empty)) empty))"
+    ],
+    [
+     "(split-parity (cons 2 empty))",
+     "(cons (cons 2 empty) (cons empty empty))"
+    ],
+    [
+     "(split-parity (cons -1 (cons -3 empty)))",
+     "(cons empty (cons (cons -1 (cons -3 empty)) empty))"
+    ],
+    [
+     "(split-parity (cons 0 (cons 7 (cons 0 empty))))",
+     "(cons (cons 0 (cons 0 empty)) (cons (cons 7 empty) empty))"
+    ]
+   ],
+   "solution": ";; add-even, add-odd: Int (cons (listof Int) (cons (listof Int) empty)) -> same shape\n(define (add-even x pr) (cons (cons x (first pr)) (rest pr)))\n(define (add-odd x pr) (cons (first pr) (cons (cons x (second pr)) empty)))\n\n(define (split-parity loi)\n  (cond [(empty? loi) (cons empty (cons empty empty))]\n        [(even? (first loi)) (add-even (first loi) (split-parity (rest loi)))]\n        [else (add-odd (first loi) (split-parity (rest loi)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "L07-area-under",
+   "lecture": 7,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "area under polyline",
+   "src": "post-mortem",
+   "diff": 3,
+   "prompt": "Write `(area-under pts)`: the sum of `trap-area` over every pair of **adjacent** points. A single point gives 0. Requires: `pts` non-empty, x increasing.\n\n`(area-under (cons (mk-point 0 0) (cons (mk-point 2 2) (cons (mk-point 4 2) empty))))` ⇒ `6`",
+   "hint": "Base case (empty? (rest pts)); pair (first pts) with (second pts).",
+   "tags": [
+    "fold",
+    "pairwise",
+    "composite"
+   ],
+   "starter": ";; area-under: (listof Point) -> Num\n;; Requires: pts is non-empty, x-coordinates strictly increasing\n(define (area-under pts)\n  ...)",
+   "preamble": ";; A Point is a (cons Num (cons Num empty))\n(define (mk-point x y) (cons x (cons y empty)))\n;; trap-area: Point Point -> Num\n;; area of the trapezoid between segment p1-p2 and the x-axis\n(define (trap-area p1 p2)\n  (/ (* (- (first p2) (first p1)) (+ (first (rest p1)) (first (rest p2)))) 2))",
+   "tests": [
+    [
+     "(area-under (cons (mk-point 1 5) empty))",
+     "0"
+    ],
+    [
+     "(area-under (cons (mk-point 0 0) (cons (mk-point 2 2) (cons (mk-point 4 2) empty))))",
+     "6"
+    ],
+    [
+     "(area-under (cons (mk-point 0 1) (cons (mk-point 1 1) empty)))",
+     "1"
+    ],
+    [
+     "(area-under (cons (mk-point -1 0) (cons (mk-point 0 1) (cons (mk-point 1 0) empty))))",
+     "1"
+    ],
+    [
+     "(area-under (cons (mk-point 0 3) (cons (mk-point 3 0) (cons (mk-point 4 0) (cons (mk-point 6 1) empty)))))",
+     "11/2"
+    ]
+   ],
+   "solution": "(define (area-under pts)\n  (cond [(empty? (rest pts)) 0]\n        [else (+ (trap-area (first pts) (second pts))\n                 (area-under (rest pts)))]))",
+   "forbid": [],
+   "require": [
+    "trap-area"
+   ],
+   "noRecursion": false
+  },
+  {
+   "id": "L07-pred-second-short",
+   "lecture": 7,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "second too short",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Value of the expression? Type `error` if it fails.",
+   "tags": [
+    "cons-list-append"
+   ],
+   "setup": "",
+   "expr": "(second (rest (cons 1 (cons 2 empty))))"
+  },
+  {
+   "id": "L07-pred-third-rest",
+   "lecture": 7,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "third and rest",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Value of the expression? Type `error` if it fails.",
+   "tags": [
+    "cons-list-append"
+   ],
+   "setup": "(define lst (cons 4 (cons 5 (cons 6 empty))))",
+   "expr": "(cons (third lst) (rest (rest (rest lst))))"
+  },
+  {
+   "id": "L07-step-last",
+   "lecture": 7,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "last steps",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Show each substitution step.",
+   "setup": "(define (last lst)\n  (cond [(empty? (rest lst)) (first lst)]\n        [else (last (rest lst))]))",
+   "expr": "(last (cons 'a (cons 'b empty)))"
+  },
+  {
+   "id": "L07-step-keep-even",
+   "lecture": 7,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "filter steps",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Show each substitution step.",
+   "tags": [
+    "filter"
+   ],
+   "setup": "(define (keep-even lst)\n  (cond [(empty? lst) empty]\n        [(odd? (first lst)) (keep-even (rest lst))]\n        [else (cons (first lst) (keep-even (rest lst)))]))",
+   "expr": "(keep-even (cons 3 (cons 4 empty)))"
+  },
+  {
+   "id": "L07-step-insert",
+   "lecture": 7,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "insert steps",
+   "src": "slides",
+   "diff": 3,
+   "prompt": "Show each substitution step.",
+   "tags": [
+    "sorted"
+   ],
+   "setup": "(define (insert n lst)\n  (cond [(empty? lst) (cons n empty)]\n        [(< n (first lst)) (cons n lst)]\n        [else (cons (first lst) (insert n (rest lst)))]))",
+   "expr": "(insert 2 (cons 1 (cons 3 empty)))"
+  },
+  {
+   "id": "L07-mcq-insert-requires",
+   "lecture": 7,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "Requires clause",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Which line belongs under `;; insert: Num (listof Num) -> (listof Num)` (insert into a sorted list)?",
+   "tags": [
+    "contract",
+    "sorted"
+   ],
+   "choices": [
+    "`;; Requires: n is in lst`",
+    "`;; Requires: lst is in ascending order`",
+    "`;; Requires: lst is non-empty`",
+    "`;; Requires: n > 0`"
+   ],
+   "answer": 1,
+   "explain": "insert handles empty and any n; its only extra assumption is that lst is already sorted."
+  },
+  {
+   "id": "L07-mcq-idiom",
+   "lecture": 7,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "which idiom",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Which list idiom is this?\n\n```racket\n(define (f lst)\n  (cond [(empty? lst) empty]\n        [(symbol=? 'x (first lst)) (f (rest lst))]\n        [else (cons (first lst) (f (rest lst)))]))\n```",
+   "tags": [
+    "filter"
+   ],
+   "choices": [
+    "folding",
+    "mapping",
+    "filtering",
+    "none — it breaks the Rules for Recursion"
+   ],
+   "answer": 2,
+   "explain": "It keeps a sublist of the elements that pass a test (not 'x): a filter."
+  },
+  {
+   "id": "L07-contract-anyof-false",
+   "lecture": 7,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "list or false",
+   "src": "post-mortem",
+   "diff": 2,
+   "prompt": "Contract for `(positives-or-false lon)`: consumes a list of numbers; produces the list of its positive numbers, or `false` if there are none.",
+   "tags": [
+    "contract",
+    "anyof"
+   ],
+   "accept": [
+    "positives-or-false: (listof Num) -> (anyof (listof Num) false)",
+    "positives-or-false: (listof Num) -> (anyof false (listof Num))"
+   ],
+   "explain": "It never produces true, so the type is false, not Bool."
+  },
+  {
+   "id": "L07-contract-split",
+   "lecture": 7,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "pair-of-lists contract",
+   "src": "post-mortem",
+   "diff": 3,
+   "prompt": "Contract for `split-parity`: consumes a list of integers; produces a 2-element list — the evens, then the odds.",
+   "tags": [
+    "contract"
+   ],
+   "accept": [
+    "split-parity: (listof Int) -> (cons (listof Int) (cons (listof Int) empty))",
+    "split-parity: (listof Int) -> (list (listof Int) (listof Int))"
+   ],
+   "explain": "Keep the fixed shape: (listof (listof Int)) loses 'exactly two lists'."
+  },
+  {
+   "id": "L08-cla-cons-of-lists",
+   "lecture": 8,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "cons two lists",
+   "src": "post-mortem",
+   "diff": 2,
+   "prompt": "Value of the expression? Type `error` if it fails.",
+   "tags": [
+    "cons-list-append"
+   ],
+   "setup": "",
+   "expr": "(cons (list 1 2) (list 3))"
+  },
+  {
+   "id": "L08-cla-length-nested",
+   "lecture": 8,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "length of nested",
+   "src": "post-mortem",
+   "diff": 1,
+   "prompt": "Value of the expression? Type `error` if it fails.",
+   "tags": [
+    "cons-list-append"
+   ],
+   "setup": "",
+   "expr": "(length (list (list 1 2) 3))"
+  },
+  {
+   "id": "L09-cla-append-nonlist",
+   "lecture": 9,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "append a number",
+   "src": "post-mortem",
+   "diff": 1,
+   "prompt": "Value of the expression? Type `error` if it fails.",
+   "tags": [
+    "cons-list-append"
+   ],
+   "setup": "",
+   "expr": "(append (list 1) 2)"
+  },
+  {
+   "id": "L09-cla-append-length",
+   "lecture": 9,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "append vs cons",
+   "src": "post-mortem",
+   "diff": 2,
+   "prompt": "Value of the expression? Type `error` if it fails.",
+   "tags": [
+    "cons-list-append"
+   ],
+   "setup": "",
+   "expr": "(length (append (list (list 1 2)) (list 3 4)))"
+  },
+  {
+   "id": "L09-cla-all-three",
+   "lecture": 9,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "cons / list / append",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Value of the expression? Type `error` if it fails.",
+   "tags": [
+    "cons-list-append"
+   ],
+   "setup": "(define x (list 1 2))",
+   "expr": "(list (cons 0 x) (append x (list 0)) (cons x empty))"
+  }
+ ]
+}

@@ -200,18 +200,22 @@
     return Q('string-predict', 12, 'predict', 'bsl+', 'strings', '', e, 1);
   });
 
-  // L13
+  // L13 — F26 binary trees are lists: (list label left right)
+  const BT = `(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))`;
   add(13, 'bst-predict', () => {
     const keys = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, R(3, 6));
-    const setup = `(define-struct node (key left right))\n(define (insert k t)\n  (cond [(empty? t) (make-node k empty empty)]\n        [(< k (node-key t)) (make-node (node-key t) (insert k (node-left t)) (node-right t))]\n        [else (make-node (node-key t) (node-left t) (insert k (node-right t)))]))\n(define (height t)\n  (cond [(empty? t) 0]\n        [else (+ 1 (max (height (node-left t)) (height (node-right t))))]))\n(define (inorder t)\n  (cond [(empty? t) empty]\n        [else (append (inorder (node-left t)) (list (node-key t)) (inorder (node-right t)))]))`;
+    const setup = `${BT}\n(define (insert k t)\n  (cond [(empty? t) (mk-node k empty empty)]\n        [(< k (get-label t)) (mk-node (get-label t) (insert k (get-left t)) (get-right t))]\n        [else (mk-node (get-label t) (get-left t) (insert k (get-right t)))]))\n(define (height t)\n  (cond [(empty? t) 0]\n        [else (+ 1 (max (height (get-left t)) (height (get-right t))))]))\n(define (inorder t)\n  (cond [(empty? t) empty]\n        [else (append (inorder (get-left t)) (cons (get-label t) (inorder (get-right t))))]))`;
     const tree = keys.reduce((acc, k) => `(insert ${k} ${acc})`, 'empty');
-    const e = pick([`(height ${tree})`, `(node-key (node-left ${tree}))`, `(inorder ${tree})`, `(node-key ${tree})`]);
+    const e = pick([`(height ${tree})`, `(get-label (get-left ${tree}))`, `(inorder ${tree})`, `(get-label ${tree})`, `(insert ${keys[0]} empty)`]);
     return Q('bst-predict', 13, 'predict', 'bsl+', 'BST', setup, e, 2);
   });
-  add(13, 'struct-step', () => {
-    const setup = `(define-struct pt (x y))\n(define (flip p) (make-pt (pt-y p) (pt-x p)))\n(define (dist1 p) (+ (abs (pt-x p)) (abs (pt-y p))))`;
-    const e = pick([`(dist1 (flip (make-pt ${R(-5, 5)} ${R(-5, 5)})))`, `(pt-x (flip (make-pt (+ ${R(1, 3)} ${R(1, 3)}) ${R(0, 9)})))`]);
-    return Q('struct-step', 13, 'step', 'bsl+', 'structures', setup, e, 2);
+  add(13, 'bt-step', () => {
+    const a = R(1, 4), b = R(1, 4), c = R(5, 9);
+    const e = pick([
+      `(get-label (get-left (mk-node (+ ${a} ${b}) (mk-node ${c} empty empty) empty)))`,
+      `(get-right (mk-node ${c} empty (mk-node (* ${a} ${b}) empty empty)))`,
+    ]);
+    return Q('bt-step', 13, 'step', 'bsl+', 'tree selectors', BT, e, 2);
   });
 
   // L14
@@ -311,8 +315,8 @@
       const outs = nodes.slice(i + 1).filter(() => Math.random() < 0.45);
       return `(list ${n} (list ${outs.join(' ')}))`;
     });
-    const setup = `(define g (list ${adj.join('\n              ')}))\n(define (neighbours v G)\n  (cond [(symbol=? v (first (first G))) (second (first G))]\n        [else (neighbours v (rest G))]))\n(define (find-route orig dest G)\n  (cond [(symbol=? orig dest) (list dest)]\n        [else (local [(define route (find-route/list (neighbours orig G) dest G))]\n                (cond [(false? route) false]\n                      [else (cons orig route)]))]))\n(define (find-route/list los dest G)\n  (cond [(empty? los) false]\n        [else (local [(define route (find-route (first los) dest G))]\n                (cond [(false? route) (find-route/list (rest los) dest G)]\n                      [else route]))]))`;
-    const e = pick([`(neighbours ${pick(nodes)} g)`, `(find-route 'A ${pick(nodes.slice(1))} g)`, `(find-route ${pick(nodes.slice(0, 3))} 'E g)`, `(length (neighbours 'A g))`]);
+    const setup = `(define g (list ${adj.join('\n              ')}))\n(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))\n(define (find-path orig dest g)\n  (cond [(symbol=? orig dest) (list dest)]\n        [else (local [(define nbrs (neighbours orig g))\n                      (define path (find-path/list nbrs dest g))]\n                (cond [(empty? path) empty]\n                      [else (cons orig path)]))]))\n(define (find-path/list nbrs dest g)\n  (cond [(empty? nbrs) empty]\n        [else (local [(define path (find-path (first nbrs) dest g))]\n                (cond [(empty? path) (find-path/list (rest nbrs) dest g)]\n                      [else path]))]))`;
+    const e = pick([`(neighbours ${pick(nodes)} g)`, `(find-path 'A ${pick(nodes.slice(1))} g)`, `(find-path ${pick(nodes.slice(0, 3))} 'E g)`, `(length (neighbours 'A g))`]);
     return Q('graph-predict', 20, 'predict', 'isl+', 'graphs', setup, e, 2);
   });
 

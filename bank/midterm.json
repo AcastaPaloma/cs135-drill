@@ -1,0 +1,758 @@
+{
+ "questions": [
+  {
+   "id": "MT-1a-bigo",
+   "lecture": 8,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "Big-O T/F",
+   "src": "midterm",
+   "diff": 1,
+   "prompt": "True or false: 32·n·log n + 108n^2 + 27n ∈ O(n log n)",
+   "choices": [
+    "TRUE",
+    "FALSE"
+   ],
+   "answer": 1,
+   "explain": "The 108n^2 term dominates. It's O(n^2), which is not in O(n log n)."
+  },
+  {
+   "id": "MT-1b-bigo",
+   "lecture": 8,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "Big-O T/F",
+   "src": "midterm",
+   "diff": 1,
+   "prompt": "True or false: n·log 27 + 42 ∈ O(n)",
+   "choices": [
+    "TRUE",
+    "FALSE"
+   ],
+   "answer": 0,
+   "explain": "log 27 is just a constant factor."
+  },
+  {
+   "id": "MT-1c-bigo",
+   "lecture": 8,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "Big-O T/F",
+   "src": "midterm",
+   "diff": 2,
+   "prompt": "True or false: n^3 + 8n + 42 ∈ O(2^n)",
+   "choices": [
+    "TRUE",
+    "FALSE"
+   ],
+   "answer": 0,
+   "explain": "Big-O is an upper bound: 2^n eventually exceeds every polynomial."
+  },
+  {
+   "id": "MT-1d-check-within",
+   "lecture": 8,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "check-within",
+   "src": "midterm",
+   "diff": 1,
+   "prompt": "Write the `check-within` that tests `wild`: given `5` and then `(list 1 2)`, it produces a number within 0.001 of 10.",
+   "accept": [
+    "(check-within (wild 5 (list 1 2)) 10 0.001)",
+    "(check-within (wild 5 (list 1 2)) 10 .001)",
+    "(check-within (wild 5 (list 1 2)) 10.0 0.001)",
+    "(check-within (wild 5 (cons 1 (cons 2 empty))) 10 0.001)",
+    "(check-within (wild 5 (cons 1 (cons 2 empty))) 10 .001)"
+   ],
+   "explain": "Order: (check-within actual expected tolerance)."
+  },
+  {
+   "id": "MT-1e-growth",
+   "lecture": 8,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "which is slower",
+   "src": "midterm",
+   "diff": 2,
+   "prompt": "Which function has the faster-growing worst-case runtime, and what is that growth rate?\n```racket\n(define (blah lst)\n  (cond [(empty? (rest lst)) 0]\n        [(< (first lst) (blah (rest lst))) 4]\n        [else (blah (rest lst))]))\n(define (goog lst)\n  (cond [(empty? lst) true]\n        [(> (first lst) (second lst)) 'true]\n        [else (goog (rest lst))]))\n```",
+   "choices": [
+    "blah: exponential",
+    "blah: polynomial (linear)",
+    "goog: exponential",
+    "goog: polynomial (linear)"
+   ],
+   "answer": 0,
+   "explain": "When `<` fails, `blah` recomputes `(blah (rest lst))` in `else`, so up to 2 calls per level. `goog` makes at most one call per level."
+  },
+  {
+   "id": "MT-1e-goog",
+   "lecture": 8,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "'true vs true",
+   "src": "midterm",
+   "diff": 2,
+   "prompt": "Value? (type `error` if it errors)",
+   "setup": "(define (blah lst)\n  (cond [(empty? (rest lst)) 0]\n        [(< (first lst) (blah (rest lst))) 4]\n        [else (blah (rest lst))]))\n(define (goog lst)\n  (cond [(empty? lst) true]\n        [(> (first lst) (second lst)) 'true]\n        [else (goog (rest lst))]))",
+   "expr": "(list (goog (list 5 1 0)) (blah (list -1 5)))"
+  },
+  {
+   "id": "MT-2a",
+   "lecture": 8,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "nested cons",
+   "src": "midterm",
+   "diff": 1,
+   "prompt": "Value? (type `error` if it errors)",
+   "setup": "(define list1 (list 1 2 3 4 5 6 7))\n(define list2 (list 'a 'b 'c 'd 'e))",
+   "expr": "(cons (first (rest list2)) (cons (first (rest (rest (rest list1)))) (rest (rest list2))))"
+  },
+  {
+   "id": "MT-2b",
+   "lecture": 8,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "cons arity",
+   "src": "midterm",
+   "diff": 2,
+   "prompt": "Value? (type `error` if it errors)",
+   "setup": "(define list1 (list 1 2 3 4 5 6 7))\n(define list2 (list 'a 'b 'c 'd 'e))",
+   "expr": "(cons (first list2) (list (first list1) (first list2)) empty)"
+  },
+  {
+   "id": "MT-2c",
+   "lecture": 8,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "list of mixed",
+   "src": "midterm",
+   "diff": 1,
+   "prompt": "Value? (type `error` if it errors)",
+   "setup": "(define list1 (list 1 2 3 4 5 6 7))\n(define list2 (list 'a 'b 'c 'd 'e))",
+   "expr": "(list (third list2) (first (rest list1)) (empty? (third list2)))"
+  },
+  {
+   "id": "MT-3a",
+   "lecture": 6,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "shadowed params",
+   "src": "midterm",
+   "diff": 2,
+   "prompt": "Show each step.",
+   "setup": "(define x false)\n(define y -2)\n(define (f y x) (* (add1 x) (sub1 y)))",
+   "expr": "(f 5 y)"
+  },
+  {
+   "id": "MT-3b",
+   "lecture": 3,
+   "type": "step",
+   "lang": "bsl",
+   "title": "or / not / and",
+   "src": "midterm",
+   "diff": 2,
+   "prompt": "Show each step.",
+   "setup": "(define x false)\n(define y -2)\n(define (f y x) (* (add1 x) (sub1 y)))",
+   "expr": "(or false (not (and true true)) x)"
+  },
+  {
+   "id": "MT-3c",
+   "lecture": 3,
+   "type": "step",
+   "lang": "bsl",
+   "title": "cond with constant",
+   "src": "midterm",
+   "diff": 2,
+   "prompt": "Show each step. If evaluation fails, the last step is `error`.",
+   "setup": "(define x false)\n(define y -2)\n(define (f y x) (* (add1 x) (sub1 y)))",
+   "expr": "(cond [x true] [else (= x y)])",
+   "expectError": true
+  },
+  {
+   "id": "MT-4a-list-len2",
+   "lecture": 5,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "list-len2?",
+   "src": "midterm",
+   "diff": 2,
+   "prompt": "Write `(list-len2? x)`: `true` iff `x` (anything) is a list of exactly length 2. The body must be one Boolean expression: no `cond`, no `length`, no recursion.\n\n`(list-len2? (list 1 2))` ⇒ `true`, `(list-len2? 5)` ⇒ `false`",
+   "starter": ";; list-len2?: Any -> Bool\n(define (list-len2? x)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(list-len2? 5)",
+     "false"
+    ],
+    [
+     "(list-len2? empty)",
+     "false"
+    ],
+    [
+     "(list-len2? (list 1))",
+     "false"
+    ],
+    [
+     "(list-len2? (list 1 2))",
+     "true"
+    ],
+    [
+     "(list-len2? (list 1 2 3))",
+     "false"
+    ],
+    [
+     "(list-len2? (list (list 1 2 3) empty))",
+     "true"
+    ],
+    [
+     "(list-len2? 'ab)",
+     "false"
+    ]
+   ],
+   "solution": "(define (list-len2? x)\n  (and (cons? x)\n       (cons? (rest x))\n       (empty? (rest (rest x)))))",
+   "forbid": [
+    "cond",
+    "length"
+   ],
+   "require": [],
+   "noRecursion": true,
+   "hint": "and short-circuits, so check cons? before calling rest."
+  },
+  {
+   "id": "MT-4b-contract",
+   "lecture": 7,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "mystery contract",
+   "src": "midterm",
+   "diff": 3,
+   "prompt": "Most precise contract for `mystery`?\n```racket\n(define (mystery arg)\n  (cond [(symbol? arg) -5]\n        [(and (integer? arg) (>= arg 0)) (mystery-machine arg)]\n        [else (not arg)]))\n\n(define (mystery-machine arg)\n  (cond [(zero? arg) empty]\n        [else (cons arg (mystery-machine (sub1 arg)))]))\n```",
+   "accept": [
+    "mystery: (anyof Sym Nat Bool) -> (anyof Int (listof Nat) Bool)",
+    "mystery: (anyof Sym Nat Bool) -> (anyof Int Bool (listof Nat))",
+    "mystery: (anyof Sym Nat Bool) -> (anyof (listof Nat) Int Bool)",
+    "mystery: (anyof Sym Nat Bool) -> (anyof (listof Nat) Bool Int)",
+    "mystery: (anyof Sym Nat Bool) -> (anyof Bool Int (listof Nat))",
+    "mystery: (anyof Sym Nat Bool) -> (anyof Bool (listof Nat) Int)",
+    "mystery: (anyof Sym Bool Nat) -> (anyof Int (listof Nat) Bool)",
+    "mystery: (anyof Sym Bool Nat) -> (anyof Int Bool (listof Nat))",
+    "mystery: (anyof Sym Bool Nat) -> (anyof (listof Nat) Int Bool)",
+    "mystery: (anyof Sym Bool Nat) -> (anyof (listof Nat) Bool Int)",
+    "mystery: (anyof Sym Bool Nat) -> (anyof Bool Int (listof Nat))",
+    "mystery: (anyof Sym Bool Nat) -> (anyof Bool (listof Nat) Int)",
+    "mystery: (anyof Nat Sym Bool) -> (anyof Int (listof Nat) Bool)",
+    "mystery: (anyof Nat Sym Bool) -> (anyof Int Bool (listof Nat))",
+    "mystery: (anyof Nat Sym Bool) -> (anyof (listof Nat) Int Bool)",
+    "mystery: (anyof Nat Sym Bool) -> (anyof (listof Nat) Bool Int)",
+    "mystery: (anyof Nat Sym Bool) -> (anyof Bool Int (listof Nat))",
+    "mystery: (anyof Nat Sym Bool) -> (anyof Bool (listof Nat) Int)",
+    "mystery: (anyof Nat Bool Sym) -> (anyof Int (listof Nat) Bool)",
+    "mystery: (anyof Nat Bool Sym) -> (anyof Int Bool (listof Nat))",
+    "mystery: (anyof Nat Bool Sym) -> (anyof (listof Nat) Int Bool)",
+    "mystery: (anyof Nat Bool Sym) -> (anyof (listof Nat) Bool Int)",
+    "mystery: (anyof Nat Bool Sym) -> (anyof Bool Int (listof Nat))",
+    "mystery: (anyof Nat Bool Sym) -> (anyof Bool (listof Nat) Int)",
+    "mystery: (anyof Bool Sym Nat) -> (anyof Int (listof Nat) Bool)",
+    "mystery: (anyof Bool Sym Nat) -> (anyof Int Bool (listof Nat))",
+    "mystery: (anyof Bool Sym Nat) -> (anyof (listof Nat) Int Bool)",
+    "mystery: (anyof Bool Sym Nat) -> (anyof (listof Nat) Bool Int)",
+    "mystery: (anyof Bool Sym Nat) -> (anyof Bool Int (listof Nat))",
+    "mystery: (anyof Bool Sym Nat) -> (anyof Bool (listof Nat) Int)",
+    "mystery: (anyof Bool Nat Sym) -> (anyof Int (listof Nat) Bool)",
+    "mystery: (anyof Bool Nat Sym) -> (anyof Int Bool (listof Nat))",
+    "mystery: (anyof Bool Nat Sym) -> (anyof (listof Nat) Int Bool)",
+    "mystery: (anyof Bool Nat Sym) -> (anyof (listof Nat) Bool Int)",
+    "mystery: (anyof Bool Nat Sym) -> (anyof Bool Int (listof Nat))",
+    "mystery: (anyof Bool Nat Sym) -> (anyof Bool (listof Nat) Int)"
+   ],
+   "explain": "Inputs: Sym, Nat (any other number hits `(not arg)` and errors), Bool. Outputs: -5 (Int), (listof Nat), Bool."
+  },
+  {
+   "id": "MT-4c-mystery",
+   "lecture": 7,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "mystery values",
+   "src": "midterm",
+   "diff": 2,
+   "prompt": "Value?",
+   "setup": "(define (mystery arg)\n  (cond [(symbol? arg) -5]\n        [(and (integer? arg) (>= arg 0)) (mystery-machine arg)]\n        [else (not arg)]))\n\n(define (mystery-machine arg)\n  (cond [(zero? arg) empty]\n        [else (cons arg (mystery-machine (sub1 arg)))]))",
+   "expr": "(list (mystery 'go) (mystery 3) (mystery false) (mystery 0))"
+  },
+  {
+   "id": "MT-4c-mystery-err",
+   "lecture": 7,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "mystery bad input",
+   "src": "midterm",
+   "diff": 2,
+   "prompt": "Value? (type `error` if it errors)",
+   "setup": "(define (mystery arg)\n  (cond [(symbol? arg) -5]\n        [(and (integer? arg) (>= arg 0)) (mystery-machine arg)]\n        [else (not arg)]))\n\n(define (mystery-machine arg)\n  (cond [(zero? arg) empty]\n        [else (cons arg (mystery-machine (sub1 arg)))]))",
+   "expr": "(mystery -1)"
+  },
+  {
+   "id": "MT-5-apply-lists",
+   "lecture": 9,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "apply-lists",
+   "src": "midterm",
+   "diff": 3,
+   "prompt": "An Op is `'add1`, `'sub1` or `'sqr`. Write `(apply-lists ops nums)`: apply the Op at position j to the number at position j. The result has the longer list's length. Extra Ops apply to `0`; extra numbers stay unchanged.\n\n`(apply-lists (list 'sqr 'sub1 'add1 'sub1) (list 4 9))` ⇒ `(list 16 8 1 -1)`\n`(apply-lists (list 'add1) (list 1 2 3))` ⇒ `(list 2 2 3)`",
+   "starter": ";; apply-lists: (listof Op) (listof Num) -> (listof Num)\n(define (apply-lists ops nums)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(apply-lists (list 'sqr 'sub1 'add1 'sub1) (list 4 9))",
+     "(list 16 8 1 -1)"
+    ],
+    [
+     "(apply-lists (list 'add1) (list 1 2 3))",
+     "(list 2 2 3)"
+    ],
+    [
+     "(apply-lists empty empty)",
+     "empty"
+    ],
+    [
+     "(apply-lists (list 'sqr) empty)",
+     "(list 0)"
+    ],
+    [
+     "(apply-lists empty (list 1.5 -2))",
+     "(list 1.5 -2)"
+    ],
+    [
+     "(apply-lists (list 'sub1 'sqr) (list 0 -3))",
+     "(list -1 9)"
+    ]
+   ],
+   "solution": "(define (apply-op op x)\n  (cond [(symbol=? op 'add1) (add1 x)]\n        [(symbol=? op 'sub1) (sub1 x)]\n        [else (sqr x)]))\n\n(define (apply-lists ops nums)\n  (cond [(empty? ops) nums]\n        [(empty? nums) (cons (apply-op (first ops) 0) (apply-lists (rest ops) nums))]\n        [else (cons (apply-op (first ops) (first nums))\n                    (apply-lists (rest ops) (rest nums)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "hint": "Three cases: ops ran out, nums ran out, neither. A helper applies one Op."
+  },
+  {
+   "id": "MT-6-list-lt",
+   "lecture": 9,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "list<?",
+   "src": "midterm",
+   "diff": 3,
+   "prompt": "Write `(list<? a b)` for lists of numbers. `a` is less than `b` if it has fewer items. If the lengths are equal, compare position by position: at the first position where they differ, `a` is less if its number is smaller. In all other cases, produce `false`.\n\n`(list<? (list 42 27) (list 42 28 12))` ⇒ `true`\n`(list<? (list 42 27 13) (list 42 28 12))` ⇒ `true`",
+   "starter": ";; list<?: (listof Num) (listof Num) -> Bool\n(define (list<? a b)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(list<? (list 42 27) (list 42 28 12))",
+     "true"
+    ],
+    [
+     "(list<? (list 42 27 13) (list 42))",
+     "false"
+    ],
+    [
+     "(list<? (list 42 27 13) (list 42 28 12))",
+     "true"
+    ],
+    [
+     "(list<? empty empty)",
+     "false"
+    ],
+    [
+     "(list<? (list 1 2) (list 1 2))",
+     "false"
+    ],
+    [
+     "(list<? (list 4 0) (list 3 9))",
+     "false"
+    ],
+    [
+     "(list<? (list 3 9) (list 4 0))",
+     "true"
+    ],
+    [
+     "(list<? empty (list 1))",
+     "true"
+    ]
+   ],
+   "solution": "(define (lex<? a b)\n  (cond [(empty? a) false]\n        [(< (first a) (first b)) true]\n        [(> (first a) (first b)) false]\n        [else (lex<? (rest a) (rest b))]))\n\n(define (list<? a b)\n  (cond [(< (length a) (length b)) true]\n        [(> (length a) (length b)) false]\n        [else (lex<? a b)]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "hint": "Compare lengths once in the wrapper, then do a lockstep helper. Don't call length on every recursive step."
+  },
+  {
+   "id": "MT-7-del-list",
+   "lecture": 9,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "del-list",
+   "src": "midterm",
+   "diff": 2,
+   "prompt": "Write `(del-list sorted dels)`: both lists are ascending. Produce `sorted` with every number that appears in `dels` removed (all copies).\n\n`(del-list (list 1 2 2 3 3) (list 2))` ⇒ `(list 1 3 3)`",
+   "starter": ";; del-list: (listof Num) (listof Num) -> (listof Num)\n;; Requires: both ascending\n(define (del-list sorted dels)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(del-list (list 1 2 2 3 3) (list 2))",
+     "(list 1 3 3)"
+    ],
+    [
+     "(del-list (list 1 2 3) (list 1 4 4))",
+     "(list 2 3)"
+    ],
+    [
+     "(del-list empty (list 1))",
+     "empty"
+    ],
+    [
+     "(del-list (list 1 2) empty)",
+     "(list 1 2)"
+    ],
+    [
+     "(del-list (list 1 1 1) (list 1))",
+     "empty"
+    ],
+    [
+     "(del-list (list -3 0 5 9) (list -4 0 9 10))",
+     "(list -3 5)"
+    ]
+   ],
+   "solution": "(define (del-list sorted dels)\n  (cond [(empty? sorted) empty]\n        [(empty? dels) sorted]\n        [(< (first sorted) (first dels)) (cons (first sorted) (del-list (rest sorted) dels))]\n        [(> (first sorted) (first dels)) (del-list sorted (rest dels))]\n        [else (del-list (rest sorted) dels)]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "hint": "Merge-style. When the firsts are equal, drop from sorted but keep dels (there may be more copies)."
+  },
+  {
+   "id": "MT-8-data-def",
+   "lecture": 8,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "Star data def",
+   "src": "midterm",
+   "diff": 1,
+   "prompt": "A star has a colour (`'red`, `'yellow` or `'orange`), a number of points (≥ 3) and fuel left, e.g. `(list 'yellow 7 6.58)`. Best data definition?",
+   "choices": [
+    "A Star is a (listof Sym Nat Num)",
+    "A Star is a (list Colour Nat Num), where a Colour is (anyof 'red 'yellow 'orange); Requires: points >= 3, fuel >= 0",
+    "A Star is a (list Sym Num Num)",
+    "A Star is a (listof Any)"
+   ],
+   "answer": 1,
+   "explain": "`listof` takes one type, so use `(list ...)` for a fixed-length record. Restrict the colour and add the Requires."
+  },
+  {
+   "id": "MT-8a-star",
+   "lecture": 8,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "Star functions",
+   "src": "midterm",
+   "diff": 1,
+   "prompt": "A Star is `(list Colour Nat Num)`. Write the constructor `(make-star colour points fuel)` and accessors `star-colour`, `star-points`, `star-fuel`.\n\n`(star-points (make-star 'red 5 1.2))` ⇒ `5`",
+   "starter": "(define (make-star colour points fuel)\n  ...)\n\n(define (star-colour s)\n  ...)\n\n(define (star-points s)\n  ...)\n\n(define (star-fuel s)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(make-star 'yellow 7 6.58)",
+     "(list 'yellow 7 6.58)"
+    ],
+    [
+     "(star-colour (list 'yellow 7 6.58))",
+     "'yellow"
+    ],
+    [
+     "(star-points (list 'red 3 1))",
+     "3"
+    ],
+    [
+     "(star-fuel (make-star 'orange 4 0.5))",
+     "0.5"
+    ],
+    [
+     "(star-points (make-star 'red 5 1.2))",
+     "5"
+    ]
+   ],
+   "solution": "(define (make-star colour points fuel) (list colour points fuel))\n(define (star-colour s) (first s))\n(define (star-points s) (second s))\n(define (star-fuel s) (third s))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "MT-8b-star?",
+   "lecture": 8,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "star?",
+   "src": "midterm",
+   "diff": 2,
+   "prompt": "Write `(star? s)`, where `s` is a list of exactly 3 values. Produce `true` iff the colour is `'red`, `'yellow` or `'orange`, the points is an integer ≥ 3, and the fuel is a number ≥ 0. Guard each test so that a wrong type gives `false`, not an error.\n\n`(star? (list 'yellow 7 6.58))` ⇒ `true`",
+   "starter": ";; star?: (list Any Any Any) -> Bool\n(define (star? s)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(star? (list 'yellow 7 6.58))",
+     "true"
+    ],
+    [
+     "(star? (list 'blue 7 1))",
+     "false"
+    ],
+    [
+     "(star? (list 'red 2 1))",
+     "false"
+    ],
+    [
+     "(star? (list 'red 3.5 1))",
+     "false"
+    ],
+    [
+     "(star? (list 'red 3 -1))",
+     "false"
+    ],
+    [
+     "(star? (list 5 3 1))",
+     "false"
+    ],
+    [
+     "(star? (list 'orange 3 0))",
+     "true"
+    ],
+    [
+     "(star? (list 'red 'x 1))",
+     "false"
+    ],
+    [
+     "(star? (list 'red 3 'lots))",
+     "false"
+    ]
+   ],
+   "solution": "(define (colour? c)\n  (and (symbol? c)\n       (or (symbol=? c 'red) (symbol=? c 'yellow) (symbol=? c 'orange))))\n\n(define (star? s)\n  (and (colour? (first s))\n       (integer? (second s)) (>= (second s) 3)\n       (number? (third s)) (>= (third s) 0)))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "hint": "symbol? before symbol=?, number? before >=: and short-circuits."
+  },
+  {
+   "id": "MT-8c-star-time",
+   "lecture": 8,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "star-time",
+   "src": "midterm",
+   "diff": 2,
+   "prompt": "Red stars burn 3 fuel/year, orange 4, yellow 5. Write `(star-time s n)`: the Star after `n` years. If its fuel would be ≤ 0, produce `'blackhole`.\n\n`(star-time (list 'yellow 7 6.58) 1)` ⇒ `(list 'yellow 7 1.58)`",
+   "starter": ";; star-time: Star Nat -> (anyof Star 'blackhole)\n(define (star-time s n)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(star-time (list 'yellow 7 6.58) 1)",
+     "(list 'yellow 7 1.58)"
+    ],
+    [
+     "(star-time (list 'yellow 7 6.58) 2)",
+     "'blackhole"
+    ],
+    [
+     "(star-time (list 'red 3 10) 3)",
+     "(list 'red 3 1)"
+    ],
+    [
+     "(star-time (list 'red 3 9) 3)",
+     "'blackhole"
+    ],
+    [
+     "(star-time (list 'orange 5 9) 0)",
+     "(list 'orange 5 9)"
+    ],
+    [
+     "(star-time (list 'orange 5 9) 2)",
+     "(list 'orange 5 1)"
+    ]
+   ],
+   "solution": "(define (burn-rate c)\n  (cond [(symbol=? c 'red) 3]\n        [(symbol=? c 'orange) 4]\n        [else 5]))\n\n(define (star-time s n)\n  (cond [(<= (third s) (* n (burn-rate (first s)))) 'blackhole]\n        [else (list (first s) (second s)\n                    (- (third s) (* n (burn-rate (first s)))))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false
+  },
+  {
+   "id": "MT-v-insert-at",
+   "lecture": 9,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "insert-at",
+   "src": "midterm",
+   "diff": 2,
+   "prompt": "Write `(insert-at n x lst)`: `lst` with `x` inserted so that it lands at 0-based position `n`. Requires n ≤ `(length lst)`. Recur on `n` and `lst` in lockstep.\n\n`(insert-at 2 'x (list 'a 'b 'c))` ⇒ `(list 'a 'b 'x 'c)`",
+   "starter": ";; insert-at: Nat Any (listof Any) -> (listof Any)\n;; Requires: n <= (length lst)\n(define (insert-at n x lst)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(insert-at 0 'x empty)",
+     "(list 'x)"
+    ],
+    [
+     "(insert-at 2 'x (list 'a 'b 'c))",
+     "(list 'a 'b 'x 'c)"
+    ],
+    [
+     "(insert-at 3 'x (list 'a 'b 'c))",
+     "(list 'a 'b 'c 'x)"
+    ],
+    [
+     "(insert-at 0 9 (list 1 2))",
+     "(list 9 1 2)"
+    ],
+    [
+     "(insert-at 1 0 (list 5))",
+     "(list 5 0)"
+    ]
+   ],
+   "solution": "(define (insert-at n x lst)\n  (cond [(zero? n) (cons x lst)]\n        [else (cons (first lst) (insert-at (sub1 n) x (rest lst)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "hint": "Test (zero? n) first: when n = length, lst is empty at the same moment n hits 0.",
+   "tags": [
+    "nat+list"
+   ]
+  },
+  {
+   "id": "MT-v-area",
+   "lecture": 8,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "area under points",
+   "src": "midterm",
+   "diff": 2,
+   "prompt": "A Point is `(list x y)`. Write `(trap-area p1 p2)` = (x2 − x1)·(y1 + y2)/2. Then write `(area pts)` for ≥ 2 points sorted by x: the sum of `trap-area` over consecutive pairs.\n\n`(area (list (list 0 1) (list 1 1) (list 3 3)))` ⇒ `5`",
+   "starter": ";; trap-area: Point Point -> Num\n(define (trap-area p1 p2)\n  ...)\n\n;; area: (listof Point) -> Num\n;; Requires: at least 2 points, sorted by x\n(define (area pts)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(trap-area (list 0 0) (list 2 2))",
+     "2"
+    ],
+    [
+     "(trap-area (list 1 3) (list 4 5))",
+     "12"
+    ],
+    [
+     "(area (list (list 0 0) (list 2 2)))",
+     "2"
+    ],
+    [
+     "(area (list (list 0 1) (list 1 1) (list 3 3)))",
+     "5"
+    ],
+    [
+     "(area (list (list 0 0) (list 1 0)))",
+     "0"
+    ],
+    [
+     "(area (list (list -1 2) (list 1 2) (list 2 0) (list 4 0)))",
+     "5"
+    ]
+   ],
+   "solution": "(define (trap-area p1 p2)\n  (/ (* (- (first p2) (first p1)) (+ (second p1) (second p2))) 2))\n\n(define (area pts)\n  (cond [(empty? (rest pts)) 0]\n        [else (+ (trap-area (first pts) (second pts))\n                 (area (rest pts)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "hint": "Base case (empty? (rest pts)), not (= (length pts) 1)."
+  },
+  {
+   "id": "MT-v-variance",
+   "lecture": 10,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "variance with acc",
+   "src": "midterm",
+   "diff": 2,
+   "prompt": "Write `(variance n x-sum x2-sum)` = x2-sum/n − (x-sum/n)^2. Then write `(list-variance lst)` for a non-empty list in **one pass**, with accumulators for the count, the sum and the sum of squares. No `length`.\n\n`(list-variance (list 1 2 3 4))` ⇒ `1.25`",
+   "starter": ";; variance: Nat Num Num -> Num\n(define (variance n x-sum x2-sum)\n  ...)\n\n;; list-variance: (listof Num) -> Num\n(define (list-variance lst)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(variance 2 4 10)",
+     "1"
+    ],
+    [
+     "(list-variance (list 1 3))",
+     "1"
+    ],
+    [
+     "(list-variance (list 5))",
+     "0"
+    ],
+    [
+     "(list-variance (list 1 2 3 4))",
+     "1.25"
+    ],
+    [
+     "(list-variance (list 2 2 2))",
+     "0"
+    ],
+    [
+     "(list-variance (list -1 1))",
+     "1"
+    ]
+   ],
+   "solution": "(define (variance n x-sum x2-sum)\n  (- (/ x2-sum n) (sqr (/ x-sum n))))\n\n(define (var/acc lst n s s2)\n  (cond [(empty? lst) (variance n s s2)]\n        [else (var/acc (rest lst) (add1 n) (+ s (first lst)) (+ s2 (sqr (first lst))))]))\n\n(define (list-variance lst)\n  (var/acc lst 0 0 0))",
+   "forbid": [
+    "length"
+   ],
+   "require": [],
+   "noRecursion": false,
+   "hint": "The base case returns (variance n s s2), not 0.",
+   "tags": [
+    "accumulator"
+   ]
+  },
+  {
+   "id": "MT-v-all-pairs",
+   "lecture": 9,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "all pairs",
+   "src": "midterm",
+   "diff": 3,
+   "prompt": "Write `(all-pairs lst)`: every 2-element list `(list a b)` where `a` comes before `b` in `lst` (not only adjacent ones). Order by `a`'s position, then by `b`'s.\n\n`(all-pairs (list 1 2 3))` ⇒ `(list (list 1 2) (list 1 3) (list 2 3))`",
+   "starter": ";; all-pairs: (listof Any) -> (listof (list Any Any))\n(define (all-pairs lst)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(all-pairs empty)",
+     "empty"
+    ],
+    [
+     "(all-pairs (list 1))",
+     "empty"
+    ],
+    [
+     "(all-pairs (list 1 2))",
+     "(list (list 1 2))"
+    ],
+    [
+     "(all-pairs (list 1 2 3))",
+     "(list (list 1 2) (list 1 3) (list 2 3))"
+    ],
+    [
+     "(all-pairs (list 'a 'b 'c 'd))",
+     "(list (list 'a 'b) (list 'a 'c) (list 'a 'd) (list 'b 'c) (list 'b 'd) (list 'c 'd))"
+    ]
+   ],
+   "solution": "(define (pair-with x lst)\n  (cond [(empty? lst) empty]\n        [else (cons (list x (first lst)) (pair-with x (rest lst)))]))\n\n(define (all-pairs lst)\n  (cond [(empty? lst) empty]\n        [else (append (pair-with (first lst) (rest lst))\n                      (all-pairs (rest lst)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "hint": "One helper pairs (first lst) with each later element; append that to the recursive result."
+  }
+ ]
+}

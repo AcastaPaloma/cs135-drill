@@ -1,0 +1,2747 @@
+{
+ "questions": [
+  {
+   "id": "FX-transpose-rec",
+   "lecture": 11,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "transpose (recursion)",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "A matrix is a non-empty list of rows; rows are non-empty `(listof Num)` of equal length. Write `(transpose m)` using explicit recursion (no abstract list functions).\n\n`(transpose (list (list 1 2 3) (list 4 5 6)))` ⇒ `(list (list 1 4) (list 2 5) (list 3 6))`",
+   "starter": "(define (transpose m)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(transpose (list (list 1 2 3) (list 4 5 6)))",
+     "(list (list 1 4) (list 2 5) (list 3 6))"
+    ],
+    [
+     "(transpose (list (list 7)))",
+     "(list (list 7))"
+    ],
+    [
+     "(transpose (list (list 1 2 3)))",
+     "(list (list 1) (list 2) (list 3))"
+    ],
+    [
+     "(transpose (list (list 1) (list 2) (list 3)))",
+     "(list (list 1 2 3))"
+    ],
+    [
+     "(transpose (list (list 1 2) (list 3 4)))",
+     "(list (list 1 3) (list 2 4))"
+    ],
+    [
+     "(transpose (transpose (list (list 1 2) (list 3 4) (list 5 6))))",
+     "(list (list 1 2) (list 3 4) (list 5 6))"
+    ]
+   ],
+   "solution": "(define (firsts m)\n  (cond [(empty? m) empty]\n        [else (cons (first (first m)) (firsts (rest m)))]))\n(define (rests m)\n  (cond [(empty? m) empty]\n        [else (cons (rest (first m)) (rests (rest m)))]))\n(define (transpose m)\n  (cond [(empty? (first m)) empty]\n        [else (cons (firsts m) (transpose (rests m)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "hint": "Two helpers: the first of every row, the rest of every row. Stop when the first row is empty.",
+   "tags": [
+    "lists of lists"
+   ]
+  },
+  {
+   "id": "FX-count-words",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "count-words",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Write `(count-words s)`: the number of words in `s`. A word is a maximal run of non-space characters; `#\\space` is the only separator.\n\n`(count-words \"  hi there \")` ⇒ `2`",
+   "starter": "(define (count-words s)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(count-words \"\")",
+     "0"
+    ],
+    [
+     "(count-words \"   \")",
+     "0"
+    ],
+    [
+     "(count-words \"a\")",
+     "1"
+    ],
+    [
+     "(count-words \"  hi there \")",
+     "2"
+    ],
+    [
+     "(count-words \"one two  three\")",
+     "3"
+    ],
+    [
+     "(count-words \"x y z\")",
+     "3"
+    ],
+    [
+     "(count-words \"abc,def\")",
+     "1"
+    ]
+   ],
+   "solution": "(define (count/acc loc in-word?)\n  (cond [(empty? loc) 0]\n        [(char=? (first loc) #\\space) (count/acc (rest loc) false)]\n        [in-word? (count/acc (rest loc) true)]\n        [else (+ 1 (count/acc (rest loc) true))]))\n(define (count-words s) (count/acc (string->list s) false))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "hint": "Accumulate a Bool: am I currently inside a word?",
+   "tags": [
+    "strings",
+    "accumulator"
+   ]
+  },
+  {
+   "id": "FX-squeeze",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "squeeze",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Write `(squeeze s)`: delete every character that equals the character just before it.\n\n`(squeeze \"aaabccdaa\")` ⇒ `\"abcda\"`",
+   "starter": "(define (squeeze s)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(squeeze \"\")",
+     "(string-append \"\" \"\")"
+    ],
+    [
+     "(squeeze \"a\")",
+     "(string-append \"a\" \"\")"
+    ],
+    [
+     "(squeeze \"aaaa\")",
+     "(string-append \"a\" \"\")"
+    ],
+    [
+     "(squeeze \"aaabccdaa\")",
+     "(string-append \"abcda\" \"\")"
+    ],
+    [
+     "(squeeze \"abc\")",
+     "(string-append \"abc\" \"\")"
+    ],
+    [
+     "(squeeze \"  x  \")",
+     "(string-append \" x \" \"\")"
+    ],
+    [
+     "(squeeze \"AaA\")",
+     "(string-append \"AaA\" \"\")"
+    ]
+   ],
+   "solution": "(define (squeeze/loc loc)\n  (cond [(or (empty? loc) (empty? (rest loc))) loc]\n        [(char=? (first loc) (second loc)) (squeeze/loc (rest loc))]\n        [else (cons (first loc) (squeeze/loc (rest loc)))]))\n(define (squeeze s) (list->string (squeeze/loc (string->list s))))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "tags": [
+    "strings"
+   ]
+  },
+  {
+   "id": "FX-tally",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "tally",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Write `(tally los)`: an association list `(listof (list Str Nat))` giving how many times each string occurs in `los`. Keys appear in order of first occurrence.\n\n`(tally (list \"b\" \"a\" \"b\"))` ⇒ `(list (list \"b\" 2) (list \"a\" 1))`",
+   "starter": "(define (tally los)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(tally empty)",
+     "empty"
+    ],
+    [
+     "(tally (list \"a\"))",
+     "(list (list \"a\" 1))"
+    ],
+    [
+     "(tally (list \"b\" \"a\" \"b\"))",
+     "(list (list \"b\" 2) (list \"a\" 1))"
+    ],
+    [
+     "(tally (list \"x\" \"x\" \"x\"))",
+     "(list (list \"x\" 3))"
+    ],
+    [
+     "(tally (list \"a\" \"b\" \"c\" \"b\" \"a\" \"a\"))",
+     "(list (list \"a\" 3) (list \"b\" 2) (list \"c\" 1))"
+    ],
+    [
+     "(tally (list \"A\" \"a\"))",
+     "(list (list \"A\" 1) (list \"a\" 1))"
+    ],
+    [
+     "(tally (list \"\" \"\"))",
+     "(list (list \"\" 2))"
+    ]
+   ],
+   "solution": "(define (bump s al)\n  (cond [(empty? al) (list (list s 1))]\n        [(string=? s (first (first al)))\n         (cons (list s (+ 1 (second (first al)))) (rest al))]\n        [else (cons (first al) (bump s (rest al)))]))\n(define (tally/acc los acc)\n  (cond [(empty? los) acc]\n        [else (tally/acc (rest los) (bump (first los) acc))]))\n(define (tally los) (tally/acc los empty))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "hint": "Accumulate the AL left to right; a helper increments a key or adds it at the end.",
+   "tags": [
+    "strings",
+    "dictionary",
+    "accumulator"
+   ]
+  },
+  {
+   "id": "FX-count-occ",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "count occurrences",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Write `(count-occ pat s)`: how many times the non-empty string `pat` occurs in `s`. Occurrences may overlap.\n\n`(count-occ \"aa\" \"aaaa\")` ⇒ `3`, `(count-occ \"ana\" \"banana\")` ⇒ `2`",
+   "starter": "(define (count-occ pat s)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(count-occ \"aa\" \"aaaa\")",
+     "3"
+    ],
+    [
+     "(count-occ \"ab\" \"\")",
+     "0"
+    ],
+    [
+     "(count-occ \"abc\" \"ab\")",
+     "0"
+    ],
+    [
+     "(count-occ \"b\" \"abcb\")",
+     "2"
+    ],
+    [
+     "(count-occ \"an\" \"banana\")",
+     "2"
+    ],
+    [
+     "(count-occ \"ana\" \"banana\")",
+     "2"
+    ],
+    [
+     "(count-occ \"x\" \"x\")",
+     "1"
+    ],
+    [
+     "(count-occ \"A\" \"aaa\")",
+     "0"
+    ]
+   ],
+   "solution": "(define (prefix? p l)\n  (cond [(empty? p) true]\n        [(empty? l) false]\n        [else (and (char=? (first p) (first l)) (prefix? (rest p) (rest l)))]))\n(define (count/loc p l)\n  (cond [(empty? l) 0]\n        [(prefix? p l) (+ 1 (count/loc p (rest l)))]\n        [else (count/loc p (rest l))]))\n(define (count-occ pat s) (count/loc (string->list pat) (string->list s)))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "hint": "Helper: is one list of chars a prefix of another? Then test at every position.",
+   "tags": [
+    "strings",
+    "two lists"
+   ]
+  },
+  {
+   "id": "FX-bst-range",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "bst-range",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Write `(bst-range lo hi t)`: the labels `x` of BST `t` with `lo ≤ x ≤ hi`, in increasing order. Never search a subtree that cannot contain such a label.\n\n`(bst-range 4 10 t1)` ⇒ `(list 4 6 7 8 10)`",
+   "starter": "(define (bst-range lo hi t)\n  ...)",
+   "preamble": "(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define t1\n  (mk-node 8\n           (mk-node 3 (mk-node 1 empty empty)\n                      (mk-node 6 (mk-node 4 empty empty) (mk-node 7 empty empty)))\n           (mk-node 10 empty\n                       (mk-node 14 (mk-node 13 empty empty) empty))))",
+   "tests": [
+    [
+     "(bst-range 0 100 empty)",
+     "empty"
+    ],
+    [
+     "(bst-range 4 10 t1)",
+     "(list 4 6 7 8 10)"
+    ],
+    [
+     "(bst-range 0 100 t1)",
+     "(list 1 3 4 6 7 8 10 13 14)"
+    ],
+    [
+     "(bst-range 11 12 t1)",
+     "empty"
+    ],
+    [
+     "(bst-range 14 14 t1)",
+     "(list 14)"
+    ],
+    [
+     "(bst-range 9 2 t1)",
+     "empty"
+    ],
+    [
+     "(bst-range 2 5 t1)",
+     "(list 3 4)"
+    ]
+   ],
+   "solution": "(define (bst-range lo hi t)\n  (cond [(empty? t) empty]\n        [(< (get-label t) lo) (bst-range lo hi (get-right t))]\n        [(> (get-label t) hi) (bst-range lo hi (get-left t))]\n        [else (append (bst-range lo hi (get-left t))\n                      (list (get-label t))\n                      (bst-range lo hi (get-right t)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "tags": [
+    "BST"
+   ]
+  },
+  {
+   "id": "FX-bt-level",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "bt-level",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Write `(bt-level k t)`: the labels of all nodes at depth `k` (the root has depth 0), left to right.\n\n`(bt-level 2 t1)` ⇒ `(list 1 6 14)`",
+   "starter": "(define (bt-level k t)\n  ...)",
+   "preamble": "(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define t1\n  (mk-node 8\n           (mk-node 3 (mk-node 1 empty empty)\n                      (mk-node 6 (mk-node 4 empty empty) (mk-node 7 empty empty)))\n           (mk-node 10 empty\n                       (mk-node 14 (mk-node 13 empty empty) empty))))",
+   "tests": [
+    [
+     "(bt-level 0 t1)",
+     "(list 8)"
+    ],
+    [
+     "(bt-level 1 t1)",
+     "(list 3 10)"
+    ],
+    [
+     "(bt-level 2 t1)",
+     "(list 1 6 14)"
+    ],
+    [
+     "(bt-level 3 t1)",
+     "(list 4 7 13)"
+    ],
+    [
+     "(bt-level 4 t1)",
+     "empty"
+    ],
+    [
+     "(bt-level 0 empty)",
+     "empty"
+    ],
+    [
+     "(bt-level 1 (mk-node 'a empty (mk-node 'b empty empty)))",
+     "(list 'b)"
+    ]
+   ],
+   "solution": "(define (bt-level k t)\n  (cond [(empty? t) empty]\n        [(zero? k) (list (get-label t))]\n        [else (append (bt-level (sub1 k) (get-left t))\n                      (bt-level (sub1 k) (get-right t)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "tags": [
+    "binary tree"
+   ]
+  },
+  {
+   "id": "FX-bst-check",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "bst?",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "A binary tree of numbers is a BST if at **every** node, all labels in the left subtree are smaller and all labels in the right subtree are larger. Write `(bst? t)`.",
+   "starter": "(define (bst? t)\n  ...)",
+   "preamble": "(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define t1\n  (mk-node 8\n           (mk-node 3 (mk-node 1 empty empty)\n                      (mk-node 6 (mk-node 4 empty empty) (mk-node 7 empty empty)))\n           (mk-node 10 empty\n                       (mk-node 14 (mk-node 13 empty empty) empty))))",
+   "tests": [
+    [
+     "(bst? empty)",
+     "true"
+    ],
+    [
+     "(bst? (mk-node 5 empty empty))",
+     "true"
+    ],
+    [
+     "(bst? t1)",
+     "true"
+    ],
+    [
+     "(bst? (mk-node 5 (mk-node 3 empty (mk-node 6 empty empty)) empty))",
+     "false"
+    ],
+    [
+     "(bst? (mk-node 5 (mk-node 5 empty empty) empty))",
+     "false"
+    ],
+    [
+     "(bst? (mk-node 5 empty (mk-node 7 (mk-node 4 empty empty) empty)))",
+     "false"
+    ],
+    [
+     "(bst? (mk-node 2 (mk-node 1 empty empty) (mk-node 3 empty empty)))",
+     "true"
+    ]
+   ],
+   "solution": "(define (inorder t)\n  (cond [(empty? t) empty]\n        [else (append (inorder (get-left t)) (list (get-label t)) (inorder (get-right t)))]))\n(define (increasing? lst)\n  (cond [(or (empty? lst) (empty? (rest lst))) true]\n        [else (and (< (first lst) (second lst)) (increasing? (rest lst)))]))\n(define (bst? t) (increasing? (inorder t)))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "hint": "Comparing each node only with its children is not enough. In-order labels must be strictly increasing.",
+   "tags": [
+    "BST"
+   ]
+  },
+  {
+   "id": "FX-bstd-set",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "BST dictionary set",
+   "src": "web",
+   "diff": 3,
+   "prompt": "A BSTD is `empty` or `(list (list Str Num) BSTD BSTD)`, ordered by key with `string<?`. Write `(bstd-set k v d)`: if `k` is a key in `d`, replace its value by `v`; otherwise add `k`/`v` as a new leaf in the correct place.",
+   "starter": "(define (bstd-set k v d)\n  ...)",
+   "preamble": "(define (mk-dnode k v left right) (list (list k v) left right))\n(define (get-key d) (first (first d)))\n(define (get-val d) (second (first d)))\n(define (get-left d) (second d))\n(define (get-right d) (third d))\n(define d1 (mk-dnode \"m\" 1 (mk-dnode \"c\" 2 empty empty) (mk-dnode \"x\" 3 empty empty)))",
+   "tests": [
+    [
+     "(bstd-set \"a\" 9 empty)",
+     "(list (list \"a\" 9) empty empty)"
+    ],
+    [
+     "(bstd-set \"m\" 0 d1)",
+     "(mk-dnode \"m\" 0 (mk-dnode \"c\" 2 empty empty) (mk-dnode \"x\" 3 empty empty))"
+    ],
+    [
+     "(bstd-set \"d\" 4 d1)",
+     "(mk-dnode \"m\" 1 (mk-dnode \"c\" 2 empty (mk-dnode \"d\" 4 empty empty)) (mk-dnode \"x\" 3 empty empty))"
+    ],
+    [
+     "(bstd-set \"z\" 5 d1)",
+     "(mk-dnode \"m\" 1 (mk-dnode \"c\" 2 empty empty) (mk-dnode \"x\" 3 empty (mk-dnode \"z\" 5 empty empty)))"
+    ],
+    [
+     "(bstd-set \"x\" 7 d1)",
+     "(mk-dnode \"m\" 1 (mk-dnode \"c\" 2 empty empty) (mk-dnode \"x\" 7 empty empty))"
+    ],
+    [
+     "(bstd-set \"M\" 6 d1)",
+     "(mk-dnode \"m\" 1 (mk-dnode \"c\" 2 (mk-dnode \"M\" 6 empty empty) empty) (mk-dnode \"x\" 3 empty empty))"
+    ]
+   ],
+   "solution": "(define (bstd-set k v d)\n  (cond [(empty? d) (mk-dnode k v empty empty)]\n        [(string=? k (get-key d)) (mk-dnode k v (get-left d) (get-right d))]\n        [(string<? k (get-key d))\n         (mk-dnode (get-key d) (get-val d) (bstd-set k v (get-left d)) (get-right d))]\n        [else (mk-dnode (get-key d) (get-val d) (get-left d) (bstd-set k v (get-right d)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "ref": "https://github.com/MeharPro/cs135-predicted-finals",
+   "hint": "(string<? \"M\" \"c\") is true: uppercase letters sort first.",
+   "tags": [
+    "BST",
+    "dictionary",
+    "strings"
+   ]
+  },
+  {
+   "id": "FX-digital-root",
+   "lecture": 14,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "digital-root",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Write `(digital-root n)`: repeatedly replace `n` by the sum of its decimal digits until a single digit remains.\n\n`(digital-root 9875)` ⇒ `2`  (9875 → 29 → 11 → 2)",
+   "starter": "(define (digital-root n)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(digital-root 0)",
+     "0"
+    ],
+    [
+     "(digital-root 7)",
+     "7"
+    ],
+    [
+     "(digital-root 10)",
+     "1"
+    ],
+    [
+     "(digital-root 38)",
+     "2"
+    ],
+    [
+     "(digital-root 9875)",
+     "2"
+    ],
+    [
+     "(digital-root 123456789)",
+     "9"
+    ]
+   ],
+   "solution": "(define (digit-sum n)\n  (cond [(zero? n) 0]\n        [else (+ (remainder n 10) (digit-sum (quotient n 10)))]))\n(define (digital-root n)\n  (cond [(< n 10) n]\n        [else (digital-root (digit-sum n))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "hint": "digit-sum is structural on digits; digital-root is generative.",
+   "tags": [
+    "generative recursion"
+   ]
+  },
+  {
+   "id": "FX-isqrt",
+   "lecture": 14,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "integer sqrt",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Write `(isqrt n)`: the largest natural `r` with `r² ≤ n`. No `sqrt`. Use binary search on an interval (generative recursion) so `(isqrt 100000000000000)` is fast.",
+   "starter": "(define (isqrt n)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(isqrt 0)",
+     "0"
+    ],
+    [
+     "(isqrt 1)",
+     "1"
+    ],
+    [
+     "(isqrt 2)",
+     "1"
+    ],
+    [
+     "(isqrt 15)",
+     "3"
+    ],
+    [
+     "(isqrt 16)",
+     "4"
+    ],
+    [
+     "(isqrt 17)",
+     "4"
+    ],
+    [
+     "(isqrt 999999999999)",
+     "999999"
+    ],
+    [
+     "(isqrt 100000000000000)",
+     "10000000"
+    ]
+   ],
+   "solution": "(define (search n lo hi)\n  (cond [(= (add1 lo) hi) lo]\n        [(<= (sqr (quotient (+ lo hi) 2)) n) (search n (quotient (+ lo hi) 2) hi)]\n        [else (search n lo (quotient (+ lo hi) 2))]))\n(define (isqrt n) (search n 0 (add1 n)))",
+   "forbid": [
+    "sqrt",
+    "integer-sqrt",
+    "exact-floor",
+    "floor"
+   ],
+   "require": [],
+   "noRecursion": false,
+   "hint": "Keep lo² ≤ n < hi²; start with lo = 0, hi = n+1; halve until hi = lo+1.",
+   "tags": [
+    "generative recursion",
+    "termination"
+   ]
+  },
+  {
+   "id": "FX-sort-unique",
+   "lecture": 14,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "mergesort unique",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Using the given `keep-next`/`skip-next`, write `(sort-unique lst)`: the numbers of `lst` in increasing order with duplicates removed. Use merge sort: split, sort both halves, merge (dropping equal pairs).\n\n`(sort-unique (list 5 1 5 3 1))` ⇒ `(list 1 3 5)`",
+   "starter": "(define (sort-unique lst)\n  ...)",
+   "preamble": "(define (keep-next lst)\n  (cond [(empty? lst) empty]\n        [else (cons (first lst) (skip-next (rest lst)))]))\n(define (skip-next lst)\n  (cond [(empty? lst) empty]\n        [else (keep-next (rest lst))]))",
+   "tests": [
+    [
+     "(sort-unique empty)",
+     "empty"
+    ],
+    [
+     "(sort-unique (list 5))",
+     "(list 5)"
+    ],
+    [
+     "(sort-unique (list 2 2))",
+     "(list 2)"
+    ],
+    [
+     "(sort-unique (list 3 1 2))",
+     "(list 1 2 3)"
+    ],
+    [
+     "(sort-unique (list 5 1 5 3 1))",
+     "(list 1 3 5)"
+    ],
+    [
+     "(sort-unique (list 4 4 4 4))",
+     "(list 4)"
+    ],
+    [
+     "(sort-unique (list -1 0 -1 2.5))",
+     "(list -1 0 2.5)"
+    ]
+   ],
+   "solution": "(define (merge-u a b)\n  (cond [(empty? a) b]\n        [(empty? b) a]\n        [(< (first a) (first b)) (cons (first a) (merge-u (rest a) b))]\n        [(> (first a) (first b)) (cons (first b) (merge-u a (rest b)))]\n        [else (cons (first a) (merge-u (rest a) (rest b)))]))\n(define (sort-unique lst)\n  (cond [(or (empty? lst) (empty? (rest lst))) lst]\n        [else (merge-u (sort-unique (keep-next lst)) (sort-unique (skip-next lst)))]))",
+   "forbid": [],
+   "require": [
+    "keep-next"
+   ],
+   "noRecursion": false,
+   "tags": [
+    "mergesort",
+    "generative recursion"
+   ]
+  },
+  {
+   "id": "FX-longest-collatz",
+   "lecture": 14,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "longest Collatz",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Collatz: `n → n/2` if even, else `3n+1`, until 1. Write `(collatz-steps n)` (steps to reach 1) and `(longest-collatz n)`: the start in `1..n` with the most steps (smallest start on ties). Use the count-up pattern.\n\n`(collatz-steps 6)` ⇒ `8`, `(longest-collatz 10)` ⇒ `9`",
+   "starter": "(define (collatz-steps n)\n  ...)\n\n(define (longest-collatz n)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(collatz-steps 1)",
+     "0"
+    ],
+    [
+     "(collatz-steps 6)",
+     "8"
+    ],
+    [
+     "(collatz-steps 27)",
+     "111"
+    ],
+    [
+     "(longest-collatz 1)",
+     "1"
+    ],
+    [
+     "(longest-collatz 3)",
+     "3"
+    ],
+    [
+     "(longest-collatz 10)",
+     "9"
+    ],
+    [
+     "(longest-collatz 100)",
+     "97"
+    ]
+   ],
+   "solution": "(define (collatz-steps n)\n  (cond [(= n 1) 0]\n        [(even? n) (+ 1 (collatz-steps (/ n 2)))]\n        [else (+ 1 (collatz-steps (+ 1 (* 3 n))))]))\n(define (best i n best-start)\n  (cond [(> i n) best-start]\n        [(> (collatz-steps i) (collatz-steps best-start)) (best (add1 i) n i)]\n        [else (best (add1 i) n best-start)]))\n(define (longest-collatz n) (best 1 n 1))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "tags": [
+    "count-up",
+    "generative recursion"
+   ]
+  },
+  {
+   "id": "FX-alt-sum",
+   "lecture": 14,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "alternating sum",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Using **mutual recursion** (neither function may apply itself), write `(add-next lst)` = a₁ − a₂ + a₃ − … and `(sub-next lst)` = −a₁ + a₂ − a₃ + ….\n\n`(add-next (list 10 4 3 1))` ⇒ `8`",
+   "starter": "(define (add-next lst)\n  ...)\n\n(define (sub-next lst)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(add-next empty)",
+     "0"
+    ],
+    [
+     "(sub-next empty)",
+     "0"
+    ],
+    [
+     "(add-next (list 5))",
+     "5"
+    ],
+    [
+     "(sub-next (list 5))",
+     "-5"
+    ],
+    [
+     "(add-next (list 1 2 3))",
+     "2"
+    ],
+    [
+     "(add-next (list 10 4 3 1))",
+     "8"
+    ],
+    [
+     "(sub-next (list 10 4 3 1))",
+     "-8"
+    ],
+    [
+     "(add-next (list 1 1 1 1 1))",
+     "1"
+    ]
+   ],
+   "solution": "(define (add-next lst)\n  (cond [(empty? lst) 0]\n        [else (+ (first lst) (sub-next (rest lst)))]))\n(define (sub-next lst)\n  (cond [(empty? lst) 0]\n        [else (- (add-next (rest lst)) (first lst))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "tags": [
+    "mutual recursion"
+   ],
+   "noSelfCall": true
+  },
+  {
+   "id": "FX-nt-mirror",
+   "lecture": 15,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "nt-mirror",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "An NTree is a `Num` or a non-empty `(listof NTree)`. Write `(nt-mirror nt)`: reverse the order of the children at every level.\n\n`(nt-mirror (list 1 (list 2 3) 4))` ⇒ `(list 4 (list 3 2) 1)`",
+   "starter": "(define (nt-mirror nt)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(nt-mirror 5)",
+     "5"
+    ],
+    [
+     "(nt-mirror (list 7))",
+     "(list 7)"
+    ],
+    [
+     "(nt-mirror (list 1 2 3))",
+     "(list 3 2 1)"
+    ],
+    [
+     "(nt-mirror (list 1 (list 2 3) 4))",
+     "(list 4 (list 3 2) 1)"
+    ],
+    [
+     "(nt-mirror (list 6 (list 8 9 3) (list 1 (list 5 2) 7) 4))",
+     "(list 4 (list 7 (list 2 5) 1) (list 3 9 8) 6)"
+    ],
+    [
+     "(nt-mirror (list (list (list 1 2))))",
+     "(list (list (list 2 1)))"
+    ]
+   ],
+   "solution": "(define (mirror-list lst)\n  (cond [(empty? lst) empty]\n        [else (cons (nt-mirror (first lst)) (mirror-list (rest lst)))]))\n(define (nt-mirror nt)\n  (cond [(number? nt) nt]\n        [else (reverse (mirror-list nt))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "tags": [
+    "general trees",
+    "mutual recursion"
+   ]
+  },
+  {
+   "id": "FX-veval",
+   "lecture": 15,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "eval with variables",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "A VExp is a `Num`, a variable `Sym`, or `(cons (anyof '+ '*) (listof VExp))`. An Env is a `(listof (list Sym Num))`. Write `(veval e env)`, using mutual recursion. Every variable is in `env`; `'+`/`'*` appear only as operators; `(+)` is 0 and `(*)` is 1.\n\n`(veval (list '+ 'x (list '* 2 'y)) (list (list 'x 1) (list 'y 5)))` ⇒ `11`",
+   "starter": "(define (veval e env)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(veval 4 empty)",
+     "4"
+    ],
+    [
+     "(veval 'z (list (list 'z -3)))",
+     "-3"
+    ],
+    [
+     "(veval (list '+ 'x (list '* 2 'y)) (list (list 'x 1) (list 'y 5)))",
+     "11"
+    ],
+    [
+     "(veval (list '* 'a 'a 'a) (list (list 'a 2)))",
+     "8"
+    ],
+    [
+     "(veval (list '+) empty)",
+     "0"
+    ],
+    [
+     "(veval (list '* (list '+ 'p 1) (list '*)) (list (list 'p 9)))",
+     "10"
+    ],
+    [
+     "(veval (list '+ (list '* 'x 'x) (list '* 2 'x) 1) (list (list 'y 0) (list 'x 3)))",
+     "16"
+    ]
+   ],
+   "solution": "(define (lookup-var v env)\n  (cond [(symbol=? v (first (first env))) (second (first env))]\n        [else (lookup-var v (rest env))]))\n(define (veval e env)\n  (cond [(number? e) e]\n        [(symbol? e) (lookup-var e env)]\n        [else (vapply (first e) (rest e) env)]))\n(define (vapply op args env)\n  (cond [(empty? args) (cond [(symbol=? op '+) 0] [else 1])]\n        [(symbol=? op '+) (+ (veval (first args) env) (vapply op (rest args) env))]\n        [else (* (veval (first args) env) (vapply op (rest args) env))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "hint": "Like eval/apply-exp from L15, plus an association-list lookup for symbols.",
+   "tags": [
+    "expression trees",
+    "mutual recursion",
+    "dictionary"
+   ]
+  },
+  {
+   "id": "FX-depth-sum",
+   "lecture": 15,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "depth-weighted sum",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "A nested list of numbers is a `(listof Any)` whose atoms are all numbers. Write `(depth-sum lst)`: the sum of each number times its depth (elements of `lst` itself have depth 1).\n\n`(depth-sum (list 1 (list 2 (list 3))))` ⇒ `14`  (1·1 + 2·2 + 3·3)",
+   "starter": "(define (depth-sum lst)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(depth-sum empty)",
+     "0"
+    ],
+    [
+     "(depth-sum (list 5))",
+     "5"
+    ],
+    [
+     "(depth-sum (list 1 (list 2 (list 3))))",
+     "14"
+    ],
+    [
+     "(depth-sum (list (list (list 1))))",
+     "3"
+    ],
+    [
+     "(depth-sum (list 1 empty 2))",
+     "3"
+    ],
+    [
+     "(depth-sum (list (list 1 1) 2 (list (list 2))))",
+     "12"
+    ],
+    [
+     "(depth-sum (list empty (list empty)))",
+     "0"
+    ]
+   ],
+   "solution": "(define (ds lst d)\n  (cond [(empty? lst) 0]\n        [(number? (first lst)) (+ (* d (first lst)) (ds (rest lst) d))]\n        [else (+ (ds (first lst) (add1 d)) (ds (rest lst) d))]))\n(define (depth-sum lst) (ds lst 1))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "hint": "Carry the current depth as an extra parameter.",
+   "tags": [
+    "(listof Any)",
+    "accumulator"
+   ]
+  },
+  {
+   "id": "FX-same-shape",
+   "lecture": 15,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "same-shape?",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Two values have the *same shape* if both are atoms, or both are lists of the same length whose corresponding elements have the same shape (`empty` is a list, not an atom). Write `(same-shape? a b)` for two `(listof Any)`.\n\n`(same-shape? (list 1 (list 2)) (list 'x (list \"y\")))` ⇒ `true`",
+   "starter": "(define (same-shape? a b)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(same-shape? empty empty)",
+     "true"
+    ],
+    [
+     "(same-shape? (list 1) empty)",
+     "false"
+    ],
+    [
+     "(same-shape? (list 1 2) (list 'a \"b\"))",
+     "true"
+    ],
+    [
+     "(same-shape? (list 1 (list 2)) (list 3 4))",
+     "false"
+    ],
+    [
+     "(same-shape? (list (list 1 2) 3) (list (list 'x 'y) #\\z))",
+     "true"
+    ],
+    [
+     "(same-shape? (list empty) (list 5))",
+     "false"
+    ],
+    [
+     "(same-shape? (list (list 1 (list 2 3))) (list (list 9 (list 8))))",
+     "false"
+    ],
+    [
+     "(same-shape? (list empty (list empty)) (list empty (list empty)))",
+     "true"
+    ]
+   ],
+   "solution": "(define (same-shape? a b)\n  (cond [(and (empty? a) (empty? b)) true]\n        [(or (empty? a) (empty? b)) false]\n        [else (and (same-elem? (first a) (first b)) (same-shape? (rest a) (rest b)))]))\n(define (same-elem? x y)\n  (cond [(and (list? x) (list? y)) (same-shape? x y)]\n        [(or (list? x) (list? y)) false]\n        [else true]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "tags": [
+    "(listof Any)",
+    "mutual recursion",
+    "two lists"
+   ]
+  },
+  {
+   "id": "FX-max-path",
+   "lecture": 16,
+   "type": "code",
+   "lang": "isl",
+   "title": "max-sum path",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Labels are positive. Write `(max-path t)`: the labels on the root-to-leaf path with the largest sum (ties → prefer the left subtree); `(max-path empty)` ⇒ `empty`. Recur on each subtree only once: use `local`.\n\n`(max-path (mk-node 1 (mk-node 3 empty empty) (mk-node 5 empty empty)))` ⇒ `(list 1 5)`",
+   "starter": "(define (max-path t)\n  ...)",
+   "preamble": "(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define t2\n  (mk-node 5 (mk-node 4 (mk-node 11 empty empty) empty)\n             (mk-node 8 (mk-node 13 empty empty)\n                        (mk-node 4 empty (mk-node 1 empty empty)))))",
+   "tests": [
+    [
+     "(max-path empty)",
+     "empty"
+    ],
+    [
+     "(max-path (mk-node 7 empty empty))",
+     "(list 7)"
+    ],
+    [
+     "(max-path t2)",
+     "(list 5 8 13)"
+    ],
+    [
+     "(max-path (mk-node 1 (mk-node 3 empty empty) (mk-node 1 empty (mk-node 2 empty empty))))",
+     "(list 1 3)"
+    ],
+    [
+     "(max-path (mk-node 1 empty (mk-node 2 empty empty)))",
+     "(list 1 2)"
+    ],
+    [
+     "(max-path (mk-node 1 (mk-node 1 (mk-node 1 empty empty) empty) (mk-node 5 empty empty)))",
+     "(list 1 5)"
+    ]
+   ],
+   "solution": "(define (sum-list lst)\n  (cond [(empty? lst) 0]\n        [else (+ (first lst) (sum-list (rest lst)))]))\n(define (max-path t)\n  (cond [(empty? t) empty]\n        [else\n         (local [(define lp (max-path (get-left t)))\n                 (define rp (max-path (get-right t)))]\n           (cond [(>= (sum-list lp) (sum-list rp)) (cons (get-label t) lp)]\n                 [else (cons (get-label t) rp)]))]))",
+   "forbid": [],
+   "require": [
+    "local"
+   ],
+   "noRecursion": false,
+   "tags": [
+    "binary tree",
+    "local",
+    "efficiency"
+   ]
+  },
+  {
+   "id": "FX-max-run",
+   "lecture": 16,
+   "type": "code",
+   "lang": "isl",
+   "title": "max-run",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Write `(max-run lst)`: the length of the longest block of equal consecutive numbers. Use an accumulative helper hidden in a `local`.\n\n`(max-run (list 1 1 2 2 2 1))` ⇒ `3`, `(max-run empty)` ⇒ `0`",
+   "starter": "(define (max-run lst)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(max-run empty)",
+     "0"
+    ],
+    [
+     "(max-run (list 7))",
+     "1"
+    ],
+    [
+     "(max-run (list 1 1 2 2 2 1))",
+     "3"
+    ],
+    [
+     "(max-run (list 5 5 5 5))",
+     "4"
+    ],
+    [
+     "(max-run (list 1 2 3))",
+     "1"
+    ],
+    [
+     "(max-run (list 3 3 1 3 3 3))",
+     "3"
+    ],
+    [
+     "(max-run (list 0 0 1 1))",
+     "2"
+    ]
+   ],
+   "solution": "(define (max-run lst)\n  (local [(define (run/acc lst prev cur best)\n            (cond [(empty? lst) (max cur best)]\n                  [(= (first lst) prev) (run/acc (rest lst) prev (add1 cur) best)]\n                  [else (run/acc (rest lst) (first lst) 1 (max cur best))]))]\n    (cond [(empty? lst) 0]\n          [else (run/acc (rest lst) (first lst) 1 0)])))",
+   "forbid": [],
+   "require": [
+    "local"
+   ],
+   "noRecursion": false,
+   "hint": "Accumulators: previous value, current run length, best so far.",
+   "tags": [
+    "local",
+    "accumulator"
+   ]
+  },
+  {
+   "id": "FX-split-words",
+   "lecture": 16,
+   "type": "code",
+   "lang": "isl",
+   "title": "split-words",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Write `(split-words s)`: the list of words in `s` (maximal runs of non-space characters), in order. Put helpers in a `local`.\n\n`(split-words \" to be  or\")` ⇒ `(list \"to\" \"be\" \"or\")`",
+   "starter": "(define (split-words s)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(split-words \"\")",
+     "empty"
+    ],
+    [
+     "(split-words \"   \")",
+     "empty"
+    ],
+    [
+     "(split-words \"word\")",
+     "(list \"word\")"
+    ],
+    [
+     "(split-words \" to be  or\")",
+     "(list \"to\" \"be\" \"or\")"
+    ],
+    [
+     "(split-words \"a b c \")",
+     "(list \"a\" \"b\" \"c\")"
+    ],
+    [
+     "(split-words \"hello, world!\")",
+     "(list \"hello,\" \"world!\")"
+    ],
+    [
+     "(split-words \"x\")",
+     "(list \"x\")"
+    ]
+   ],
+   "solution": "(define (split-words s)\n  (local [(define (finish cur acc)\n            (cond [(empty? cur) acc]\n                  [else (cons (list->string (reverse cur)) acc)]))\n          (define (split/acc loc cur)\n            (cond [(empty? loc) (finish cur empty)]\n                  [(char=? (first loc) #\\space) (finish cur (split/acc (rest loc) empty))]\n                  [else (split/acc (rest loc) (cons (first loc) cur))]))]\n    (split/acc (string->list s) empty)))",
+   "forbid": [],
+   "require": [
+    "local"
+   ],
+   "noRecursion": false,
+   "hint": "Accumulate the current word's characters (reversed); emit it at each space and at the end.",
+   "tags": [
+    "strings",
+    "local",
+    "accumulator"
+   ]
+  },
+  {
+   "id": "FX-balanced",
+   "lecture": 16,
+   "type": "code",
+   "lang": "isl",
+   "title": "balanced?",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "A binary tree is *height-balanced* if at **every** node the heights of the two subtrees differ by at most 1 (height of `empty` is 0). Write `(balanced? t)`, visiting each subtree once: a `local` helper can produce the height, or `false` if unbalanced.",
+   "starter": "(define (balanced? t)\n  ...)",
+   "preamble": "(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define t1\n  (mk-node 8\n           (mk-node 3 (mk-node 1 empty empty)\n                      (mk-node 6 (mk-node 4 empty empty) (mk-node 7 empty empty)))\n           (mk-node 10 empty\n                       (mk-node 14 (mk-node 13 empty empty) empty))))",
+   "tests": [
+    [
+     "(balanced? empty)",
+     "true"
+    ],
+    [
+     "(balanced? (mk-node 1 empty empty))",
+     "true"
+    ],
+    [
+     "(balanced? (mk-node 1 (mk-node 2 (mk-node 3 empty empty) empty) empty))",
+     "false"
+    ],
+    [
+     "(balanced? (mk-node 1 (mk-node 2 (mk-node 3 empty empty) empty) (mk-node 4 empty empty)))",
+     "true"
+    ],
+    [
+     "(balanced? t1)",
+     "false"
+    ],
+    [
+     "(balanced? (mk-node 1 (mk-node 2 (mk-node 3 (mk-node 4 empty empty) empty) empty) (mk-node 5 (mk-node 6 empty empty) empty)))",
+     "false"
+    ],
+    [
+     "(balanced? (mk-node 1 (mk-node 2 empty empty) (mk-node 3 empty empty)))",
+     "true"
+    ]
+   ],
+   "solution": "(define (balanced? t)\n  (local [(define (bh t)\n            (cond [(empty? t) 0]\n                  [else (local [(define l (bh (get-left t)))\n                                (define r (bh (get-right t)))]\n                          (cond [(or (boolean? l) (boolean? r)) false]\n                                [(> (abs (- l r)) 1) false]\n                                [else (+ 1 (max l r))]))]))]\n    (number? (bh t))))",
+   "forbid": [],
+   "require": [
+    "local"
+   ],
+   "noRecursion": false,
+   "tags": [
+    "binary tree",
+    "local",
+    "efficiency"
+   ]
+  },
+  {
+   "id": "FX-bt-fold",
+   "lecture": 17,
+   "type": "code",
+   "lang": "isl+",
+   "title": "bt-fold",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Write `(bt-fold f base t)`: replace every `empty` subtree with `base` and every node with `(f label left-result right-result)`.\n\n`(bt-fold (lambda (x l r) (+ x l r)) 0 t1)` ⇒ `66` (sum of labels)",
+   "starter": "(define (bt-fold f base t)\n  ...)",
+   "preamble": "(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define t1\n  (mk-node 8\n           (mk-node 3 (mk-node 1 empty empty)\n                      (mk-node 6 (mk-node 4 empty empty) (mk-node 7 empty empty)))\n           (mk-node 10 empty\n                       (mk-node 14 (mk-node 13 empty empty) empty))))",
+   "tests": [
+    [
+     "(bt-fold (lambda (x l r) (+ x l r)) 0 t1)",
+     "66"
+    ],
+    [
+     "(bt-fold (lambda (x l r) (+ 1 l r)) 0 t1)",
+     "9"
+    ],
+    [
+     "(bt-fold (lambda (x l r) (+ 1 (max l r))) 0 t1)",
+     "4"
+    ],
+    [
+     "(bt-fold (lambda (x l r) (append l (list x) r)) empty t1)",
+     "(list 1 3 4 6 7 8 10 13 14)"
+    ],
+    [
+     "(bt-fold (lambda (x l r) (mk-node x r l)) empty (mk-node 1 (mk-node 2 empty empty) empty))",
+     "(mk-node 1 empty (mk-node 2 empty empty))"
+    ],
+    [
+     "(bt-fold (lambda (x l r) 'node) 'none empty)",
+     "'none"
+    ]
+   ],
+   "solution": "(define (bt-fold f base t)\n  (cond [(empty? t) base]\n        [else (f (get-label t) (bt-fold f base (get-left t)) (bt-fold f base (get-right t)))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "tags": [
+    "binary tree",
+    "higher-order"
+   ]
+  },
+  {
+   "id": "FX-sort-words",
+   "lecture": 18,
+   "type": "code",
+   "lang": "isl+",
+   "title": "sort-words",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Write `(sort-words los)`: shortest strings first; strings of equal length in `string<?` order. Use `sort`; no explicit recursion.\n\n`(sort-words (list \"pear\" \"fig\" \"apple\" \"kiwi\"))` ⇒ `(list \"fig\" \"kiwi\" \"pear\" \"apple\")`",
+   "starter": "(define (sort-words los)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(sort-words empty)",
+     "empty"
+    ],
+    [
+     "(sort-words (list \"pear\" \"fig\" \"apple\" \"kiwi\"))",
+     "(list \"fig\" \"kiwi\" \"pear\" \"apple\")"
+    ],
+    [
+     "(sort-words (list \"b\" \"a\" \"\"))",
+     "(list \"\" \"a\" \"b\")"
+    ],
+    [
+     "(sort-words (list \"Bb\" \"aa\" \"AA\"))",
+     "(list \"AA\" \"Bb\" \"aa\")"
+    ],
+    [
+     "(sort-words (list \"same\" \"same\"))",
+     "(list \"same\" \"same\")"
+    ],
+    [
+     "(sort-words (list \"ccc\" \"bb\" \"a\"))",
+     "(list \"a\" \"bb\" \"ccc\")"
+    ]
+   ],
+   "solution": "(define (sort-words los)\n  (sort los (lambda (a b)\n              (local [(define la (length (string->list a)))\n                      (define lb (length (string->list b)))]\n                (or (< la lb) (and (= la lb) (string<? a b)))))))",
+   "forbid": [],
+   "require": [
+    "sort"
+   ],
+   "noRecursion": true,
+   "hint": "string-length is not allowed: use (length (string->list s)).",
+   "tags": [
+    "sort",
+    "lambda",
+    "strings"
+   ]
+  },
+  {
+   "id": "FX-top-k",
+   "lecture": 18,
+   "type": "code",
+   "lang": "isl+",
+   "title": "top-k",
+   "src": "web",
+   "diff": 2,
+   "prompt": "A record is `(list Str Num)` (name, mark). Write `(top-k k recs)`: the names of the `k` records with the highest marks, highest first; equal marks keep their original order. If there are fewer than `k` records, give all. Use `sort`.\n\n`(top-k 2 (list (list \"ann\" 70) (list \"bo\" 90) (list \"cy\" 80)))` ⇒ `(list \"bo\" \"cy\")`",
+   "starter": "(define (top-k k recs)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(top-k 2 (list (list \"ann\" 70) (list \"bo\" 90) (list \"cy\" 80)))",
+     "(list \"bo\" \"cy\")"
+    ],
+    [
+     "(top-k 0 (list (list \"ann\" 70)))",
+     "empty"
+    ],
+    [
+     "(top-k 5 (list (list \"a\" 1)))",
+     "(list \"a\")"
+    ],
+    [
+     "(top-k 3 empty)",
+     "empty"
+    ],
+    [
+     "(top-k 3 (list (list \"a\" 50) (list \"b\" 60) (list \"c\" 50) (list \"d\" 50)))",
+     "(list \"b\" \"a\" \"c\")"
+    ],
+    [
+     "(top-k 1 (list (list \"x\" -1) (list \"y\" -2)))",
+     "(list \"x\")"
+    ]
+   ],
+   "solution": "(define (top-k k recs)\n  (local [(define (take n lst)\n            (cond [(or (zero? n) (empty? lst)) empty]\n                  [else (cons (first (first lst)) (take (sub1 n) (rest lst)))]))]\n    (take k (sort recs (lambda (a b) (> (second a) (second b)))))))",
+   "forbid": [],
+   "require": [
+    "sort"
+   ],
+   "noRecursion": false,
+   "ref": "https://github.com/MeharPro/cs135-predicted-finals",
+   "hint": "sort is stable: use a strict comparison on marks only.",
+   "tags": [
+    "sort",
+    "stable sort",
+    "lambda"
+   ]
+  },
+  {
+   "id": "FX-compose-all",
+   "lecture": 19,
+   "type": "code",
+   "lang": "isl+",
+   "title": "compose-all",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Write `(compose-all fs)`: a function applying the functions in `fs` right to left, so `((compose-all (list f g h)) x)` = `(f (g (h x)))`. `(compose-all empty)` is the identity. Use `foldr`; no explicit recursion.\n\n`((compose-all (list add1 sqr)) 3)` ⇒ `10`",
+   "starter": "(define (compose-all fs)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "((compose-all empty) 5)",
+     "5"
+    ],
+    [
+     "((compose-all (list add1)) 5)",
+     "6"
+    ],
+    [
+     "((compose-all (list add1 sqr)) 3)",
+     "10"
+    ],
+    [
+     "((compose-all (list sqr add1)) 3)",
+     "16"
+    ],
+    [
+     "((compose-all (list (lambda (x) (* 2 x)) sub1 sqr)) 4)",
+     "30"
+    ],
+    [
+     "((compose-all (list first rest rest)) (list 1 2 3 4))",
+     "3"
+    ],
+    [
+     "((compose-all (list string->list)) \"ab\")",
+     "(list #\\a #\\b)"
+    ]
+   ],
+   "solution": "(define (compose-all fs)\n  (foldr (lambda (f acc) (lambda (x) (f (acc x)))) (lambda (x) x) fs))",
+   "forbid": [],
+   "require": [
+    "foldr"
+   ],
+   "noRecursion": true,
+   "hint": "The base case is the identity function; each step wraps one more f around.",
+   "tags": [
+    "foldr",
+    "producing functions"
+   ]
+  },
+  {
+   "id": "FX-make-replacer",
+   "lecture": 19,
+   "type": "code",
+   "lang": "isl+",
+   "title": "make-replacer",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Write `(make-replacer old new)`: produces a function that consumes a string and replaces every character `old` with `new`. No explicit recursion.\n\n`((make-replacer #\\a #\\o) \"banana\")` ⇒ `\"bonono\"`",
+   "starter": "(define (make-replacer old new)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "((make-replacer #\\a #\\o) \"banana\")",
+     "(string-append \"bonono\" \"\")"
+    ],
+    [
+     "((make-replacer #\\a #\\o) \"\")",
+     "(string-append \"\" \"\")"
+    ],
+    [
+     "((make-replacer #\\x #\\y) \"abc\")",
+     "(string-append \"abc\" \"\")"
+    ],
+    [
+     "((make-replacer #\\space #\\_) \"a b c\")",
+     "(string-append \"a_b_c\" \"\")"
+    ],
+    [
+     "(map (make-replacer #\\1 #\\0) (list \"101\" \"11\"))",
+     "(list \"000\" \"00\")"
+    ],
+    [
+     "((make-replacer #\\A #\\a) \"AaA\")",
+     "(string-append \"aaa\" \"\")"
+    ]
+   ],
+   "solution": "(define (make-replacer old new)\n  (lambda (s)\n    (list->string (map (lambda (c) (cond [(char=? c old) new] [else c]))\n                       (string->list s)))))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": true,
+   "tags": [
+    "producing functions",
+    "strings",
+    "map"
+   ]
+  },
+  {
+   "id": "FX-remove-vowels",
+   "lecture": 19,
+   "type": "code",
+   "lang": "isl+",
+   "title": "remove-vowels",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Write `(remove-vowels s)`: `s` without the lowercase vowels `a e i o u`. No explicit recursion, and no `member?` (not on the allowed list).\n\n`(remove-vowels \"banana\")` ⇒ `\"bnn\"`",
+   "starter": "(define (remove-vowels s)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(remove-vowels \"\")",
+     "(string-append \"\" \"\")"
+    ],
+    [
+     "(remove-vowels \"banana\")",
+     "(string-append \"bnn\" \"\")"
+    ],
+    [
+     "(remove-vowels \"AEIOU\")",
+     "(string-append \"AEIOU\" \"\")"
+    ],
+    [
+     "(remove-vowels \"rhythm\")",
+     "(string-append \"rhythm\" \"\")"
+    ],
+    [
+     "(remove-vowels \"queue\")",
+     "(string-append \"q\" \"\")"
+    ],
+    [
+     "(remove-vowels \"a e\")",
+     "(string-append \" \" \"\")"
+    ]
+   ],
+   "solution": "(define (remove-vowels s)\n  (list->string\n   (filter (lambda (c) (empty? (filter (lambda (v) (char=? c v)) (string->list \"aeiou\"))))\n           (string->list s))))",
+   "forbid": [
+    "member?",
+    "member",
+    "memq"
+   ],
+   "require": [],
+   "noRecursion": true,
+   "hint": "Membership test without member?: filter the vowel list and check for empty.",
+   "tags": [
+    "strings",
+    "filter"
+   ]
+  },
+  {
+   "id": "FX-histogram",
+   "lecture": 19,
+   "type": "code",
+   "lang": "isl+",
+   "title": "histogram",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Every element of `lst` is a digit 0–9. Write `(histogram lst)`: a list of 10 counts, where element `d` is how many times `d` occurs. No explicit recursion.\n\n`(histogram (list 1 1 9 0))` ⇒ `(list 1 2 0 0 0 0 0 0 0 1)`",
+   "starter": "(define (histogram lst)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(histogram empty)",
+     "(list 0 0 0 0 0 0 0 0 0 0)"
+    ],
+    [
+     "(histogram (list 3))",
+     "(list 0 0 0 1 0 0 0 0 0 0)"
+    ],
+    [
+     "(histogram (list 1 1 9 0))",
+     "(list 1 2 0 0 0 0 0 0 0 1)"
+    ],
+    [
+     "(histogram (list 5 5 5 5))",
+     "(list 0 0 0 0 0 4 0 0 0 0)"
+    ],
+    [
+     "(histogram (list 0 1 2 3 4 5 6 7 8 9))",
+     "(list 1 1 1 1 1 1 1 1 1 1)"
+    ],
+    [
+     "(foldr + 0 (histogram (list 9 9 2 7 2)))",
+     "5"
+    ]
+   ],
+   "solution": "(define (histogram lst)\n  (build-list 10 (lambda (d) (length (filter (lambda (x) (= x d)) lst)))))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": true,
+   "tags": [
+    "build-list",
+    "filter"
+   ]
+  },
+  {
+   "id": "FX-index-of-max",
+   "lecture": 19,
+   "type": "code",
+   "lang": "isl+",
+   "title": "index-of-max",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Write `(index-of-max lst)`: the index (from 0) of the **first** occurrence of the largest number in non-empty `lst`. No explicit recursion.\n\n`(index-of-max (list 5 9 1 9))` ⇒ `1`",
+   "starter": "(define (index-of-max lst)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(index-of-max (list 7))",
+     "0"
+    ],
+    [
+     "(index-of-max (list 1 3 2))",
+     "1"
+    ],
+    [
+     "(index-of-max (list 5 1 5))",
+     "0"
+    ],
+    [
+     "(index-of-max (list 1 2 3))",
+     "2"
+    ],
+    [
+     "(index-of-max (list -5 -1 -1 -9))",
+     "1"
+    ],
+    [
+     "(index-of-max (list 2 2 2))",
+     "0"
+    ],
+    [
+     "(index-of-max (list 5 9 1 9))",
+     "1"
+    ]
+   ],
+   "solution": "(define (index-of-max lst)\n  (local [(define m (foldr max (first lst) lst))]\n    (length (foldr (lambda (x acc) (cond [(= x m) empty] [else (cons x acc)]))\n                   empty lst))))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": true,
+   "hint": "Find the max first; then count the elements before its first occurrence (a foldr can 'cut' at it).",
+   "tags": [
+    "foldr",
+    "local"
+   ]
+  },
+  {
+   "id": "FX-pascal",
+   "lecture": 19,
+   "type": "code",
+   "lang": "isl+",
+   "title": "Pascal's triangle",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Write `(pascal n)`: the first `n` rows of Pascal's triangle. No explicit recursion.\n\n`(pascal 4)` ⇒ `(list (list 1) (list 1 1) (list 1 2 1) (list 1 3 3 1))`",
+   "starter": "(define (pascal n)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(pascal 0)",
+     "empty"
+    ],
+    [
+     "(pascal 1)",
+     "(list (list 1))"
+    ],
+    [
+     "(pascal 2)",
+     "(list (list 1) (list 1 1))"
+    ],
+    [
+     "(pascal 4)",
+     "(list (list 1) (list 1 1) (list 1 2 1) (list 1 3 3 1))"
+    ],
+    [
+     "(first (reverse (pascal 7)))",
+     "(list 1 6 15 20 15 6 1)"
+    ],
+    [
+     "(length (pascal 10))",
+     "10"
+    ]
+   ],
+   "solution": "(define (pascal n)\n  (local [(define (next r) (map + (cons 0 r) (append r (list 0))))]\n    (build-list n (lambda (i)\n                    (foldl (lambda (k r) (next r)) (list 1)\n                           (build-list i (lambda (k) k)))))))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": true,
+   "hint": "Next row = (map + (cons 0 r) (append r (list 0))). Row i applies that i times to (list 1).",
+   "tags": [
+    "build-list",
+    "map",
+    "foldl"
+   ]
+  },
+  {
+   "id": "FX-above-average",
+   "lecture": 19,
+   "type": "code",
+   "lang": "isl+",
+   "title": "above-average",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "A record is `(list Str Num)` (name, mark). Write `(above-average recs)`: the names whose mark is strictly above the average mark, in original order. `recs` is non-empty. No explicit recursion.",
+   "starter": "(define (above-average recs)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(above-average (list (list \"a\" 50)))",
+     "empty"
+    ],
+    [
+     "(above-average (list (list \"a\" 40) (list \"b\" 60)))",
+     "(list \"b\")"
+    ],
+    [
+     "(above-average (list (list \"a\" 70) (list \"b\" 70)))",
+     "empty"
+    ],
+    [
+     "(above-average (list (list \"x\" 90) (list \"y\" 10) (list \"z\" 80)))",
+     "(list \"x\" \"z\")"
+    ],
+    [
+     "(above-average (list (list \"p\" 1) (list \"q\" 2) (list \"r\" 3) (list \"s\" 100)))",
+     "(list \"s\")"
+    ],
+    [
+     "(above-average (list (list \"m\" -1) (list \"n\" -3)))",
+     "(list \"m\")"
+    ]
+   ],
+   "solution": "(define (above-average recs)\n  (local [(define avg (/ (foldr + 0 (map second recs)) (length recs)))]\n    (map first (filter (lambda (r) (> (second r) avg)) recs))))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": true,
+   "hint": "Compute the average once in a local.",
+   "tags": [
+    "map",
+    "filter",
+    "foldr",
+    "local"
+   ]
+  },
+  {
+   "id": "FX-dedupe",
+   "lecture": 19,
+   "type": "code",
+   "lang": "isl+",
+   "title": "dedupe",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Write `(dedupe lst)`: keep only the **first** occurrence of each number, preserving order. No explicit recursion.\n\n`(dedupe (list 3 1 3 2 1))` ⇒ `(list 3 1 2)`",
+   "starter": "(define (dedupe lst)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(dedupe empty)",
+     "empty"
+    ],
+    [
+     "(dedupe (list 5))",
+     "(list 5)"
+    ],
+    [
+     "(dedupe (list 3 1 3 2 1))",
+     "(list 3 1 2)"
+    ],
+    [
+     "(dedupe (list 1 1 1))",
+     "(list 1)"
+    ],
+    [
+     "(dedupe (list 1 2 3))",
+     "(list 1 2 3)"
+    ],
+    [
+     "(dedupe (list 2 1 2 1 2))",
+     "(list 2 1)"
+    ]
+   ],
+   "solution": "(define (dedupe lst)\n  (foldr (lambda (x acc) (cons x (filter (lambda (y) (not (= x y))) acc)))\n         empty lst))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": true,
+   "hint": "foldr: put x in front and filter every later copy of x out of the folded rest.",
+   "tags": [
+    "foldr",
+    "filter"
+   ]
+  },
+  {
+   "id": "FX-subsets",
+   "lecture": 19,
+   "type": "code",
+   "lang": "isl+",
+   "title": "subsets",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Write `(subsets lst)`: all subsets of a list of distinct items, including `empty`. Order: the subsets containing `(first lst)` (built from the subsets of the rest, in order), then those without it. No explicit recursion.\n\n`(subsets (list 1 2))` ⇒ `(list (list 1 2) (list 1) (list 2) empty)`",
+   "starter": "(define (subsets lst)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(subsets empty)",
+     "(list empty)"
+    ],
+    [
+     "(subsets (list 'a))",
+     "(list (list 'a) empty)"
+    ],
+    [
+     "(subsets (list 1 2))",
+     "(list (list 1 2) (list 1) (list 2) empty)"
+    ],
+    [
+     "(subsets (list 1 2 3))",
+     "(list (list 1 2 3) (list 1 2) (list 1 3) (list 1) (list 2 3) (list 2) (list 3) empty)"
+    ],
+    [
+     "(length (subsets (list 1 2 3 4 5)))",
+     "32"
+    ]
+   ],
+   "solution": "(define (subsets lst)\n  (foldr (lambda (x acc) (append (map (lambda (s) (cons x s)) acc) acc))\n         (list empty) lst))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": true,
+   "tags": [
+    "foldr",
+    "map",
+    "lists of lists"
+   ]
+  },
+  {
+   "id": "FX-mat-mul",
+   "lecture": 19,
+   "type": "code",
+   "lang": "isl+",
+   "title": "matrix multiply",
+   "src": "web",
+   "diff": 3,
+   "prompt": "A matrix is a non-empty list of equal-length non-empty rows. Using the given `transpose`, write `(mat-mul a b)`: the matrix product (columns of `a` = rows of `b`). No explicit recursion.\n\n`(mat-mul (list (list 1 2)) (list (list 3) (list 4)))` ⇒ `(list (list 11))`",
+   "starter": "(define (mat-mul a b)\n  ...)",
+   "preamble": "(define (transpose m)\n  (foldr (lambda (row acc) (map cons row acc))\n         (build-list (length (first m)) (lambda (i) empty))\n         m))",
+   "tests": [
+    [
+     "(mat-mul (list (list 1 2)) (list (list 3) (list 4)))",
+     "(list (list 11))"
+    ],
+    [
+     "(mat-mul (list (list 1 0) (list 0 1)) (list (list 5 6) (list 7 8)))",
+     "(list (list 5 6) (list 7 8))"
+    ],
+    [
+     "(mat-mul (list (list 1 2) (list 3 4)) (list (list 5 6) (list 7 8)))",
+     "(list (list 19 22) (list 43 50))"
+    ],
+    [
+     "(mat-mul (list (list 2)) (list (list 3)))",
+     "(list (list 6))"
+    ],
+    [
+     "(mat-mul (list (list 1) (list 2)) (list (list 3 4)))",
+     "(list (list 3 4) (list 6 8))"
+    ],
+    [
+     "(mat-mul (list (list 1 2 3) (list 4 5 6)) (list (list 1 0) (list 0 1) (list 1 1)))",
+     "(list (list 4 5) (list 10 11))"
+    ]
+   ],
+   "solution": "(define (mat-mul a b)\n  (map (lambda (row)\n         (map (lambda (col) (foldr + 0 (map * row col))) (transpose b)))\n       a))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": true,
+   "ref": "https://github.com/MeharPro/cs135-predicted-finals",
+   "tags": [
+    "lists of lists",
+    "map",
+    "foldr"
+   ]
+  },
+  {
+   "id": "FX-build-bst",
+   "lecture": 19,
+   "type": "code",
+   "lang": "isl+",
+   "title": "build-bst",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Using the given `bst-add`, write `(build-bst lst)`: insert the elements of `lst` into an empty BST, **first element first**. No explicit recursion.\n\n`(build-bst (list 5 3 8))` ⇒ `(list 5 (list 3 empty empty) (list 8 empty empty))`",
+   "starter": "(define (build-bst lst)\n  ...)",
+   "preamble": "(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define (bst-add n bst)\n  (cond [(empty? bst) (mk-node n empty empty)]\n        [(= (get-label bst) n) bst]\n        [(> (get-label bst) n)\n         (mk-node (get-label bst) (bst-add n (get-left bst)) (get-right bst))]\n        [else (mk-node (get-label bst) (get-left bst) (bst-add n (get-right bst)))]))",
+   "tests": [
+    [
+     "(build-bst empty)",
+     "empty"
+    ],
+    [
+     "(build-bst (list 5))",
+     "(mk-node 5 empty empty)"
+    ],
+    [
+     "(build-bst (list 5 3 8))",
+     "(mk-node 5 (mk-node 3 empty empty) (mk-node 8 empty empty))"
+    ],
+    [
+     "(build-bst (list 1 2 3))",
+     "(mk-node 1 empty (mk-node 2 empty (mk-node 3 empty empty)))"
+    ],
+    [
+     "(build-bst (list 3 1 2))",
+     "(mk-node 3 (mk-node 1 empty (mk-node 2 empty empty)) empty)"
+    ],
+    [
+     "(build-bst (list 2 2 1))",
+     "(mk-node 2 (mk-node 1 empty empty) empty)"
+    ]
+   ],
+   "solution": "(define (build-bst lst) (foldl bst-add empty lst))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": true,
+   "hint": "Which fold processes the first element first?",
+   "tags": [
+    "BST",
+    "foldl"
+   ]
+  },
+  {
+   "id": "FX-lt-paths",
+   "lecture": 19,
+   "type": "code",
+   "lang": "isl+",
+   "title": "tree paths",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "An LTree is `(cons Num (listof LTree))`: a label followed by its children (a leaf has none). Write `(lt-paths t)`: every root-to-leaf list of labels, leftmost leaf first. Use `map` for the children (recursion on `lt-paths` itself is fine).\n\n`(lt-paths (list 1 (list 2) (list 3 (list 4))))` ⇒ `(list (list 1 2) (list 1 3 4))`",
+   "starter": "(define (lt-paths t)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(lt-paths (list 5))",
+     "(list (list 5))"
+    ],
+    [
+     "(lt-paths (list 1 (list 2) (list 3 (list 4))))",
+     "(list (list 1 2) (list 1 3 4))"
+    ],
+    [
+     "(lt-paths (list 1 (list 2) (list 3) (list 4)))",
+     "(list (list 1 2) (list 1 3) (list 1 4))"
+    ],
+    [
+     "(lt-paths (list 1 (list 2 (list 3 (list 4)))))",
+     "(list (list 1 2 3 4))"
+    ],
+    [
+     "(lt-paths (list 1 (list 2 (list 5) (list 6)) (list 3)))",
+     "(list (list 1 2 5) (list 1 2 6) (list 1 3))"
+    ]
+   ],
+   "solution": "(define (lt-paths t)\n  (cond [(empty? (rest t)) (list (list (first t)))]\n        [else (map (lambda (p) (cons (first t) p))\n                   (foldr append empty (map lt-paths (rest t))))]))",
+   "forbid": [],
+   "require": [
+    "map"
+   ],
+   "noRecursion": false,
+   "hint": "Paths of all children: (foldr append empty (map lt-paths children)); then cons the label on.",
+   "tags": [
+    "general trees",
+    "map",
+    "foldr"
+   ]
+  },
+  {
+   "id": "FX-valid-path",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "valid-path?",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Write `(valid-path? path g)`: true iff each consecutive pair in `path` (a non-empty list of nodes of `g`) is an edge of `g`. A one-node path is valid.\n\n`(valid-path? (list 'A 'C 'E 'F) g1)` ⇒ `true`",
+   "starter": "(define (valid-path? path g)\n  ...)",
+   "preamble": "(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))\n(define g1\n  (list (list 'A (list 'B 'C))\n        (list 'B (list 'D))\n        (list 'C (list 'D 'E))\n        (list 'D (list 'F))\n        (list 'E (list 'F))\n        (list 'F empty)\n        (list 'G (list 'A))))",
+   "tests": [
+    [
+     "(valid-path? (list 'A) g1)",
+     "true"
+    ],
+    [
+     "(valid-path? (list 'A 'B 'D 'F) g1)",
+     "true"
+    ],
+    [
+     "(valid-path? (list 'A 'D) g1)",
+     "false"
+    ],
+    [
+     "(valid-path? (list 'A 'C 'E 'F) g1)",
+     "true"
+    ],
+    [
+     "(valid-path? (list 'F 'D) g1)",
+     "false"
+    ],
+    [
+     "(valid-path? (list 'G 'A 'C) g1)",
+     "true"
+    ],
+    [
+     "(valid-path? (list 'B 'D 'F 'A) g1)",
+     "false"
+    ]
+   ],
+   "solution": "(define (edge? v w g)\n  (not (empty? (filter (lambda (x) (symbol=? x w)) (neighbours v g)))))\n(define (valid-path? path g)\n  (cond [(empty? (rest path)) true]\n        [else (and (edge? (first path) (second path) g)\n                   (valid-path? (rest path) g))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "tags": [
+    "graphs"
+   ]
+  },
+  {
+   "id": "FX-reverse-graph",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "reverse-graph",
+   "src": "web",
+   "diff": 3,
+   "prompt": "Write `(reverse-graph g)`: the same nodes in the same order with every edge reversed. Each new neighbour list follows the order of the nodes in `g`. No explicit recursion.\n\n`(reverse-graph (list (list 'X (list 'Y)) (list 'Y empty)))` ⇒ `(list (list 'X empty) (list 'Y (list 'X)))`",
+   "starter": "(define (reverse-graph g)\n  ...)",
+   "preamble": "(define g1\n  (list (list 'A (list 'B 'C))\n        (list 'B (list 'D))\n        (list 'C (list 'D 'E))\n        (list 'D (list 'F))\n        (list 'E (list 'F))\n        (list 'F empty)\n        (list 'G (list 'A))))",
+   "tests": [
+    [
+     "(reverse-graph empty)",
+     "empty"
+    ],
+    [
+     "(reverse-graph (list (list 'A empty)))",
+     "(list (list 'A empty))"
+    ],
+    [
+     "(reverse-graph (list (list 'X (list 'Y)) (list 'Y empty)))",
+     "(list (list 'X empty) (list 'Y (list 'X)))"
+    ],
+    [
+     "(reverse-graph g1)",
+     "(list (list 'A (list 'G)) (list 'B (list 'A)) (list 'C (list 'A)) (list 'D (list 'B 'C)) (list 'E (list 'C)) (list 'F (list 'D 'E)) (list 'G empty))"
+    ],
+    [
+     "(reverse-graph (list (list 'X (list 'Y)) (list 'Y (list 'X 'Y))))",
+     "(list (list 'X (list 'Y)) (list 'Y (list 'X 'Y)))"
+    ],
+    [
+     "(reverse-graph (reverse-graph g1))",
+     "g1"
+    ]
+   ],
+   "solution": "(define (reverse-graph g)\n  (map (lambda (entry)\n         (list (first entry)\n               (map first\n                    (filter (lambda (e2)\n                              (not (empty? (filter (lambda (w) (symbol=? w (first entry)))\n                                                   (second e2)))))\n                            g))))\n       g))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": true,
+   "ref": "https://github.com/MeharPro/cs135-predicted-finals",
+   "hint": "For node v: keep the entries of g whose neighbour list contains v, then take their names.",
+   "tags": [
+    "graphs",
+    "map",
+    "filter"
+   ]
+  },
+  {
+   "id": "FX-all-paths",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "all-paths",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "For a DAG, write `(all-paths orig dest g)`: every path from `orig` to `dest`, exploring out-neighbours in order.\n\n`(all-paths 'C 'F g1)` ⇒ `(list (list 'C 'D 'F) (list 'C 'E 'F))`",
+   "starter": "(define (all-paths orig dest g)\n  ...)",
+   "preamble": "(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))\n(define g1\n  (list (list 'A (list 'B 'C))\n        (list 'B (list 'D))\n        (list 'C (list 'D 'E))\n        (list 'D (list 'F))\n        (list 'E (list 'F))\n        (list 'F empty)\n        (list 'G (list 'A))))",
+   "tests": [
+    [
+     "(all-paths 'A 'A g1)",
+     "(list (list 'A))"
+    ],
+    [
+     "(all-paths 'C 'F g1)",
+     "(list (list 'C 'D 'F) (list 'C 'E 'F))"
+    ],
+    [
+     "(all-paths 'A 'F g1)",
+     "(list (list 'A 'B 'D 'F) (list 'A 'C 'D 'F) (list 'A 'C 'E 'F))"
+    ],
+    [
+     "(all-paths 'F 'A g1)",
+     "empty"
+    ],
+    [
+     "(all-paths 'G 'D g1)",
+     "(list (list 'G 'A 'B 'D) (list 'G 'A 'C 'D))"
+    ],
+    [
+     "(all-paths 'B 'E g1)",
+     "empty"
+    ]
+   ],
+   "solution": "(define (all-paths orig dest g)\n  (cond [(symbol=? orig dest) (list (list dest))]\n        [else (map (lambda (p) (cons orig p))\n                   (foldr append empty\n                          (map (lambda (n) (all-paths n dest g)) (neighbours orig g))))]))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "hint": "Paths from each neighbour, appended together, each with orig consed on.",
+   "tags": [
+    "graphs",
+    "map",
+    "foldr"
+   ]
+  },
+  {
+   "id": "FX-reachable",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "reachable? (cycles)",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "`g` may have cycles. Write `(reachable? orig dest g)` using an accumulator of visited nodes so it always terminates (backtracking as in `find-path`).\n\n`(reachable? 'E 'C cg)` ⇒ `true`",
+   "starter": "(define (reachable? orig dest g)\n  ...)",
+   "preamble": "(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))\n(define cg\n  (list (list 'A (list 'B)) (list 'B (list 'C 'D)) (list 'C (list 'A))\n        (list 'D (list 'E)) (list 'E (list 'B)) (list 'F (list 'A))))",
+   "tests": [
+    [
+     "(reachable? 'A 'E cg)",
+     "true"
+    ],
+    [
+     "(reachable? 'A 'F cg)",
+     "false"
+    ],
+    [
+     "(reachable? 'F 'E cg)",
+     "true"
+    ],
+    [
+     "(reachable? 'C 'D cg)",
+     "true"
+    ],
+    [
+     "(reachable? 'A 'A cg)",
+     "true"
+    ],
+    [
+     "(reachable? 'E 'C cg)",
+     "true"
+    ],
+    [
+     "(reachable? 'D 'F cg)",
+     "false"
+    ]
+   ],
+   "solution": "(define (reachable? orig dest g)\n  (local [(define (seen? x los) (not (empty? (filter (lambda (y) (symbol=? x y)) los))))\n          (define (search/list nodes visited)\n            (cond [(empty? nodes) false]\n                  [(seen? (first nodes) visited) (search/list (rest nodes) visited)]\n                  [else (or (search (first nodes) visited)\n                            (search/list (rest nodes) visited))]))\n          (define (search v visited)\n            (cond [(symbol=? v dest) true]\n                  [else (search/list (neighbours v g) (cons v visited))]))]\n    (search orig empty)))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "tags": [
+    "graphs",
+    "accumulator",
+    "mutual recursion"
+   ]
+  },
+  {
+   "id": "FX-reach-number",
+   "lecture": 20,
+   "type": "code",
+   "lang": "isl+",
+   "title": "implicit graph",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Implicit graph on numbers: from `v` you may move to `(* 2 v)` or `(+ v 3)`, never above `target`. Write `(reach n target)`: the path found by backtracking (try `* 2` before `+ 3`) from `n` to `target`, or `empty`. Inputs are positive.\n\n`(reach 1 7)` ⇒ `(list 1 2 4 7)`",
+   "starter": "(define (reach n target)\n  ...)",
+   "preamble": "",
+   "tests": [
+    [
+     "(reach 5 5)",
+     "(list 5)"
+    ],
+    [
+     "(reach 1 8)",
+     "(list 1 2 4 8)"
+    ],
+    [
+     "(reach 1 7)",
+     "(list 1 2 4 7)"
+    ],
+    [
+     "(reach 3 4)",
+     "empty"
+    ],
+    [
+     "(reach 2 11)",
+     "(list 2 4 8 11)"
+    ],
+    [
+     "(reach 5 13)",
+     "(list 5 10 13)"
+    ],
+    [
+     "(reach 1 3)",
+     "empty"
+    ]
+   ],
+   "solution": "(define (reach n target)\n  (local [(define (nbrs v) (filter (lambda (w) (<= w target)) (list (* 2 v) (+ v 3))))\n          (define (find v)\n            (cond [(= v target) (list v)]\n                  [else (local [(define p (find/list (nbrs v)))]\n                          (cond [(empty? p) empty]\n                                [else (cons v p)]))]))\n          (define (find/list vs)\n            (cond [(empty? vs) empty]\n                  [else (local [(define p (find (first vs)))]\n                          (cond [(empty? p) (find/list (rest vs))]\n                                [else p]))]))]\n    (find n)))",
+   "forbid": [],
+   "require": [],
+   "noRecursion": false,
+   "hint": "find-path / find-path/list, with neighbours computed from the number itself.",
+   "tags": [
+    "graphs",
+    "backtracking",
+    "local"
+   ]
+  },
+  {
+   "id": "FX-p-local-order",
+   "lecture": 16,
+   "type": "predict",
+   "lang": "isl",
+   "title": "local order",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Value? (type `error` if it raises one)",
+   "setup": "(define x 10)\n(define (f x)\n  (local [(define y (* x 2))\n          (define x 3)]\n    (+ x y)))",
+   "expr": "(f 4)",
+   "tags": [
+    "local",
+    "scope"
+   ]
+  },
+  {
+   "id": "FX-p-local-scope",
+   "lecture": 16,
+   "type": "predict",
+   "lang": "isl",
+   "title": "local scope",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Value? (type `error` if it raises one)",
+   "setup": "(define a 1)\n(define (g a)\n  (local [(define b (+ a 1))\n          (define (h a) (* a b))]\n    (h (+ a b))))",
+   "expr": "(g 5)",
+   "tags": [
+    "local",
+    "scope"
+   ]
+  },
+  {
+   "id": "FX-p-foldl-minus",
+   "lecture": 19,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "foldl -",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Value? (type `error` if it raises one)",
+   "setup": "",
+   "expr": "(foldl - 0 (list 1 2 3 4))",
+   "tags": [
+    "foldl"
+   ]
+  },
+  {
+   "id": "FX-p-foldr-foldl-str",
+   "lecture": 19,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "foldr vs foldl",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Value? (type `error` if it raises one)",
+   "setup": "(define (glue s acc) (string-append acc s))",
+   "expr": "(list (foldr glue \"\" (list \"a\" \"b\" \"c\"))\n      (foldl glue \"\" (list \"a\" \"b\" \"c\")))",
+   "tags": [
+    "foldr",
+    "foldl",
+    "strings"
+   ]
+  },
+  {
+   "id": "FX-p-closure",
+   "lecture": 17,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "make-adder",
+   "src": "exam",
+   "diff": 1,
+   "prompt": "Value? (type `error` if it raises one)",
+   "setup": "(define (make-adder n) (lambda (m) (+ n m)))",
+   "expr": "((make-adder ((make-adder 2) 3)) 10)",
+   "tags": [
+    "producing functions"
+   ]
+  },
+  {
+   "id": "FX-p-twice",
+   "lecture": 17,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "twice twice",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Value? (type `error` if it raises one)",
+   "setup": "(define (twice f) (lambda (x) (f (f x))))",
+   "expr": "((twice (twice (lambda (x) (* 2 x)))) 1)",
+   "tags": [
+    "producing functions"
+   ]
+  },
+  {
+   "id": "FX-p-build-nested",
+   "lecture": 19,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "nested build-list",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Value? (type `error` if it raises one)",
+   "setup": "",
+   "expr": "(build-list 4 (lambda (i) (build-list i (lambda (j) (* i j)))))",
+   "tags": [
+    "build-list"
+   ]
+  },
+  {
+   "id": "FX-p-sort-stable",
+   "lecture": 18,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "stable sort",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Value? (type `error` if it raises one)",
+   "setup": "",
+   "expr": "(map first (sort (list (list 'a 2) (list 'b 1) (list 'c 2) (list 'd 1))\n                 (lambda (x y) (> (second x) (second y)))))",
+   "tags": [
+    "sort",
+    "stable sort"
+   ]
+  },
+  {
+   "id": "FX-p-sort-strings",
+   "lecture": 18,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "string<? order",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Value? (type `error` if it raises one)",
+   "setup": "",
+   "expr": "(sort (list \"b\" \"B\" \"a\" \"A\" \"\") string<?)",
+   "tags": [
+    "sort",
+    "strings"
+   ]
+  },
+  {
+   "id": "FX-p-and-nonbool",
+   "lecture": 19,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "foldr and",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Value? (type `error` if it raises one)",
+   "setup": "",
+   "expr": "(foldr (lambda (x y) (and x y)) true (list true 2 false))",
+   "tags": [
+    "foldr",
+    "quirk"
+   ]
+  },
+  {
+   "id": "FX-p-find-path",
+   "lecture": 20,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "find-path backtrack",
+   "src": "web",
+   "diff": 2,
+   "prompt": "Value? (type `error` if it raises one)",
+   "setup": "(define (neighbours v g)\n  (cond [(empty? g) empty]\n        [(symbol=? v (first (first g))) (second (first g))]\n        [else (neighbours v (rest g))]))\n(define (find-path orig dest g)\n  (cond [(symbol=? orig dest) (list dest)]\n        [else (local [(define path (find-path/list (neighbours orig g) dest g))]\n                (cond [(empty? path) empty]\n                      [else (cons orig path)]))]))\n(define (find-path/list nbrs dest g)\n  (cond [(empty? nbrs) empty]\n        [else (local [(define path (find-path (first nbrs) dest g))]\n                (cond [(empty? path) (find-path/list (rest nbrs) dest g)]\n                      [else path]))]))\n(define g\n  (list (list 'A (list 'B 'C 'D))\n        (list 'B (list 'E))\n        (list 'C (list 'F))\n        (list 'D (list 'F))\n        (list 'E empty)\n        (list 'F empty)))",
+   "expr": "(find-path 'A 'F g)",
+   "ref": "https://github.com/MeharPro/cs135-predicted-finals",
+   "tags": [
+    "graphs",
+    "backtracking"
+   ]
+  },
+  {
+   "id": "FX-p-flatten-empties",
+   "lecture": 15,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "flatten empties",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Value? (type `error` if it raises one)",
+   "setup": "(define (atom? x) (not (list? x)))\n(define (flatten lst)\n  (cond [(empty? lst) lst]\n        [(atom? (first lst)) (cons (first lst) (flatten (rest lst)))]\n        [else (append (flatten (first lst)) (flatten (rest lst)))]))",
+   "expr": "(flatten (list empty (list empty empty (list empty)) empty))",
+   "tags": [
+    "(listof Any)"
+   ]
+  },
+  {
+   "id": "FX-p-aexp-empty",
+   "lecture": 15,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "eval empty ops",
+   "src": "web",
+   "diff": 2,
+   "prompt": "Value? (type `error` if it raises one)",
+   "setup": "(define (eval exp)\n  (cond [(number? exp) exp]\n        [else (apply-exp (first exp) (rest exp))]))\n(define (apply-exp op el)\n  (cond [(empty? el) (cond [(symbol=? '+ op) 0]\n                           [(symbol=? '* op) 1])]\n        [(symbol=? '+ op) (+ (eval (first el)) (apply-exp op (rest el)))]\n        [(symbol=? '* op) (* (eval (first el)) (apply-exp op (rest el)))]))",
+   "expr": "(eval (list '+ (list '*) (list '+) (list '* 5)))",
+   "ref": "https://github.com/MeharPro/cs135-predicted-finals",
+   "tags": [
+    "expression trees"
+   ]
+  },
+  {
+   "id": "FX-p-bst-foldr",
+   "lecture": 19,
+   "type": "predict",
+   "lang": "isl+",
+   "title": "foldr bst-add",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Value? (type `error` if it raises one)",
+   "setup": "(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define (bst-add n bst)\n  (cond [(empty? bst) (mk-node n empty empty)]\n        [(= (get-label bst) n) bst]\n        [(> (get-label bst) n)\n         (mk-node (get-label bst) (bst-add n (get-left bst)) (get-right bst))]\n        [else (mk-node (get-label bst) (get-left bst) (bst-add n (get-right bst)))]))",
+   "expr": "(foldr bst-add empty (list 4 2 6 5))",
+   "tags": [
+    "BST",
+    "foldr"
+   ]
+  },
+  {
+   "id": "FX-p-mutual",
+   "lecture": 14,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "keep/skip",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Value? (type `error` if it raises one)",
+   "setup": "(define (keep-next lst)\n  (cond [(empty? lst) empty]\n        [else (cons (first lst) (skip-next (rest lst)))]))\n(define (skip-next lst)\n  (cond [(empty? lst) empty]\n        [else (keep-next (rest lst))]))",
+   "expr": "(skip-next (keep-next (list 1 2 3 4 5 6 7)))",
+   "tags": [
+    "mutual recursion"
+   ]
+  },
+  {
+   "id": "FX-s-local",
+   "lecture": 16,
+   "type": "step",
+   "lang": "isl",
+   "title": "local constant",
+   "src": "exam",
+   "diff": 1,
+   "prompt": "Show each step.",
+   "setup": "(define (f x)\n  (local [(define y (* x x))]\n    (+ y x)))",
+   "expr": "(f 3)",
+   "tags": [
+    "local"
+   ]
+  },
+  {
+   "id": "FX-s-local-fn",
+   "lecture": 16,
+   "type": "step",
+   "lang": "isl",
+   "title": "local function",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Show each step.",
+   "setup": "(define z 4)\n(define (g z)\n  (local [(define (h y) (* y z))]\n    (h (+ z 1))))",
+   "expr": "(g 2)",
+   "tags": [
+    "local",
+    "scope"
+   ]
+  },
+  {
+   "id": "FX-s-largest",
+   "lecture": 16,
+   "type": "step",
+   "lang": "isl",
+   "title": "largest with local",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Show each step.",
+   "setup": "(define (largest lst)\n  (cond [(empty? (rest lst)) (first lst)]\n        [else (local [(define lr (largest (rest lst)))]\n                (cond [(> lr (first lst)) lr]\n                      [else (first lst)]))]))",
+   "expr": "(largest (list 4 6))",
+   "tags": [
+    "local"
+   ]
+  },
+  {
+   "id": "FX-s-make-scaler",
+   "lecture": 17,
+   "type": "step",
+   "lang": "isl+",
+   "title": "local makes function",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Show each step.",
+   "setup": "(define (make-scaler k)\n  (local [(define (s x) (* k x))]\n    s))",
+   "expr": "((make-scaler 3) (+ 1 4))",
+   "tags": [
+    "local",
+    "lambda",
+    "producing functions"
+   ]
+  },
+  {
+   "id": "FX-s-filter-lambda",
+   "lecture": 19,
+   "type": "step",
+   "lang": "isl+",
+   "title": "filter + lambda",
+   "src": "exam",
+   "diff": 1,
+   "prompt": "Show each step. Abstract list functions take one step.",
+   "setup": "(define (keep-big lst n) (filter (lambda (x) (> x n)) lst))",
+   "expr": "(keep-big (list 5 1 7) (+ 2 2))",
+   "tags": [
+    "lambda",
+    "filter"
+   ]
+  },
+  {
+   "id": "FX-s-alf",
+   "lecture": 19,
+   "type": "step",
+   "lang": "isl+",
+   "title": "foldr of map",
+   "src": "exam",
+   "diff": 1,
+   "prompt": "Show each step. Abstract list functions take one step.",
+   "setup": "(define (sum-sq lst) (foldr + 0 (map sqr lst)))",
+   "expr": "(sum-sq (list 1 2 3))",
+   "tags": [
+    "foldr",
+    "map"
+   ]
+  },
+  {
+   "id": "FX-s-bst-contains",
+   "lecture": 13,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "bst-contains?",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Show each step.",
+   "setup": "(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define (bst-contains? n bst)\n  (cond [(empty? bst) false]\n        [(= (get-label bst) n) true]\n        [(> (get-label bst) n) (bst-contains? n (get-left bst))]\n        [else (bst-contains? n (get-right bst))]))",
+   "expr": "(bst-contains? 3 (list 5 (list 3 empty empty) empty))",
+   "tags": [
+    "BST",
+    "cond"
+   ]
+  },
+  {
+   "id": "FX-m-hof-contract",
+   "lecture": 19,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "HOF contract",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Which contract fits?\n```racket\n(define (f g lst) (map (lambda (x) (g x x)) lst))\n```",
+   "choices": [
+    "f: (X -> Y) (listof X) -> (listof Y)",
+    "f: (X X -> Y) (listof X) -> (listof Y)",
+    "f: (X X -> X) (listof X) -> X",
+    "f: (X -> Bool) (listof X) -> (listof X)",
+    "f: (X X -> Y) (listof Y) -> (listof X)"
+   ],
+   "answer": 1,
+   "explain": "g consumes two X's (x twice); map produces one Y per element.",
+   "tags": [
+    "contracts",
+    "type variables"
+   ]
+  },
+  {
+   "id": "FX-m-foldr-contract",
+   "lecture": 19,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "foldr contract",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "In `foldr: (X Y -> Y) Y (listof X) -> Y`, what does the combining function receive as its **second** argument?",
+   "choices": [
+    "The next element of the list",
+    "The result of folding the rest of the list (or the base)",
+    "The index of the current element",
+    "The whole remaining list",
+    "The first element of the list"
+   ],
+   "answer": 1,
+   "explain": "(foldr f b (list x1 x2)) = (f x1 (f x2 b)).",
+   "tags": [
+    "foldr",
+    "type variables"
+   ]
+  },
+  {
+   "id": "FX-m-recursion-kind",
+   "lecture": 14,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "kind of recursion",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Which best describes this function?\n```racket\n(define (f lst acc)\n  (cond [(empty? lst) acc]\n        [else (f (rest lst) (+ acc (first lst)))]))\n```",
+   "choices": [
+    "Structural recursion (pure, no accumulator)",
+    "Accumulative recursion (structural with an accumulator)",
+    "Generative recursion",
+    "Mutual recursion"
+   ],
+   "answer": 1,
+   "explain": "It recurs on (rest lst) and carries a growing acc.",
+   "tags": [
+    "recursion types"
+   ]
+  },
+  {
+   "id": "FX-m-generative",
+   "lecture": 14,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "spot generative",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Which function uses **generative** recursion?",
+   "choices": [
+    "`count-nodes` on a binary tree (recurs on left and right subtrees)",
+    "`euclid`: `(euclid m (remainder n m))`",
+    "`nt-add` on an NTree (recurs on first and rest)",
+    "`rev/acc`: `(rev/acc (rest lst) (cons (first lst) acc))`"
+   ],
+   "answer": 1,
+   "explain": "The new argument (remainder n m) is computed, not a structural piece of the input.",
+   "tags": [
+    "recursion types"
+   ]
+  },
+  {
+   "id": "FX-m-btpath-cost",
+   "lecture": 16,
+   "type": "mcq",
+   "lang": "isl",
+   "title": "bt-path cost",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "The slow `bt-path` calls `bt-contains?` on a subtree, then recurs into it. On a chain of n nodes (every left child empty) with the target at the bottom, its running time is:",
+   "choices": [
+    "O(n)",
+    "O(n log n)",
+    "O(n²)",
+    "O(2ⁿ)"
+   ],
+   "answer": 2,
+   "explain": "At depth k it scans the remaining n−k nodes again: n + (n−1) + … = O(n²).",
+   "tags": [
+    "efficiency",
+    "binary tree"
+   ]
+  },
+  {
+   "id": "FX-m-cycle",
+   "lecture": 20,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "find-path + cycles",
+   "src": "web",
+   "diff": 2,
+   "prompt": "`find-path` **without** a visited accumulator is run on a graph that contains a cycle. Which is true?",
+   "choices": [
+    "It always produces empty",
+    "It may never terminate",
+    "It always produces an error",
+    "It works, but the path may repeat nodes"
+   ],
+   "answer": 1,
+   "explain": "If the search enters the cycle before finding dest, it loops forever.",
+   "ref": "https://github.com/MeharPro/cs135-predicted-finals",
+   "tags": [
+    "graphs",
+    "termination"
+   ]
+  },
+  {
+   "id": "FX-m-termination",
+   "lecture": 14,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "termination",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "For which function is it **unknown** whether it terminates for every valid input?",
+   "choices": [
+    "`euclid`",
+    "`mergesort` (keep-next/skip-next)",
+    "`collatz`",
+    "`count-up` (low to high)",
+    "the sieve of Eratosthenes"
+   ],
+   "answer": 2,
+   "explain": "The Collatz conjecture is open.",
+   "tags": [
+    "termination"
+   ]
+  },
+  {
+   "id": "FX-m-stable-sort",
+   "lecture": 18,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "multi-key sort",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Records are `(list name mark)`. You want them by mark (primary key), ties by name (secondary). Using the stable built-in `sort`:",
+   "choices": [
+    "sort by mark, then sort the result by name",
+    "sort by name, then sort the result by mark",
+    "sort by mark only; stability puts names in order",
+    "sort by name only"
+   ],
+   "answer": 1,
+   "explain": "Sort by the secondary key first; the stable final sort by the primary key preserves it.",
+   "tags": [
+    "sort",
+    "stable sort"
+   ]
+  },
+  {
+   "id": "FX-m-no-recursion",
+   "lecture": 19,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "\"without recursion\"",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "A question says **without recursion**. Which body is **not** allowed?",
+   "choices": [
+    "`(foldr (lambda (x acc) (+ x acc)) 0 lst)`",
+    "`(local [(define (g l) (cond [(empty? l) 0] [else (+ 1 (g (rest l)))]))] (g lst))`",
+    "`(length (filter odd? lst))`",
+    "`(reverse (map add1 lst))`"
+   ],
+   "answer": 1,
+   "explain": "g applies itself; a local helper still counts as recursion.",
+   "tags": [
+    "abstract list functions"
+   ]
+  },
+  {
+   "id": "FX-m-random",
+   "lecture": 21,
+   "type": "mcq",
+   "lang": "isl+",
+   "title": "random range",
+   "src": "web",
+   "diff": 1,
+   "prompt": "Which produces a uniformly random integer from 1 to 6 inclusive?",
+   "choices": [
+    "`(random 6)`",
+    "`(add1 (random 6))`",
+    "`(random 7)`",
+    "`(add1 (random 7))`"
+   ],
+   "answer": 1,
+   "explain": "(random n) gives 0 … n−1.",
+   "ref": "https://github.com/MeharPro/cs135-predicted-finals",
+   "tags": [
+    "random"
+   ]
+  },
+  {
+   "id": "FX-m-ntree",
+   "lecture": 15,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "valid NTree?",
+   "src": "exam",
+   "diff": 1,
+   "prompt": "An NTree is a `Num` or `(cons NTree (listof NTree))`. Which is **not** an NTree?",
+   "choices": [
+    "`5`",
+    "`(list 5)`",
+    "`empty`",
+    "`(list (list 1 2) 3)`"
+   ],
+   "answer": 2,
+   "explain": "There is no empty NTree.",
+   "tags": [
+    "general trees"
+   ]
+  },
+  {
+   "id": "FX-t-lookup",
+   "lecture": 12,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "lookup contract",
+   "src": "exam",
+   "diff": 1,
+   "prompt": "Contract? `al` is `(listof (list Str Num))` with unique keys; the function produces the value, or `empty` if the key is missing.\n```racket\n(define (lookup key al) ...)\n```",
+   "accept": [
+    "lookup: Str (listof (list Str Num)) -> (anyof Num empty)",
+    "lookup: Str (listof (list Str Num)) -> (anyof empty Num)",
+    "lookup: Str AL -> (anyof Num empty)",
+    "lookup: Str AL -> (anyof empty Num)"
+   ],
+   "explain": "A failed lookup produces empty, so the result is (anyof Num empty).",
+   "tags": [
+    "contracts",
+    "dictionary"
+   ]
+  },
+  {
+   "id": "FX-t-all-paths",
+   "lecture": 20,
+   "type": "text",
+   "lang": "isl+",
+   "title": "all-paths contract",
+   "src": "exam",
+   "diff": 2,
+   "prompt": "Contract for `(all-paths orig dest g)`, which consumes two nodes and a DAG and produces every path (each a list of nodes)?",
+   "accept": [
+    "all-paths: Sym Sym DAG -> (listof (listof Sym))",
+    "all-paths: Sym Sym Graph -> (listof (listof Sym))"
+   ],
+   "explain": "A path is a (listof Sym); there can be many.",
+   "tags": [
+    "contracts",
+    "graphs"
+   ]
+  },
+  {
+   "id": "FX-t-ntree-leaves",
+   "lecture": 15,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "NTree contract",
+   "src": "exam",
+   "diff": 1,
+   "prompt": "Contract for `(nt-leaves nt)`, which produces the numbers of an NTree, left to right?",
+   "accept": [
+    "nt-leaves: NTree -> (listof Num)"
+   ],
+   "explain": "Leaves of an NTree are numbers.",
+   "tags": [
+    "contracts",
+    "general trees"
+   ]
+  }
+ ]
+}

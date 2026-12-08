@@ -1,6 +1,6 @@
 #lang racket/base
 ;; Grading core: runs student-language code in a sandbox and checks it.
-(require racket/sandbox racket/string racket/list racket/port racket/math)
+(require racket/sandbox racket/string racket/list racket/port racket/math racket/match racket/set)
 (provide grade lang-ok? read-all)
 
 (define LANGS (hash "bsl" "htdp/bsl" "bsl+" "htdp/bsl+" "isl" "htdp/isl" "isl+" "htdp/isl+"))
@@ -161,11 +161,57 @@
    (for/list ([f (hash-ref spec 'require '())] #:unless (memq (string->symbol f) syms))
      (format "You must use ~a here." f))
    (if (hash-ref spec 'noRecursion #f)
-       (for/list ([d ds]
-                  #:when (and (pair? d) (eq? (car d) 'define) (pair? (cdr d)) (pair? (cadr d))
-                              (memq (car (cadr d)) (symbols-in (cddr d)))))
-         (format "No explicit recursion allowed (~a calls itself)." (car (cadr d))))
+       (for/list ([f (recursive-functions ds)])
+         (format "No explicit recursion allowed (~a is recursive)." f))
+       '())
+   (if (hash-ref spec 'noSelfCall #f)
+       (for/list ([d (fun-defs ds)]
+                  #:when (memq (car d) (free-syms (caddr d) (if (list? (cadr d)) (cadr d) '()))))
+         (format "~a may not apply itself." (car d)))
        '())))
+
+;; every function defined anywhere (top level or inside local): (list name params body)
+(define (fun-defs d)
+  (cond [(pair? d)
+         (append (match d
+                   [`(define (,f . ,ps) . ,body) #:when (symbol? f) (list (list f ps body))]
+                   [`(define ,f (,(or 'lambda 'λ) ,ps . ,body)) #:when (symbol? f) (list (list f ps body))]
+                   [_ '()])
+                 (if (list? d) (append-map fun-defs d) '()))]
+        [else '()]))
+;; free identifiers, respecting lambda / define / local binders
+(define (free-syms d bound)
+  (cond [(symbol? d) (if (memq d bound) '() (list d))]
+        [(not (pair? d)) '()]
+        [else
+         (match d
+           [`(quote ,_) '()]
+           [`(,(or 'lambda 'λ) ,ps . ,body) (free-syms body (append (if (list? ps) ps '()) bound))]
+           [`(define (,f . ,ps) . ,body) (free-syms body (append (if (list? ps) ps '()) bound))]
+           [`(local ,defs . ,body)
+            (define names (filter symbol? (for/list ([x (if (list? defs) defs '())])
+                                            (match x [`(define (,f . ,_) . ,_) f] [`(define ,v . ,_) v] [_ #f]))))
+            (free-syms (cons defs body) (append names bound))]
+           [_ (if (list? d) (append-map (lambda (x) (free-syms x bound)) d)
+                  (append (free-syms (car d) bound) (free-syms (cdr d) bound)))])]))
+;; names that can reach themselves in the call graph (direct, local or mutual recursion)
+(define (recursive-functions ds)
+  (define defs (fun-defs ds))
+  (define names (list->seteq (map car defs)))
+  (define calls (make-hasheq))
+  (for ([d defs])
+    (define ps (let ([p (cadr d)]) (if (list? p) p '())))
+    (hash-update! calls (car d)
+                  (lambda (s) (set-union s (set-intersect names (list->seteq (free-syms (caddr d) ps)))))
+                  (seteq)))
+  (for/list ([f (remove-duplicates (map car defs))]
+             #:when (let loop ([todo (set->list (hash-ref calls f (seteq)))] [seen (seteq)])
+                      (cond [(null? todo) #f]
+                            [(eq? (car todo) f) #t]
+                            [(set-member? seen (car todo)) (loop (cdr todo) seen)]
+                            [else (loop (append (cdr todo) (set->list (hash-ref calls (car todo) (seteq))))
+                                        (set-add seen (car todo)))])))
+    f))
 
 ;; predict: value of (setup + expr) vs value of the student's answer expression.
 (define (grade-predict spec lang)

@@ -39,7 +39,7 @@ Every code solution must pass all its tests; every predict/step expression must 
 
 * `tests`: `[expression, expected-expression]` pairs, evaluated in the student language. ≥ 4, include edge cases (empty, one element, ties, negatives). Expected `"!error"` means the call must raise an error.
 * `preamble`: hidden code placed before the student's code (struct definitions, provided helpers). It is shown to the student as "Given". Do not repeat it in `starter`.
-* `forbid`: identifiers that must not appear (e.g. `["reverse"]`). `require`: identifiers that must appear (e.g. `["foldr"]`). `noRecursion: true` rejects any `define`d function that calls itself (use for "use abstract list functions only").
+* `forbid`: identifiers that must not appear (e.g. `["reverse"]`). `require`: identifiers that must appear (e.g. `["foldr"]`). `noRecursion: true` rejects any recursion — direct, inside `local`, or mutual (use for "abstract list functions only"). `noSelfCall: true` only rejects a function applying itself directly (for "use mutual recursion").
 * Inexact answers: add `"within": 0.001`.
 * Lists print as `(list 1 2)` from L05 on; in `bsl` use `(cons 1 (cons 2 empty))`. Booleans are `true`/`false`.
 

@@ -1,0 +1,2900 @@
+{
+ "questions": [
+  {
+   "id": "L11-perimeter",
+   "lecture": 11,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "perimeter",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "A `Point` is a `(list Num Num)`; a polygon is a `(listof Point)` (≥ 3 points, in order). Write `(perimeter poly)`: the sum of all edge lengths, **including** the closing edge from the last point back to the first. `d` is given.\n\n`(perimeter (list (list 0 0) (list 3 0) (list 3 4)))` ⇒ `12`",
+   "hint": "Carry the first point along as an extra argument so the last segment can wrap around.",
+   "tags": [
+    "polygon"
+   ],
+   "preamble": "(define (get-x p) (first p))\n(define (get-y p) (second p))\n;; d: Point Point -> Num   (distance between two points)\n(define (d p0 p1)\n  (sqrt (+ (sqr (- (get-x p1) (get-x p0)))\n           (sqr (- (get-y p1) (get-y p0))))))",
+   "starter": ";; perimeter: (listof Point) -> Num\n;; Requires: (length poly) >= 3\n(define (perimeter poly)\n  ...)",
+   "tests": [
+    [
+     "(perimeter (list (list 0 0) (list 3 0) (list 3 4)))",
+     "12"
+    ],
+    [
+     "(perimeter (list (list 1 1) (list -1 1) (list -1 -1) (list 1 -1)))",
+     "8"
+    ],
+    [
+     "(perimeter (list (list 0 0) (list 1 0) (list 0 1)))",
+     "3.41421"
+    ],
+    [
+     "(perimeter (list (list 1.9 0.6) (list 1.2 -1.6) (list -1.2 -1.6) (list -1.9 0.6) (list 0 2)))",
+     "11.73"
+    ],
+    [
+     "(perimeter (list (list 0 0) (list 2 0) (list 1 0)))",
+     "4"
+    ]
+   ],
+   "solution": "(define (add-segments/wrap p0 lop)\n  (cond [(empty? (rest lop)) (d (first lop) p0)]\n        [else (+ (d (first lop) (second lop))\n                 (add-segments/wrap p0 (rest lop)))]))\n(define (perimeter poly)\n  (add-segments/wrap (first poly) poly))",
+   "within": 0.01
+  },
+  {
+   "id": "L11-shoelace",
+   "lecture": 11,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "shoelace area",
+   "src": "A06",
+   "diff": 3,
+   "prompt": "Write `(shoelace poly)`: area of a simple polygon (a `(listof (list Num Num))`, ≥ 3 points, clockwise **or** counter-clockwise) using\n\n`A = ½ · |Σ (xᵢ·yᵢ₊₁ − xᵢ₊₁·yᵢ)|`, where the point after the last is the first.\n\n`(shoelace (list (list 0 0) (list 0 3) (list 4 0)))` ⇒ `6`",
+   "hint": "Clockwise order gives a negative sum — hence abs.",
+   "tags": [
+    "polygon"
+   ],
+   "starter": ";; shoelace: (listof (list Num Num)) -> Num\n;; Requires: points form a simple polygon, (length poly) >= 3\n(define (shoelace poly)\n  ...)",
+   "tests": [
+    [
+     "(shoelace (list (list 0 0) (list 0 3) (list 4 0)))",
+     "6"
+    ],
+    [
+     "(shoelace (list (list 0 0) (list 1 0) (list 1 1) (list 0 1)))",
+     "1"
+    ],
+    [
+     "(shoelace (list (list 0 1) (list 1 1) (list 1 0) (list 0 0)))",
+     "1"
+    ],
+    [
+     "(shoelace (list (list 1 1) (list 3 1) (list 2 4)))",
+     "3"
+    ],
+    [
+     "(shoelace (list (list 0 0) (list 2 0) (list 2 1) (list 1 1) (list 1 2) (list 0 2)))",
+     "3"
+    ],
+    [
+     "(shoelace (list (list -1 -1) (list -1 2) (list 3 2) (list 3 -1)))",
+     "12"
+    ]
+   ],
+   "solution": "(define (cross p q)\n  (- (* (first p) (second q)) (* (first q) (second p))))\n(define (sum-cross p0 lop)\n  (cond [(empty? (rest lop)) (cross (first lop) p0)]\n        [else (+ (cross (first lop) (second lop))\n                 (sum-cross p0 (rest lop)))]))\n(define (shoelace poly)\n  (/ (abs (sum-cross (first poly) poly)) 2))"
+  },
+  {
+   "id": "L11-row-sums",
+   "lecture": 11,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "row-sums",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Write `(row-sums table)`: the sum of each row of a `(listof (listof Num))`, in order.\n\n`(row-sums (list (list 1 2) (list 3 4 5) empty))` ⇒ `(list 3 12 0)`",
+   "tags": [
+    "table"
+   ],
+   "starter": ";; row-sums: (listof (listof Num)) -> (listof Num)\n(define (row-sums table)\n  ...)",
+   "tests": [
+    [
+     "(row-sums empty)",
+     "empty"
+    ],
+    [
+     "(row-sums (list (list 1 2) (list 3 4 5) empty))",
+     "(list 3 12 0)"
+    ],
+    [
+     "(row-sums (list (list -1 1)))",
+     "(list 0)"
+    ],
+    [
+     "(row-sums (list (list 2.5) (list 1 1) (list 7)))",
+     "(list 2.5 2 7)"
+    ],
+    [
+     "(row-sums (list empty empty))",
+     "(list 0 0)"
+    ]
+   ],
+   "solution": "(define (sum-row row)\n  (cond [(empty? row) 0]\n        [else (+ (first row) (sum-row (rest row)))]))\n(define (row-sums table)\n  (cond [(empty? table) empty]\n        [else (cons (sum-row (first table)) (row-sums (rest table)))]))"
+  },
+  {
+   "id": "L11-flatten",
+   "lecture": 11,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "flatten one level",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Write `(flatten lol)`: join all the inner lists of `lol` in order (one level only — inner lists inside inner lists stay as they are).\n\n`(flatten (list (list 1 2) empty (list 3)))` ⇒ `(list 1 2 3)`",
+   "tags": [
+    "append"
+   ],
+   "starter": ";; flatten: (listof (listof Any)) -> (listof Any)\n(define (flatten lol)\n  ...)",
+   "tests": [
+    [
+     "(flatten empty)",
+     "empty"
+    ],
+    [
+     "(flatten (list (list 1 2) empty (list 3)))",
+     "(list 1 2 3)"
+    ],
+    [
+     "(flatten (list empty empty))",
+     "empty"
+    ],
+    [
+     "(flatten (list (list (list 1)) (list 2)))",
+     "(list (list 1) 2)"
+    ],
+    [
+     "(flatten (list (list 'a) (list 'b 'c) (list 'd)))",
+     "(list 'a 'b 'c 'd)"
+    ]
+   ],
+   "solution": "(define (flatten lol)\n  (cond [(empty? lol) empty]\n        [else (append (first lol) (flatten (rest lol)))]))"
+  },
+  {
+   "id": "L11-get-column",
+   "lecture": 11,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "get-column",
+   "src": "A06",
+   "diff": 2,
+   "prompt": "A `Matrix` is a non-empty `(listof (listof Num))` whose rows all have the same length ≥ 1. Write `(get-column M j)`: column `j` (**1-based**), top to bottom.\n\n`(get-column (list (list 1 2 3) (list 4 5 6)) 2)` ⇒ `(list 2 5)`",
+   "hint": "Write a 0-based index helper with (zero? n)/(sub1 n); no list-ref in CS135.",
+   "tags": [
+    "matrix"
+   ],
+   "starter": ";; get-column: Matrix Nat -> (listof Num)\n;; Requires: 1 <= j <= number of columns\n(define (get-column M j)\n  ...)",
+   "tests": [
+    [
+     "(get-column (list (list 1 2 3) (list 4 5 6)) 2)",
+     "(list 2 5)"
+    ],
+    [
+     "(get-column (list (list 1 2 3) (list 4 5 6)) 1)",
+     "(list 1 4)"
+    ],
+    [
+     "(get-column (list (list 1 2 3) (list 4 5 6) (list 7 8 9) (list -1 -2 -3)) 3)",
+     "(list 3 6 9 -3)"
+    ],
+    [
+     "(get-column (list (list 7)) 1)",
+     "(list 7)"
+    ],
+    [
+     "(get-column (list (list 1 2 3 4)) 4)",
+     "(list 4)"
+    ]
+   ],
+   "solution": "(define (index n lst)\n  (cond [(zero? n) (first lst)]\n        [else (index (sub1 n) (rest lst))]))\n(define (get-column M j)\n  (cond [(empty? M) empty]\n        [else (cons (index (sub1 j) (first M))\n                    (get-column (rest M) j))]))",
+   "forbid": [
+    "list-ref"
+   ]
+  },
+  {
+   "id": "L11-minor",
+   "lecture": 11,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "matrix minor",
+   "src": "A06",
+   "diff": 3,
+   "prompt": "The `(i, j)` **minor** of matrix `A` (1-based, `A` at least 2×2): delete row `i`, then delete the `j`-th entry of every remaining row.\n\n```racket\n(minor (list (list 1 2 3) (list 4 5 6) (list 7 8 9) (list 10 11 12)) 1 1)\n⇒ (list (list 5 6) (list 8 9) (list 11 12))\n```",
+   "hint": "One helper removes the n-th item of a list; reuse it for the row and for each column entry.",
+   "tags": [
+    "matrix"
+   ],
+   "starter": ";; minor: Matrix Nat Nat -> Matrix\n;; Requires: 1 <= i <= rows, 1 <= j <= columns, at least 2x2\n(define (minor A i j)\n  ...)",
+   "tests": [
+    [
+     "(minor (list (list 1 2 3) (list 4 5 6) (list 7 8 9) (list 10 11 12)) 1 1)",
+     "(list (list 5 6) (list 8 9) (list 11 12))"
+    ],
+    [
+     "(minor (list (list 1 2 3) (list 4 5 6) (list 7 8 9) (list 10 11 12)) 2 3)",
+     "(list (list 1 2) (list 7 8) (list 10 11))"
+    ],
+    [
+     "(minor (list (list 15 16) (list 17 18)) 2 1)",
+     "(list (list 16))"
+    ],
+    [
+     "(minor (list (list 15 16) (list 17 18)) 1 2)",
+     "(list (list 17))"
+    ],
+    [
+     "(minor (list (list 1 2 3) (list 4 5 6) (list 7 8 9) (list -1 -2 -3)) 4 1)",
+     "(list (list 2 3) (list 5 6) (list 8 9))"
+    ]
+   ],
+   "solution": "(define (remove-at n lst)\n  (cond [(zero? n) (rest lst)]\n        [else (cons (first lst) (remove-at (sub1 n) (rest lst)))]))\n(define (remove-col n M)\n  (cond [(empty? M) empty]\n        [else (cons (remove-at n (first M)) (remove-col n (rest M)))]))\n(define (minor A i j)\n  (remove-col (sub1 j) (remove-at (sub1 i) A)))"
+  },
+  {
+   "id": "L11-transpose",
+   "lecture": 11,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "transpose",
+   "src": "web",
+   "diff": 3,
+   "prompt": "Write `(transpose M)`: rows become columns. `M` is a non-empty matrix with all rows the same length ≥ 1. Use structural recursion on the rows.\n\n`(transpose (list (list 1 2 3) (list 4 5 6)))` ⇒ `(list (list 1 4) (list 2 5) (list 3 6))`",
+   "hint": "Base case: one row ⇒ each entry becomes its own column. Otherwise cons the first row's entries onto the transposed rest (lockstep).",
+   "tags": [
+    "matrix"
+   ],
+   "starter": ";; transpose: Matrix -> Matrix\n(define (transpose M)\n  ...)",
+   "tests": [
+    [
+     "(transpose (list (list 1 2 3) (list 4 5 6)))",
+     "(list (list 1 4) (list 2 5) (list 3 6))"
+    ],
+    [
+     "(transpose (list (list 7)))",
+     "(list (list 7))"
+    ],
+    [
+     "(transpose (list (list 1 2 3)))",
+     "(list (list 1) (list 2) (list 3))"
+    ],
+    [
+     "(transpose (list (list 1) (list 2) (list 3)))",
+     "(list (list 1 2 3))"
+    ],
+    [
+     "(transpose (list (list 1 2) (list 3 4)))",
+     "(list (list 1 3) (list 2 4))"
+    ],
+    [
+     "(transpose (transpose (list (list 1 2) (list 3 4) (list 5 6))))",
+     "(list (list 1 2) (list 3 4) (list 5 6))"
+    ]
+   ],
+   "solution": "(define (singletons row)\n  (cond [(empty? row) empty]\n        [else (cons (list (first row)) (singletons (rest row)))]))\n(define (add-front row cols)\n  (cond [(empty? row) empty]\n        [else (cons (cons (first row) (first cols))\n                    (add-front (rest row) (rest cols)))]))\n(define (transpose M)\n  (cond [(empty? (rest M)) (singletons (first M))]\n        [else (add-front (first M) (transpose (rest M)))]))"
+  },
+  {
+   "id": "L11-times",
+   "lecture": 11,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "times table",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Write `(times n m)`: the multiplication table with rows `0..n` and columns `0..m` (entry = row × column).\n\n`(times 2 3)` ⇒ `(list (list 0 0 0 0) (list 0 1 2 3) (list 0 2 4 6))`",
+   "hint": "Count down with i (zero?/sub1) while an accumulator counts up.",
+   "tags": [
+    "table",
+    "accumulator"
+   ],
+   "starter": ";; times: Nat Nat -> (listof (listof Nat))\n(define (times n m)\n  ...)",
+   "tests": [
+    [
+     "(times 2 3)",
+     "(list (list 0 0 0 0) (list 0 1 2 3) (list 0 2 4 6))"
+    ],
+    [
+     "(times 0 0)",
+     "(list (list 0))"
+    ],
+    [
+     "(times 1 0)",
+     "(list (list 0) (list 0))"
+    ],
+    [
+     "(times 0 2)",
+     "(list (list 0 0 0))"
+    ],
+    [
+     "(times 3 5)",
+     "(list (list 0 0 0 0 0 0) (list 0 1 2 3 4 5) (list 0 2 4 6 8 10) (list 0 3 6 9 12 15))"
+    ]
+   ],
+   "solution": "(define (times/row n m i)\n  (cond [(zero? i) (list (* n m))]\n        [else (cons (* n m) (times/row n (add1 m) (sub1 i)))]))\n(define (times/rc n m i)\n  (cond [(zero? i) (list (times/row n 0 m))]\n        [else (cons (times/row n 0 m) (times/rc (add1 n) m (sub1 i)))]))\n(define (times n m)\n  (times/rc 0 m n))"
+  },
+  {
+   "id": "L11-index-table",
+   "lecture": 11,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "index-table",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Using the given `index` (0-based; `empty` if out of range), write `(index-table n m table)`: the entry in row `n`, column `m`, or `empty` if either index is out of range.\n\n`(index-table 2 3 (list (list 1 2 3 4 5) (list 'a 'b 'c 'd 'e 'f) (list 'u 'v 'w 'x 'y 'z)))` ⇒ `'x`",
+   "hint": "Index into the table to get a row, then into the row.",
+   "tags": [
+    "table"
+   ],
+   "preamble": ";; index: Nat (listof Any) -> Any\n(define (index n lst)\n  (cond [(empty? lst) empty]\n        [(zero? n) (first lst)]\n        [else (index (sub1 n) (rest lst))]))",
+   "starter": ";; index-table: Nat Nat (listof (listof Any)) -> Any\n(define (index-table n m table)\n  ...)",
+   "tests": [
+    [
+     "(index-table 2 3 (list (list 1 2 3 4 5) (list 'a 'b 'c 'd 'e 'f) (list 'u 'v 'w 'x 'y 'z) (list 'red 'green 'blue)))",
+     "'x"
+    ],
+    [
+     "(index-table 100 100 empty)",
+     "empty"
+    ],
+    [
+     "(index-table 0 0 (list (list 7)))",
+     "7"
+    ],
+    [
+     "(index-table 1 5 (list (list 1) (list 2 3)))",
+     "empty"
+    ],
+    [
+     "(index-table 3 0 (list (list 1)))",
+     "empty"
+    ],
+    [
+     "(index-table 1 1 (list (list 1 2) (list 3 4)))",
+     "4"
+    ]
+   ],
+   "solution": "(define (index-table n m table)\n  (index m (index n table)))"
+  },
+  {
+   "id": "L11-all-subsets",
+   "lecture": 11,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "all subsets",
+   "src": "slides",
+   "diff": 3,
+   "prompt": "Write `(all-subsets s)`: every subset of list `s` (including `empty`). Order: first every subset **containing** `(first s)` (built from the subsets of `(rest s)`, in their order), then all subsets of `(rest s)`.\n\n`(all-subsets (list 'a 'b))` ⇒ `(list (list 'a 'b) (list 'a) (list 'b) empty)`",
+   "hint": "Base case is (list empty), not empty. Pass the recursive result to a helper so you recur only once.",
+   "tags": [
+    "subsets"
+   ],
+   "starter": ";; all-subsets: (listof Any) -> (listof (listof Any))\n(define (all-subsets s)\n  ...)",
+   "tests": [
+    [
+     "(all-subsets empty)",
+     "(list empty)"
+    ],
+    [
+     "(all-subsets (list 'x))",
+     "(list (list 'x) empty)"
+    ],
+    [
+     "(all-subsets (list 'a 'b))",
+     "(list (list 'a 'b) (list 'a) (list 'b) empty)"
+    ],
+    [
+     "(all-subsets (list 1 2 3))",
+     "(list (list 1 2 3) (list 1 2) (list 1 3) (list 1) (list 2 3) (list 2) (list 3) empty)"
+    ],
+    [
+     "(length (all-subsets (list 1 2 3 4 5 6)))",
+     "64"
+    ]
+   ],
+   "solution": "(define (cons-all x lol)\n  (cond [(empty? lol) empty]\n        [else (cons (cons x (first lol)) (cons-all x (rest lol)))]))\n(define (with-and-without x subs)\n  (append (cons-all x subs) subs))\n(define (all-subsets s)\n  (cond [(empty? s) (list empty)]\n        [else (with-and-without (first s) (all-subsets (rest s)))]))"
+  },
+  {
+   "id": "L11-taking-course",
+   "lecture": 11,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "taking-course?",
+   "src": "A06",
+   "diff": 2,
+   "prompt": "`DesiredCourses` and `selections` are given. Write `(taking-course? dc sid course)`: `true` iff student `sid` selected `course`; `false` if `sid` is absent.\n\n`(taking-course? selections 87654321 'CS115)` ⇒ `true`",
+   "tags": [
+    "dictionary"
+   ],
+   "preamble": ";; A DesiredCourses is a (listof (list SID (listof Sym)))   ; SID is an 8-digit Nat, unique\n(define selections\n  (list (list 55555555 (list 'CS135 'MATH135 'MATH137 'ENGL109 'FINE100))\n        (list 12345678 (list 'ARBUS101 'ECON101 'ECON102 'ECON206 'LS101))\n        (list 87654321 (list 'CS115 'MATH135 'MATH137 'ENGL109 'FINE100))\n        (list 42424242 (list 'ANTH241 'LS201 'AMATH231 'PMATH347))))",
+   "starter": ";; taking-course?: DesiredCourses Nat Sym -> Bool\n(define (taking-course? dc sid course)\n  ...)",
+   "tests": [
+    [
+     "(taking-course? selections 87654321 'CS115)",
+     "true"
+    ],
+    [
+     "(taking-course? selections 87654321 'CS135)",
+     "false"
+    ],
+    [
+     "(taking-course? selections 42424242 'PMATH347)",
+     "true"
+    ],
+    [
+     "(taking-course? selections 11111111 'CS135)",
+     "false"
+    ],
+    [
+     "(taking-course? empty 55555555 'CS135)",
+     "false"
+    ]
+   ],
+   "solution": "(define (member-sym? s los)\n  (cond [(empty? los) false]\n        [(symbol=? s (first los)) true]\n        [else (member-sym? s (rest los))]))\n(define (taking-course? dc sid course)\n  (cond [(empty? dc) false]\n        [(= sid (first (first dc))) (member-sym? course (second (first dc)))]\n        [else (taking-course? (rest dc) sid course)]))",
+   "forbid": [
+    "member?",
+    "member",
+    "equal?"
+   ]
+  },
+  {
+   "id": "L11-create-classlist",
+   "lecture": 11,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "create-classlist",
+   "src": "A06",
+   "diff": 2,
+   "prompt": "`DesiredCourses` and `selections` are given. Write `(create-classlist dc course)`: the SIDs of all students who selected `course`, in the same order as `dc`.\n\n`(create-classlist selections 'MATH135)` ⇒ `(list 55555555 87654321)`",
+   "tags": [
+    "dictionary"
+   ],
+   "preamble": ";; A DesiredCourses is a (listof (list SID (listof Sym)))   ; SID is an 8-digit Nat, unique\n(define selections\n  (list (list 55555555 (list 'CS135 'MATH135 'MATH137 'ENGL109 'FINE100))\n        (list 12345678 (list 'ARBUS101 'ECON101 'ECON102 'ECON206 'LS101))\n        (list 87654321 (list 'CS115 'MATH135 'MATH137 'ENGL109 'FINE100))\n        (list 42424242 (list 'ANTH241 'LS201 'AMATH231 'PMATH347))))",
+   "starter": ";; create-classlist: DesiredCourses Sym -> (listof Nat)\n(define (create-classlist dc course)\n  ...)",
+   "tests": [
+    [
+     "(create-classlist selections 'MATH135)",
+     "(list 55555555 87654321)"
+    ],
+    [
+     "(create-classlist selections 'CS135)",
+     "(list 55555555)"
+    ],
+    [
+     "(create-classlist selections 'GEOG102)",
+     "empty"
+    ],
+    [
+     "(create-classlist empty 'CS135)",
+     "empty"
+    ],
+    [
+     "(create-classlist selections 'LS201)",
+     "(list 42424242)"
+    ]
+   ],
+   "solution": "(define (member-sym? s los)\n  (cond [(empty? los) false]\n        [(symbol=? s (first los)) true]\n        [else (member-sym? s (rest los))]))\n(define (create-classlist dc course)\n  (cond [(empty? dc) empty]\n        [(member-sym? course (second (first dc)))\n         (cons (first (first dc)) (create-classlist (rest dc) course))]\n        [else (create-classlist (rest dc) course)]))",
+   "forbid": [
+    "member?",
+    "member",
+    "equal?"
+   ]
+  },
+  {
+   "id": "L11-add-course",
+   "lecture": 11,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "add-course",
+   "src": "A06",
+   "diff": 3,
+   "prompt": "`DesiredCourses` and `selections` are given. Write `(add-course dc sid course)`: add `course` to the **end** of student `sid`'s list (no change if already there). If `sid` is absent, add `(list sid (list course))` at the **end** of `dc`.\n\n`(add-course empty 12121212 'CS135)` ⇒ `(list (list 12121212 (list 'CS135)))`",
+   "tags": [
+    "dictionary"
+   ],
+   "preamble": ";; A DesiredCourses is a (listof (list SID (listof Sym)))   ; SID is an 8-digit Nat, unique\n(define selections\n  (list (list 55555555 (list 'CS135 'MATH135 'MATH137 'ENGL109 'FINE100))\n        (list 12345678 (list 'ARBUS101 'ECON101 'ECON102 'ECON206 'LS101))\n        (list 87654321 (list 'CS115 'MATH135 'MATH137 'ENGL109 'FINE100))\n        (list 42424242 (list 'ANTH241 'LS201 'AMATH231 'PMATH347))))",
+   "starter": ";; add-course: DesiredCourses Nat Sym -> DesiredCourses\n(define (add-course dc sid course)\n  ...)",
+   "tests": [
+    [
+     "(add-course empty 12121212 'CS135)",
+     "(list (list 12121212 (list 'CS135)))"
+    ],
+    [
+     "(add-course selections 42424242 'CS246)",
+     "(list (list 55555555 (list 'CS135 'MATH135 'MATH137 'ENGL109 'FINE100)) (list 12345678 (list 'ARBUS101 'ECON101 'ECON102 'ECON206 'LS101)) (list 87654321 (list 'CS115 'MATH135 'MATH137 'ENGL109 'FINE100)) (list 42424242 (list 'ANTH241 'LS201 'AMATH231 'PMATH347 'CS246)))"
+    ],
+    [
+     "(add-course selections 55555555 'ENGL109)",
+     "selections"
+    ],
+    [
+     "(add-course (list (list 11111111 empty)) 11111111 'STAT230)",
+     "(list (list 11111111 (list 'STAT230)))"
+    ],
+    [
+     "(add-course (list (list 11111111 (list 'A))) 22222222 'B)",
+     "(list (list 11111111 (list 'A)) (list 22222222 (list 'B)))"
+    ],
+    [
+     "(add-course (list (list 1 (list 'X)) (list 2 (list 'Y))) 1 'Z)",
+     "(list (list 1 (list 'X 'Z)) (list 2 (list 'Y)))"
+    ]
+   ],
+   "solution": "(define (add-to-end course los)\n  (cond [(empty? los) (list course)]\n        [(symbol=? course (first los)) los]\n        [else (cons (first los) (add-to-end course (rest los)))]))\n(define (add-course dc sid course)\n  (cond [(empty? dc) (list (list sid (list course)))]\n        [(= sid (first (first dc)))\n         (cons (list sid (add-to-end course (second (first dc)))) (rest dc))]\n        [else (cons (first dc) (add-course (rest dc) sid course))]))"
+  },
+  {
+   "id": "L11-count-types",
+   "lecture": 11,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "count-types",
+   "src": "A06",
+   "diff": 2,
+   "prompt": "Write `(count-types lst)`: `lst` holds numbers, symbols and booleans; produce `(list #numbers #symbols #booleans)` (always length 3). Use an accumulator.\n\n`(count-types (list 1 'a true 2))` ⇒ `(list 2 1 1)`",
+   "tags": [
+    "accumulator"
+   ],
+   "starter": ";; count-types: (listof (anyof Num Sym Bool)) -> (list Nat Nat Nat)\n(define (count-types lst)\n  ...)",
+   "tests": [
+    [
+     "(count-types empty)",
+     "(list 0 0 0)"
+    ],
+    [
+     "(count-types (list 1 'a true 2))",
+     "(list 2 1 1)"
+    ],
+    [
+     "(count-types (list 1 'a true 2 false 'b 3))",
+     "(list 3 2 2)"
+    ],
+    [
+     "(count-types (list true))",
+     "(list 0 0 1)"
+    ],
+    [
+     "(count-types (list 'x 'y))",
+     "(list 0 2 0)"
+    ],
+    [
+     "(count-types (list -1.5 0))",
+     "(list 2 0 0)"
+    ]
+   ],
+   "solution": "(define (count-types/acc lst n s b)\n  (cond [(empty? lst) (list n s b)]\n        [(number? (first lst)) (count-types/acc (rest lst) (add1 n) s b)]\n        [(symbol? (first lst)) (count-types/acc (rest lst) n (add1 s) b)]\n        [else (count-types/acc (rest lst) n s (add1 b))]))\n(define (count-types lst)\n  (count-types/acc lst 0 0 0))"
+  },
+  {
+   "id": "L11-diagonal",
+   "lecture": 11,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "diagonal",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Write `(diagonal M)`: the main diagonal (top-left to bottom-right) of a square matrix `M` (`empty` for `empty`).\n\n`(diagonal (list (list 1 2 3) (list 4 5 6) (list 7 8 9)))` ⇒ `(list 1 5 9)`",
+   "hint": "Accumulate the row number k; take entry k of each row.",
+   "tags": [
+    "matrix",
+    "accumulator"
+   ],
+   "starter": ";; diagonal: (listof (listof Num)) -> (listof Num)\n;; Requires: M is square\n(define (diagonal M)\n  ...)",
+   "tests": [
+    [
+     "(diagonal empty)",
+     "empty"
+    ],
+    [
+     "(diagonal (list (list 4)))",
+     "(list 4)"
+    ],
+    [
+     "(diagonal (list (list 1 2) (list 3 4)))",
+     "(list 1 4)"
+    ],
+    [
+     "(diagonal (list (list 1 2 3) (list 4 5 6) (list 7 8 9)))",
+     "(list 1 5 9)"
+    ],
+    [
+     "(diagonal (list (list 0 -1 -2 -3) (list -4 -5 -6 -7) (list 8 9 10 11) (list 1 1 1 2)))",
+     "(list 0 -5 10 2)"
+    ]
+   ],
+   "solution": "(define (index n lst)\n  (cond [(zero? n) (first lst)]\n        [else (index (sub1 n) (rest lst))]))\n(define (diag/acc M k)\n  (cond [(empty? M) empty]\n        [else (cons (index k (first M)) (diag/acc (rest M) (add1 k)))]))\n(define (diagonal M)\n  (diag/acc M 0))",
+   "forbid": [
+    "list-ref"
+   ]
+  },
+  {
+   "id": "L11-unzip",
+   "lecture": 11,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "unzip",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Write `(unzip pairs)`: `pairs` is a `(listof (list Any Any))`; produce `(list firsts seconds)`.\n\n`(unzip (list (list 'a 1) (list 'b 2)))` ⇒ `(list (list 'a 'b) (list 1 2))`",
+   "hint": "Recurring twice on (rest pairs) in one step is exponential (and the last test times out). Use two simple helpers.",
+   "tags": [
+    "efficiency"
+   ],
+   "starter": ";; unzip: (listof (list Any Any)) -> (list (listof Any) (listof Any))\n(define (unzip pairs)\n  ...)",
+   "tests": [
+    [
+     "(unzip empty)",
+     "(list empty empty)"
+    ],
+    [
+     "(unzip (list (list 'a 1) (list 'b 2)))",
+     "(list (list 'a 'b) (list 1 2))"
+    ],
+    [
+     "(unzip (list (list 1 2)))",
+     "(list (list 1) (list 2))"
+    ],
+    [
+     "(unzip (list (list 'x true) (list 'y false) (list 'z true)))",
+     "(list (list 'x 'y 'z) (list true false true))"
+    ],
+    [
+     "(length (first (unzip (list (list 1 1) (list 2 2) (list 3 3) (list 4 4) (list 5 5) (list 6 6) (list 7 7) (list 8 8) (list 9 9) (list 10 10) (list 11 11) (list 12 12) (list 13 13) (list 14 14) (list 15 15) (list 16 16) (list 17 17) (list 18 18) (list 19 19) (list 20 20) (list 21 21) (list 22 22) (list 23 23) (list 24 24) (list 25 25)))))",
+     "25"
+    ]
+   ],
+   "solution": "(define (firsts pairs)\n  (cond [(empty? pairs) empty]\n        [else (cons (first (first pairs)) (firsts (rest pairs)))]))\n(define (seconds pairs)\n  (cond [(empty? pairs) empty]\n        [else (cons (second (first pairs)) (seconds (rest pairs)))]))\n(define (unzip pairs)\n  (list (firsts pairs) (seconds pairs)))"
+  },
+  {
+   "id": "L11-pred-cons-list",
+   "lecture": 11,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "cons a list",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "setup": "",
+   "expr": "(cons (list 1 2) (list 3 4))"
+  },
+  {
+   "id": "L11-pred-append-nested",
+   "lecture": 11,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "append nested",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "setup": "",
+   "expr": "(append (list 1 2) (list (list 3 4)))"
+  },
+  {
+   "id": "L11-pred-first-second",
+   "lecture": 11,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "first of second",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "setup": "",
+   "expr": "(first (second (list (list 1 2) (list 3 4))))"
+  },
+  {
+   "id": "L11-pred-third-error",
+   "lecture": 11,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "third of 2 rows",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "setup": "",
+   "expr": "(third (list (list 1 2 3) (list 4 5 6)))"
+  },
+  {
+   "id": "L11-pred-length-lol",
+   "lecture": 11,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "length of lol",
+   "src": "post-mortem",
+   "diff": 2,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "hint": "length counts top-level elements only.",
+   "setup": "",
+   "expr": "(length (list empty (list 1 2 3) empty))"
+  },
+  {
+   "id": "L11-pred-index-table",
+   "lecture": 11,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "index-table miss",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "setup": "(define (index n lst)\n  (cond [(empty? lst) empty]\n        [(zero? n) (first lst)]\n        [else (index (sub1 n) (rest lst))]))\n(define (index-table n m table)\n  (index m (index n table)))",
+   "expr": "(index-table 1 2 (list (list 'a 'b 'c) (list 'd 'e)))"
+  },
+  {
+   "id": "L11-pred-expand",
+   "lecture": 11,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "expand",
+   "src": "slides",
+   "diff": 3,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "hint": "Each subset gives two lists; the base case adds one more.",
+   "setup": "(define (expand sym subsets)\n  (cond [(empty? subsets) (cons (list sym) empty)]\n        [else (cons (cons sym (first subsets))\n                    (cons (first subsets)\n                          (expand sym (rest subsets))))]))",
+   "expr": "(expand 'x (list (list 'y) empty))"
+  },
+  {
+   "id": "L11-step-get-y",
+   "lecture": 11,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "point selector",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Show each substitution step.",
+   "setup": "(define (mk-point x y) (list x y))\n(define (get-x p) (first p))\n(define (get-y p) (second p))",
+   "expr": "(get-y (mk-point 3 (+ 1 1)))"
+  },
+  {
+   "id": "L11-step-distance",
+   "lecture": 11,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "distance",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Show each substitution step.",
+   "setup": "(define (get-x p) (first p))\n(define (get-y p) (second p))\n;; d: Point Point -> Num   (distance between two points)\n(define (d p0 p1)\n  (sqrt (+ (sqr (- (get-x p1) (get-x p0)))\n           (sqr (- (get-y p1) (get-y p0))))))",
+   "expr": "(d (list 0 0) (list 3 4))"
+  },
+  {
+   "id": "L11-step-index-table",
+   "lecture": 11,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "index-table",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Show each substitution step.",
+   "setup": "(define (index n lst)\n  (cond [(empty? lst) empty]\n        [(zero? n) (first lst)]\n        [else (index (sub1 n) (rest lst))]))\n(define (index-table n m table)\n  (index m (index n table)))",
+   "expr": "(index-table 1 0 (list (list 'a) (list 'b)))"
+  },
+  {
+   "id": "L11-contract-times",
+   "lecture": 11,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "contract: times",
+   "src": "post-mortem",
+   "diff": 1,
+   "prompt": "Contract for `(times n m)`, which produces an (n+1)×(m+1) multiplication table of naturals?",
+   "accept": [
+    "times: Nat Nat -> (listof (listof Nat))"
+   ],
+   "explain": "A table is a list of rows; each row is a (listof Nat). A06 post-mortem: wrong consumed/produced types were common."
+  },
+  {
+   "id": "L11-contract-classlist",
+   "lecture": 11,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "contract: classlist",
+   "src": "post-mortem",
+   "diff": 2,
+   "prompt": "Contract for `(create-classlist dc course)` (consumes a `DesiredCourses` and a course code like `'CS135`; produces the matching student IDs)?",
+   "accept": [
+    "create-classlist: DesiredCourses Sym -> (listof Nat)",
+    "create-classlist: DesiredCourses Sym -> (listof SID)"
+   ],
+   "explain": "Course codes are Sym; SIDs are Nat. Use the defined type name DesiredCourses, not (listof ...)."
+  },
+  {
+   "id": "L11-mcq-build-lol",
+   "lecture": 11,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "build a list of lists",
+   "src": "post-mortem",
+   "diff": 1,
+   "prompt": "Which expression produces `(list (list 1 2) (list 3))`?",
+   "choices": [
+    "(cons (list 1 2) (list 3))",
+    "(append (list 1 2) (list 3))",
+    "(list (list 1 2) (list 3))",
+    "(cons (list 1 2) (cons 3 empty))"
+   ],
+   "answer": 2,
+   "explain": "cons/append of (list 3) puts 3 itself in the list, not (list 3). Midterm post-mortem: cons vs list vs append mix-ups."
+  },
+  {
+   "id": "L11-mcq-requires",
+   "lecture": 11,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "Requires clause",
+   "src": "post-mortem",
+   "diff": 2,
+   "prompt": "`;; get-column: Matrix Nat -> (listof Num)` (1-based column). Which line belongs under the contract?",
+   "choices": [
+    ";; Requires: 1 <= j <= number of columns in M",
+    ";; Requires: j >= 0",
+    ";; Requires: M is a list",
+    "No Requires needed — Nat covers it"
+   ],
+   "answer": 0,
+   "explain": "Nat allows 0 and too-large indices; the A06 post-mortem notes many missing Requires statements."
+  },
+  {
+   "id": "L11-mcq-perimeter",
+   "lecture": 11,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "perimeter versions",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Slides: `perimeter` uses `(last polygon)` plus `add-segments`; `perimeter/v2` passes the first point along as an extra argument. Why is v2 better?",
+   "choices": [
+    "It traverses the list once instead of twice",
+    "It is O(1)",
+    "It works for non-simple polygons",
+    "v1 is wrong for squares"
+   ],
+   "answer": 0,
+   "explain": "Both are O(n); v1 walks the list twice (once to find the last point)."
+  },
+  {
+   "id": "L12-count-char",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "count-char",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Write `(count-char ch str)`: how many times character `ch` occurs in `str` (case-sensitive).\n\n*L12 rules: only `string->list`, `list->string`, `char=?`/`char<?`… and `string=?`/`string<?`… — no `string-length`, `substring`, `string-append`.*\n\n`(count-char #\\a \"banana\")` ⇒ `3`",
+   "hint": "Wrapper converts with string->list; a helper recurs on the (listof Char).",
+   "tags": [
+    "string"
+   ],
+   "starter": ";; count-char: Char Str -> Nat\n(define (count-char ch str)\n  ...)",
+   "tests": [
+    [
+     "(count-char #\\a \"banana\")",
+     "3"
+    ],
+    [
+     "(count-char #\\a \"\")",
+     "0"
+    ],
+    [
+     "(count-char #\\a \"Aa\")",
+     "1"
+    ],
+    [
+     "(count-char #\\space \" a b \")",
+     "3"
+    ],
+    [
+     "(count-char #\\z \"banana\")",
+     "0"
+    ]
+   ],
+   "solution": "(define (count-char/list ch loc)\n  (cond [(empty? loc) 0]\n        [(char=? ch (first loc)) (+ 1 (count-char/list ch (rest loc)))]\n        [else (count-char/list ch (rest loc))]))\n(define (count-char ch str)\n  (count-char/list ch (string->list str)))",
+   "forbid": [
+    "string-length",
+    "string-ref",
+    "substring",
+    "string-append",
+    "string-upcase",
+    "string-downcase",
+    "char-upcase",
+    "char-downcase",
+    "char-alphabetic?",
+    "char-numeric?",
+    "char-whitespace?",
+    "list-ref",
+    "equal?",
+    "member?",
+    "member",
+    "if"
+   ]
+  },
+  {
+   "id": "L12-count-vowels",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "count-vowels",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Write `(count-vowels str)`: the number of **lowercase** vowels `a e i o u` in `str`.\n\n*L12 rules: only `string->list`, `list->string`, `char=?`/`char<?`… and `string=?`/`string<?`… — no `string-length`, `substring`, `string-append`.*\n\n`(count-vowels \"hello world\")` ⇒ `3`",
+   "tags": [
+    "string"
+   ],
+   "starter": ";; count-vowels: Str -> Nat\n(define (count-vowels str)\n  ...)",
+   "tests": [
+    [
+     "(count-vowels \"hello world\")",
+     "3"
+    ],
+    [
+     "(count-vowels \"\")",
+     "0"
+    ],
+    [
+     "(count-vowels \"rhythm\")",
+     "0"
+    ],
+    [
+     "(count-vowels \"AEIOU aeiou\")",
+     "5"
+    ],
+    [
+     "(count-vowels \"queueing\")",
+     "5"
+    ]
+   ],
+   "solution": "(define (vowel? c)\n  (or (char=? c #\\a) (char=? c #\\e) (char=? c #\\i) (char=? c #\\o) (char=? c #\\u)))\n(define (count-vowels/list loc)\n  (cond [(empty? loc) 0]\n        [(vowel? (first loc)) (+ 1 (count-vowels/list (rest loc)))]\n        [else (count-vowels/list (rest loc))]))\n(define (count-vowels str)\n  (count-vowels/list (string->list str)))",
+   "forbid": [
+    "string-length",
+    "string-ref",
+    "substring",
+    "string-append",
+    "string-upcase",
+    "string-downcase",
+    "char-upcase",
+    "char-downcase",
+    "char-alphabetic?",
+    "char-numeric?",
+    "char-whitespace?",
+    "list-ref",
+    "equal?",
+    "member?",
+    "member",
+    "if"
+   ]
+  },
+  {
+   "id": "L12-palindrome",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "palindrome?",
+   "src": "A07",
+   "diff": 1,
+   "prompt": "Write `(palindrome? str)`: `true` iff `str` reads the same forwards and backwards (exact characters; case and spaces count).\n\n*L12 rules: only `string->list`, `list->string`, `char=?`/`char<?`… and `string=?`/`string<?`… — no `string-length`, `substring`, `string-append`.*\n\n`(palindrome? \"racecar\")` ⇒ `true`",
+   "tags": [
+    "string"
+   ],
+   "starter": ";; palindrome?: Str -> Bool\n(define (palindrome? str)\n  ...)",
+   "tests": [
+    [
+     "(palindrome? \"racecar\")",
+     "true"
+    ],
+    [
+     "(palindrome? \"\")",
+     "true"
+    ],
+    [
+     "(palindrome? \"ab\")",
+     "false"
+    ],
+    [
+     "(palindrome? \"Aa\")",
+     "false"
+    ],
+    [
+     "(palindrome? \"abba\")",
+     "true"
+    ],
+    [
+     "(palindrome? \"a b a\")",
+     "true"
+    ]
+   ],
+   "solution": "(define (palindrome? str)\n  (string=? str (list->string (reverse (string->list str)))))",
+   "forbid": [
+    "string-length",
+    "string-ref",
+    "substring",
+    "string-append",
+    "string-upcase",
+    "string-downcase",
+    "char-upcase",
+    "char-downcase",
+    "char-alphabetic?",
+    "char-numeric?",
+    "char-whitespace?",
+    "list-ref",
+    "equal?",
+    "member?",
+    "member",
+    "if"
+   ]
+  },
+  {
+   "id": "L12-almost-palindrome",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "almost-palindrome?",
+   "src": "A07",
+   "diff": 3,
+   "prompt": "A string is an **almost-palindrome** if deleting exactly one character makes it a palindrome. Write `(almost-palindrome? str)`.\n\n*L12 rules: only `string->list`, `list->string`, `char=?`/`char<?`… and `string=?`/`string<?`… — no `string-length`, `substring`, `string-append`.*\n\n`(almost-palindrome? \"xy\")` ⇒ `true` · `(almost-palindrome? \"\")` ⇒ `false`",
+   "hint": "Try deleting each position: keep the passed prefix (reversed) in an accumulator.",
+   "tags": [
+    "string",
+    "accumulator"
+   ],
+   "starter": ";; almost-palindrome?: Str -> Bool\n(define (almost-palindrome? str)\n  ...)",
+   "tests": [
+    [
+     "(almost-palindrome? \"racecar\")",
+     "true"
+    ],
+    [
+     "(almost-palindrome? \"xy\")",
+     "true"
+    ],
+    [
+     "(almost-palindrome? \"z\")",
+     "true"
+    ],
+    [
+     "(almost-palindrome? \"\")",
+     "false"
+    ],
+    [
+     "(almost-palindrome? \"abbccd\")",
+     "false"
+    ],
+    [
+     "(almost-palindrome? \"aabbcdbbaa\")",
+     "true"
+    ],
+    [
+     "(almost-palindrome? \"abccba\")",
+     "true"
+    ],
+    [
+     "(almost-palindrome? \"a2bccba\")",
+     "true"
+    ],
+    [
+     "(almost-palindrome? \"abcd\")",
+     "false"
+    ]
+   ],
+   "solution": "(define (pal? loc)\n  (string=? (list->string loc) (list->string (reverse loc))))\n;; before: the chars already passed, reversed\n(define (try-deletions before after)\n  (cond [(empty? after) false]\n        [(pal? (append (reverse before) (rest after))) true]\n        [else (try-deletions (cons (first after) before) (rest after))]))\n(define (almost-palindrome? str)\n  (try-deletions empty (string->list str)))",
+   "forbid": [
+    "string-length",
+    "string-ref",
+    "substring",
+    "string-append",
+    "string-upcase",
+    "string-downcase",
+    "char-upcase",
+    "char-downcase",
+    "char-alphabetic?",
+    "char-numeric?",
+    "char-whitespace?",
+    "list-ref",
+    "equal?",
+    "member?",
+    "member",
+    "if"
+   ]
+  },
+  {
+   "id": "L12-str-equal",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "str=? by hand",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Without `string=?` (or any string comparison), write `(str=? s0 s1)`: `true` iff the strings are equal. Compare the character lists in lockstep with `char=?`.\n\n`(str=? \"hello\" \"hello\")` ⇒ `true`",
+   "tags": [
+    "string",
+    "lockstep"
+   ],
+   "starter": ";; str=?: Str Str -> Bool\n(define (str=? s0 s1)\n  ...)",
+   "tests": [
+    [
+     "(str=? \"hello\" \"hello\")",
+     "true"
+    ],
+    [
+     "(str=? \"hello\" \"ciao\")",
+     "false"
+    ],
+    [
+     "(str=? \"\" \"\")",
+     "true"
+    ],
+    [
+     "(str=? \"ab\" \"abc\")",
+     "false"
+    ],
+    [
+     "(str=? \"abc\" \"ab\")",
+     "false"
+    ],
+    [
+     "(str=? \"Ab\" \"ab\")",
+     "false"
+    ]
+   ],
+   "solution": "(define (char-list=? loc0 loc1)\n  (cond [(empty? loc0) (empty? loc1)]\n        [(empty? loc1) false]\n        [else (and (char=? (first loc0) (first loc1))\n                   (char-list=? (rest loc0) (rest loc1)))]))\n(define (str=? s0 s1)\n  (char-list=? (string->list s0) (string->list s1)))",
+   "forbid": [
+    "string-length",
+    "string-ref",
+    "substring",
+    "string-append",
+    "string-upcase",
+    "string-downcase",
+    "char-upcase",
+    "char-downcase",
+    "char-alphabetic?",
+    "char-numeric?",
+    "char-whitespace?",
+    "list-ref",
+    "equal?",
+    "member?",
+    "member",
+    "if",
+    "string=?",
+    "string<?",
+    "string<=?",
+    "string>?",
+    "string>=?",
+    "string-ci=?"
+   ]
+  },
+  {
+   "id": "L12-str-less",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "str<? by hand",
+   "src": "slides",
+   "diff": 3,
+   "prompt": "Without string comparisons, write `(str<? s0 s1)`: lexicographic \"less than\" — compare char by char with `char<?`; if one string is a prefix of the other, the shorter comes first.\n\n`(str<? \"plan\" \"plants\")` ⇒ `true` · `(str<? \"Zebra\" \"apple\")` ⇒ `true`",
+   "hint": "Equal strings are not less-than: check the empty cases carefully.",
+   "tags": [
+    "string",
+    "lockstep"
+   ],
+   "starter": ";; str<?: Str Str -> Bool\n(define (str<? s0 s1)\n  ...)",
+   "tests": [
+    [
+     "(str<? \"planet\" \"plants\")",
+     "true"
+    ],
+    [
+     "(str<? \"plan\" \"plants\")",
+     "true"
+    ],
+    [
+     "(str<? \"\" \"plants\")",
+     "true"
+    ],
+    [
+     "(str<? \"plants\" \"plan\")",
+     "false"
+    ],
+    [
+     "(str<? \"abc\" \"abc\")",
+     "false"
+    ],
+    [
+     "(str<? \"\" \"\")",
+     "false"
+    ],
+    [
+     "(str<? \"Zebra\" \"apple\")",
+     "true"
+    ],
+    [
+     "(str<? \"b\" \"abc\")",
+     "false"
+    ]
+   ],
+   "solution": "(define (char-list<? loc0 loc1)\n  (cond [(empty? loc0) (not (empty? loc1))]\n        [(empty? loc1) false]\n        [(char=? (first loc0) (first loc1))\n         (char-list<? (rest loc0) (rest loc1))]\n        [else (char<? (first loc0) (first loc1))]))\n(define (str<? s0 s1)\n  (char-list<? (string->list s0) (string->list s1)))",
+   "forbid": [
+    "string-length",
+    "string-ref",
+    "substring",
+    "string-append",
+    "string-upcase",
+    "string-downcase",
+    "char-upcase",
+    "char-downcase",
+    "char-alphabetic?",
+    "char-numeric?",
+    "char-whitespace?",
+    "list-ref",
+    "equal?",
+    "member?",
+    "member",
+    "if",
+    "string=?",
+    "string<?",
+    "string<=?",
+    "string>?",
+    "string>=?",
+    "string-ci<?"
+   ]
+  },
+  {
+   "id": "L12-split-words",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "split-words",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Write `(split-words str)`: the words of `str`, in order, where words are separated by one or more `#\\space`. No empty strings in the result.\n\n*L12 rules: only `string->list`, `list->string`, `char=?`/`char<?`… and `string=?`/`string<?`… — no `string-length`, `substring`, `string-append`.*\n\n`(split-words \"  hi  there \")` ⇒ `(list \"hi\" \"there\")`",
+   "hint": "Accumulate the current word's chars; emit it (if non-empty) at a space or at the end.",
+   "tags": [
+    "string",
+    "accumulator"
+   ],
+   "starter": ";; split-words: Str -> (listof Str)\n(define (split-words str)\n  ...)",
+   "tests": [
+    [
+     "(split-words \"hello world\")",
+     "(list \"hello\" \"world\")"
+    ],
+    [
+     "(split-words \"\")",
+     "empty"
+    ],
+    [
+     "(split-words \"   \")",
+     "empty"
+    ],
+    [
+     "(split-words \"  hi  there \")",
+     "(list \"hi\" \"there\")"
+    ],
+    [
+     "(split-words \"one\")",
+     "(list \"one\")"
+    ],
+    [
+     "(split-words \"a b c\")",
+     "(list \"a\" \"b\" \"c\")"
+    ]
+   ],
+   "solution": "(define (word-then cur words)\n  (cond [(empty? cur) words]\n        [else (cons (list->string (reverse cur)) words)]))\n;; cur: chars of the current word so far, reversed\n(define (split/acc loc cur)\n  (cond [(empty? loc) (word-then cur empty)]\n        [(char=? (first loc) #\\space) (word-then cur (split/acc (rest loc) empty))]\n        [else (split/acc (rest loc) (cons (first loc) cur))]))\n(define (split-words str)\n  (split/acc (string->list str) empty))",
+   "forbid": [
+    "string-length",
+    "string-ref",
+    "substring",
+    "string-append",
+    "string-upcase",
+    "string-downcase",
+    "char-upcase",
+    "char-downcase",
+    "char-alphabetic?",
+    "char-numeric?",
+    "char-whitespace?",
+    "list-ref",
+    "equal?",
+    "member?",
+    "member",
+    "if",
+    "string-split"
+   ]
+  },
+  {
+   "id": "L12-rle",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "run-length encode",
+   "src": "web",
+   "diff": 3,
+   "prompt": "Write `(rle str)`: run-length encoding as a `(listof (list Char Nat))` — each maximal run of equal characters becomes `(list char run-length)`, in order.\n\n*L12 rules: only `string->list`, `list->string`, `char=?`/`char<?`… and `string=?`/`string<?`… — no `string-length`, `substring`, `string-append`.*\n\n`(rle \"aaabcc\")` ⇒ `(list (list #\\a 3) (list #\\b 1) (list #\\c 2))`",
+   "hint": "Encode the rest first; then either extend its first run or start a new one.",
+   "tags": [
+    "string"
+   ],
+   "starter": ";; rle: Str -> (listof (list Char Nat))\n(define (rle str)\n  ...)",
+   "tests": [
+    [
+     "(rle \"aaabcc\")",
+     "(list (list #\\a 3) (list #\\b 1) (list #\\c 2))"
+    ],
+    [
+     "(rle \"\")",
+     "empty"
+    ],
+    [
+     "(rle \"abab\")",
+     "(list (list #\\a 1) (list #\\b 1) (list #\\a 1) (list #\\b 1))"
+    ],
+    [
+     "(rle \"zzzz\")",
+     "(list (list #\\z 4))"
+    ],
+    [
+     "(rle \"aA\")",
+     "(list (list #\\a 1) (list #\\A 1))"
+    ],
+    [
+     "(rle \"  x\")",
+     "(list (list #\\space 2) (list #\\x 1))"
+    ]
+   ],
+   "solution": "(define (add-char c runs)\n  (cond [(and (cons? runs) (char=? c (first (first runs))))\n         (cons (list c (add1 (second (first runs)))) (rest runs))]\n        [else (cons (list c 1) runs)]))\n(define (rle/list loc)\n  (cond [(empty? loc) empty]\n        [else (add-char (first loc) (rle/list (rest loc)))]))\n(define (rle str)\n  (rle/list (string->list str)))",
+   "forbid": [
+    "string-length",
+    "string-ref",
+    "substring",
+    "string-append",
+    "string-upcase",
+    "string-downcase",
+    "char-upcase",
+    "char-downcase",
+    "char-alphabetic?",
+    "char-numeric?",
+    "char-whitespace?",
+    "list-ref",
+    "equal?",
+    "member?",
+    "member",
+    "if"
+   ]
+  },
+  {
+   "id": "L12-char-freq",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "char frequency",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Write `(char-freq str)`: a dictionary `(listof (list Char Nat))` giving each distinct character's count, ordered by **first appearance**.\n\n*L12 rules: only `string->list`, `list->string`, `char=?`/`char<?`… and `string=?`/`string<?`… — no `string-length`, `substring`, `string-append`.*\n\n`(char-freq \"hello\")` ⇒ `(list (list #\\h 1) (list #\\e 1) (list #\\l 2) (list #\\o 1))`",
+   "hint": "Accumulate the dictionary left to right; a helper bumps a count or appends a new pair at the end.",
+   "tags": [
+    "string",
+    "dictionary",
+    "accumulator"
+   ],
+   "starter": ";; char-freq: Str -> (listof (list Char Nat))\n(define (char-freq str)\n  ...)",
+   "tests": [
+    [
+     "(char-freq \"hello\")",
+     "(list (list #\\h 1) (list #\\e 1) (list #\\l 2) (list #\\o 1))"
+    ],
+    [
+     "(char-freq \"\")",
+     "empty"
+    ],
+    [
+     "(char-freq \"aaa\")",
+     "(list (list #\\a 3))"
+    ],
+    [
+     "(char-freq \"abcba\")",
+     "(list (list #\\a 2) (list #\\b 2) (list #\\c 1))"
+    ],
+    [
+     "(char-freq \"Aa a\")",
+     "(list (list #\\A 1) (list #\\a 2) (list #\\space 1))"
+    ]
+   ],
+   "solution": "(define (bump c al)\n  (cond [(empty? al) (list (list c 1))]\n        [(char=? c (first (first al)))\n         (cons (list c (add1 (second (first al)))) (rest al))]\n        [else (cons (first al) (bump c (rest al)))]))\n(define (freq/acc loc al)\n  (cond [(empty? loc) al]\n        [else (freq/acc (rest loc) (bump (first loc) al))]))\n(define (char-freq str)\n  (freq/acc (string->list str) empty))",
+   "forbid": [
+    "string-length",
+    "string-ref",
+    "substring",
+    "string-append",
+    "string-upcase",
+    "string-downcase",
+    "char-upcase",
+    "char-downcase",
+    "char-alphabetic?",
+    "char-numeric?",
+    "char-whitespace?",
+    "list-ref",
+    "equal?",
+    "member?",
+    "member",
+    "if"
+   ]
+  },
+  {
+   "id": "L12-caesar",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "caesar shift",
+   "src": "web",
+   "diff": 2,
+   "prompt": "Write `(caesar str k)`: shift each lowercase letter `a`–`z` forward `k` places, wrapping `z`→`a`; other characters unchanged. **Permission granted:** `char->integer`, `integer->char` (`#\\a` is 97).\n\n`(caesar \"abz\" 1)` ⇒ `\"bca\"` · `(caesar \"Hello, world\" 3)` ⇒ `\"Hhoor, zruog\"`",
+   "hint": "Map the letter to 0–25, add k, take remainder 26, map back.",
+   "tags": [
+    "string"
+   ],
+   "starter": ";; caesar: Str Nat -> Str\n(define (caesar str k)\n  ...)",
+   "tests": [
+    [
+     "(caesar \"abz\" 1)",
+     "(identity \"bca\")"
+    ],
+    [
+     "(caesar \"Hello, world\" 3)",
+     "(identity \"Hhoor, zruog\")"
+    ],
+    [
+     "(caesar \"\" 5)",
+     "(identity \"\")"
+    ],
+    [
+     "(caesar \"xyz\" 0)",
+     "(identity \"xyz\")"
+    ],
+    [
+     "(caesar \"abc\" 26)",
+     "(identity \"abc\")"
+    ],
+    [
+     "(caesar \"a-z\" 27)",
+     "(identity \"b-a\")"
+    ]
+   ],
+   "solution": "(define (shift c k)\n  (cond [(and (char<=? #\\a c) (char<=? c #\\z))\n         (integer->char (+ 97 (remainder (+ (- (char->integer c) 97) k) 26)))]\n        [else c]))\n(define (shift-all loc k)\n  (cond [(empty? loc) empty]\n        [else (cons (shift (first loc) k) (shift-all (rest loc) k))]))\n(define (caesar str k)\n  (list->string (shift-all (string->list str) k)))",
+   "forbid": [
+    "string-length",
+    "string-ref",
+    "substring",
+    "string-append",
+    "list-ref",
+    "if"
+   ]
+  },
+  {
+   "id": "L12-capitalize-words",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "capitalize words",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Using the given `upcase`, write `(capitalize-words str)`: uppercase the first character of every word (a word follows the start of the string or a `#\\space`). Keep all spaces.\n\n*L12 rules: only `string->list`, `list->string`, `char=?`/`char<?`… and `string=?`/`string<?`… — no `string-length`, `substring`, `string-append`.*\n\n`(capitalize-words \"hello big world\")` ⇒ `\"Hello Big World\"`",
+   "hint": "Accumulator: was the previous character a space (or are we at the start)?",
+   "tags": [
+    "string",
+    "accumulator"
+   ],
+   "preamble": ";; upcase: Char -> Char   (a–z become A–Z; anything else unchanged)\n(define (upcase c)\n  (cond [(and (char<=? #\\a c) (char<=? c #\\z))\n         (integer->char (- (char->integer c) 32))]\n        [else c]))",
+   "starter": ";; capitalize-words: Str -> Str\n(define (capitalize-words str)\n  ...)",
+   "tests": [
+    [
+     "(capitalize-words \"hello big world\")",
+     "(identity \"Hello Big World\")"
+    ],
+    [
+     "(capitalize-words \"\")",
+     "(identity \"\")"
+    ],
+    [
+     "(capitalize-words \"x\")",
+     "(identity \"X\")"
+    ],
+    [
+     "(capitalize-words \" a  b\")",
+     "(identity \" A  B\")"
+    ],
+    [
+     "(capitalize-words \"already Up\")",
+     "(identity \"Already Up\")"
+    ],
+    [
+     "(capitalize-words \"cs135 rocks\")",
+     "(identity \"Cs135 Rocks\")"
+    ]
+   ],
+   "solution": "(define (cap/acc loc at-start?)\n  (cond [(empty? loc) empty]\n        [at-start? (cons (upcase (first loc))\n                         (cap/acc (rest loc) (char=? (first loc) #\\space)))]\n        [else (cons (first loc)\n                    (cap/acc (rest loc) (char=? (first loc) #\\space)))]))\n(define (capitalize-words str)\n  (list->string (cap/acc (string->list str) true)))",
+   "forbid": [
+    "string-length",
+    "string-ref",
+    "substring",
+    "string-append",
+    "string-upcase",
+    "string-downcase",
+    "char-upcase",
+    "char-downcase",
+    "char-alphabetic?",
+    "char-numeric?",
+    "char-whitespace?",
+    "list-ref",
+    "equal?",
+    "member?",
+    "member",
+    "if",
+    "char->integer",
+    "integer->char"
+   ]
+  },
+  {
+   "id": "L12-lookup",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "AL lookup",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "`AL` and `marks` are given. Write `(lookup key al)`: the value paired with `key`, or `empty` if `key` is absent.\n\n`(lookup \"bjones\" marks)` ⇒ `64` · `(lookup \"dleeted\" marks)` ⇒ `empty`",
+   "tags": [
+    "dictionary"
+   ],
+   "preamble": ";; An association list (AL) is a (listof (list Str Num))\n;; Requires: each key (Str) is unique\n(define marks\n  (list (list \"asmith\" 87)\n        (list \"bjones\" 64)\n        (list \"cwang\" 87)))",
+   "starter": ";; lookup: Str AL -> (anyof Num empty)\n(define (lookup key al)\n  ...)",
+   "tests": [
+    [
+     "(lookup \"bjones\" marks)",
+     "64"
+    ],
+    [
+     "(lookup \"dleeted\" marks)",
+     "empty"
+    ],
+    [
+     "(lookup \"asmith\" marks)",
+     "87"
+    ],
+    [
+     "(lookup \"cwang\" marks)",
+     "87"
+    ],
+    [
+     "(lookup \"x\" empty)",
+     "empty"
+    ],
+    [
+     "(lookup \"CWANG\" marks)",
+     "empty"
+    ]
+   ],
+   "solution": "(define (lookup key al)\n  (cond [(empty? al) empty]\n        [(string=? (first (first al)) key) (second (first al))]\n        [else (lookup key (rest al))]))",
+   "forbid": [
+    "equal?",
+    "assoc",
+    "if"
+   ]
+  },
+  {
+   "id": "L12-al-add",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "AL add",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "`AL` and `marks` are given. Write `(add key value al)`: put `(list key value)` at the **front** and remove any old pair with the same key (other pairs keep their order).\n\n`(add \"cwang\" 100 marks)` ⇒ `(list (list \"cwang\" 100) (list \"asmith\" 87) (list \"bjones\" 64))`",
+   "hint": "Write delete first; add is then one line.",
+   "tags": [
+    "dictionary"
+   ],
+   "preamble": ";; An association list (AL) is a (listof (list Str Num))\n;; Requires: each key (Str) is unique\n(define marks\n  (list (list \"asmith\" 87)\n        (list \"bjones\" 64)\n        (list \"cwang\" 87)))",
+   "starter": ";; add: Str Num AL -> AL\n(define (add key value al)\n  ...)",
+   "tests": [
+    [
+     "(add \"cwang\" 100 marks)",
+     "(list (list \"cwang\" 100) (list \"asmith\" 87) (list \"bjones\" 64))"
+    ],
+    [
+     "(add \"eyefaild\" 48 marks)",
+     "(list (list \"eyefaild\" 48) (list \"asmith\" 87) (list \"bjones\" 64) (list \"cwang\" 87))"
+    ],
+    [
+     "(add \"a\" 1 empty)",
+     "(list (list \"a\" 1))"
+    ],
+    [
+     "(add \"asmith\" 0 marks)",
+     "(list (list \"asmith\" 0) (list \"bjones\" 64) (list \"cwang\" 87))"
+    ],
+    [
+     "(add \"bjones\" 64 marks)",
+     "(list (list \"bjones\" 64) (list \"asmith\" 87) (list \"cwang\" 87))"
+    ]
+   ],
+   "solution": "(define (delete key al)\n  (cond [(empty? al) empty]\n        [(string=? (first (first al)) key) (rest al)]\n        [else (cons (first al) (delete key (rest al)))]))\n(define (add key value al)\n  (cons (list key value) (delete key al)))",
+   "forbid": [
+    "equal?",
+    "if"
+   ]
+  },
+  {
+   "id": "L12-points",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "C&D points",
+   "src": "A07",
+   "diff": 2,
+   "prompt": "`Ledger` and `cnd` are given. Write `(points name ledger)`: coffees earn 1 point, donuts 2. Produce `empty` if `name` has no entry (names are case-sensitive).\n\n`(points \"Isaac\" cnd)` ⇒ `5` · `(points \"isaac\" cnd)` ⇒ `empty`",
+   "tags": [
+    "dictionary"
+   ],
+   "preamble": ";; A Tab is a (list Nat Nat)        ; (list coffees donuts)\n;; An Entry is a (list Str Tab)\n;; A Ledger is a (listof Entry)\n;; Requires: names unique, sorted by string<?\n(define cnd\n  (list (list \"Bianca\" (list 2 0))\n        (list \"Gia\"    (list 0 0))\n        (list \"Isaac\"  (list 3 1))\n        (list \"Leo\"    (list 0 4))))",
+   "starter": ";; points: Str Ledger -> (anyof Nat empty)\n(define (points name ledger)\n  ...)",
+   "tests": [
+    [
+     "(points \"Isaac\" cnd)",
+     "5"
+    ],
+    [
+     "(points \"Leo\" cnd)",
+     "8"
+    ],
+    [
+     "(points \"Bianca\" cnd)",
+     "2"
+    ],
+    [
+     "(points \"Gia\" cnd)",
+     "0"
+    ],
+    [
+     "(points \"Zoe\" cnd)",
+     "empty"
+    ],
+    [
+     "(points \"isaac\" cnd)",
+     "empty"
+    ],
+    [
+     "(points \"Isaac\" empty)",
+     "empty"
+    ]
+   ],
+   "solution": "(define (tab-points tab)\n  (+ (first tab) (* 2 (second tab))))\n(define (points name ledger)\n  (cond [(empty? ledger) empty]\n        [(string=? name (first (first ledger))) (tab-points (second (first ledger)))]\n        [else (points name (rest ledger))]))",
+   "forbid": [
+    "equal?",
+    "if"
+   ]
+  },
+  {
+   "id": "L12-place-order",
+   "lecture": 12,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "C&D place-order",
+   "src": "A07",
+   "diff": 3,
+   "prompt": "`Ledger` and `cnd` are given. Write `(place-order entry ledger)`: the `Tab` in `entry` is a new order. Existing customer: add it item by item. New customer: credit the order **×10** and insert the entry keeping alphabetical (`string<?`) order. A new `(list 0 0)` order still creates an entry.\n\n`(place-order (list \"Isaac\" (list 1 1)) cnd)` ⇒ Isaac's tab becomes `(list 4 2)`",
+   "hint": "Walk the sorted ledger: insert as soon as the name is smaller than the current key; merge if equal.",
+   "tags": [
+    "dictionary"
+   ],
+   "preamble": ";; A Tab is a (list Nat Nat)        ; (list coffees donuts)\n;; An Entry is a (list Str Tab)\n;; A Ledger is a (listof Entry)\n;; Requires: names unique, sorted by string<?\n(define cnd\n  (list (list \"Bianca\" (list 2 0))\n        (list \"Gia\"    (list 0 0))\n        (list \"Isaac\"  (list 3 1))\n        (list \"Leo\"    (list 0 4))))",
+   "starter": ";; place-order: Entry Ledger -> Ledger\n(define (place-order entry ledger)\n  ...)",
+   "tests": [
+    [
+     "(place-order (list \"Gia\" (list 1 2)) cnd)",
+     "(list (list \"Bianca\" (list 2 0)) (list \"Gia\" (list 1 2)) (list \"Isaac\" (list 3 1)) (list \"Leo\" (list 0 4)))"
+    ],
+    [
+     "(place-order (list \"Isaac\" (list 1 1)) cnd)",
+     "(list (list \"Bianca\" (list 2 0)) (list \"Gia\" (list 0 0)) (list \"Isaac\" (list 4 2)) (list \"Leo\" (list 0 4)))"
+    ],
+    [
+     "(place-order (list \"Eila\" (list 1 0)) cnd)",
+     "(list (list \"Bianca\" (list 2 0)) (list \"Eila\" (list 10 0)) (list \"Gia\" (list 0 0)) (list \"Isaac\" (list 3 1)) (list \"Leo\" (list 0 4)))"
+    ],
+    [
+     "(place-order (list \"Zoe\" (list 0 1)) cnd)",
+     "(list (list \"Bianca\" (list 2 0)) (list \"Gia\" (list 0 0)) (list \"Isaac\" (list 3 1)) (list \"Leo\" (list 0 4)) (list \"Zoe\" (list 0 10)))"
+    ],
+    [
+     "(place-order (list \"Mason\" (list 1 1)) empty)",
+     "(list (list \"Mason\" (list 10 10)))"
+    ],
+    [
+     "(place-order (list \"Jake\" (list 1 0)) (place-order (list \"Jake\" (list 0 0)) empty))",
+     "(list (list \"Jake\" (list 1 0)))"
+    ],
+    [
+     "(place-order (list \"Al\" (list 2 3)) cnd)",
+     "(list (list \"Al\" (list 20 30)) (list \"Bianca\" (list 2 0)) (list \"Gia\" (list 0 0)) (list \"Isaac\" (list 3 1)) (list \"Leo\" (list 0 4)))"
+    ]
+   ],
+   "solution": "(define (add-tabs t1 t2)\n  (list (+ (first t1) (first t2)) (+ (second t1) (second t2))))\n(define (place-order entry ledger)\n  (cond [(or (empty? ledger) (string<? (first entry) (first (first ledger))))\n         (cons (list (first entry)\n                     (list (* 10 (first (second entry))) (* 10 (second (second entry)))))\n               ledger)]\n        [(string=? (first entry) (first (first ledger)))\n         (cons (list (first entry) (add-tabs (second entry) (second (first ledger))))\n               (rest ledger))]\n        [else (cons (first ledger) (place-order entry (rest ledger)))]))",
+   "forbid": [
+    "equal?",
+    "if",
+    "sort"
+   ]
+  },
+  {
+   "id": "L12-pred-string-list",
+   "lecture": 12,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "string->list",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "setup": "",
+   "expr": "(string->list \"hi you\")"
+  },
+  {
+   "id": "L12-pred-reverse-string",
+   "lecture": 12,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "reverse a string",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "setup": "",
+   "expr": "(string=? (list->string (reverse (string->list \"stressed\"))) \"desserts\")"
+  },
+  {
+   "id": "L12-pred-char-case",
+   "lecture": 12,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "char<? case",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "hint": "Compare code points: all uppercase letters come before all lowercase.",
+   "setup": "",
+   "expr": "(char<? #\\a #\\B)"
+  },
+  {
+   "id": "L12-pred-string-case",
+   "lecture": 12,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "string<? case",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "setup": "",
+   "expr": "(string<? \"Zebra\" \"apple\")"
+  },
+  {
+   "id": "L12-pred-prefix-order",
+   "lecture": 12,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "prefix order",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "setup": "",
+   "expr": "(string<? \"apple\" \"app\")"
+  },
+  {
+   "id": "L12-pred-string-char",
+   "lecture": 12,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "string=? on a char",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "hint": "A Char is not a Str.",
+   "setup": "",
+   "expr": "(string=? \"a\" #\\a)"
+  },
+  {
+   "id": "L12-pred-al-add",
+   "lecture": 12,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "AL add moves key",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "setup": ";; An association list (AL) is a (listof (list Str Num))\n;; Requires: each key (Str) is unique\n(define marks\n  (list (list \"asmith\" 87)\n        (list \"bjones\" 64)\n        (list \"cwang\" 87)))\n(define (delete key al)\n  (cond [(empty? al) empty]\n        [(string=? (first (first al)) key) (rest al)]\n        [else (cons (first al) (delete key (rest al)))]))\n(define (add key value al)\n  (cons (list key value) (delete key al)))",
+   "expr": "(add \"cwang\" 100 marks)"
+  },
+  {
+   "id": "L12-pred-list-string-error",
+   "lecture": 12,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "list->string mixed",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "hint": "list->string needs a (listof Char).",
+   "setup": "",
+   "expr": "(list->string (list #\\a \"b\" #\\c))"
+  },
+  {
+   "id": "L12-step-reverse",
+   "lecture": 12,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "reverse a string",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Show each substitution step.",
+   "setup": "",
+   "expr": "(list->string (cons #\\c (reverse (string->list \"ab\"))))"
+  },
+  {
+   "id": "L12-step-str-eq",
+   "lecture": 12,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "str=? trace",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Show each substitution step.",
+   "setup": "(define (char-list=? loc0 loc1)\n  (cond [(empty? loc0) (empty? loc1)]\n        [(empty? loc1) false]\n        [else (and (char=? (first loc0) (first loc1))\n                   (char-list=? (rest loc0) (rest loc1)))]))\n(define (str=? s0 s1)\n  (char-list=? (string->list s0) (string->list s1)))",
+   "expr": "(str=? \"a\" \"b\")"
+  },
+  {
+   "id": "L12-step-lookup",
+   "lecture": 12,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "lookup trace",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Show each substitution step.",
+   "setup": "(define (lookup key al)\n  (cond [(empty? al) empty]\n        [(string=? (first (first al)) key) (second (first al))]\n        [else (lookup key (rest al))]))",
+   "expr": "(lookup \"b\" (list (list \"a\" 1) (list \"b\" 2)))"
+  },
+  {
+   "id": "L12-step-delete",
+   "lecture": 12,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "delete trace",
+   "src": "slides",
+   "diff": 3,
+   "prompt": "Show each substitution step.",
+   "setup": "(define (delete key al)\n  (cond [(empty? al) empty]\n        [(string=? (first (first al)) key) (rest al)]\n        [else (cons (first al) (delete key (rest al)))]))",
+   "expr": "(delete \"a\" (list (list \"b\" 1) (list \"a\" 2)))"
+  },
+  {
+   "id": "L12-contract-lookup",
+   "lecture": 12,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "contract: lookup",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "An `AL` is a `(listof (list Str Num))`. Contract for `(lookup key al)`, which produces the value or `empty` when the key is missing?",
+   "accept": [
+    "lookup: Str AL -> (anyof Num empty)",
+    "lookup: Str (listof (list Str Num)) -> (anyof Num empty)"
+   ],
+   "explain": "Two possible outputs ⇒ anyof. Writing just Num is the classic mistake."
+  },
+  {
+   "id": "L12-contract-points",
+   "lecture": 12,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "contract: points",
+   "src": "post-mortem",
+   "diff": 2,
+   "prompt": "Contract for `(points name ledger)` (a `Ledger` is a defined type; it produces the customer's points, or `empty` if the name is absent)?",
+   "accept": [
+    "points: Str Ledger -> (anyof Nat empty)"
+   ],
+   "explain": "A07 post-mortem: many wrote Nat as the output; it must be (anyof Nat empty). Also: Str, not String."
+  },
+  {
+   "id": "L12-mcq-allowed",
+   "lecture": 12,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "allowed string tools",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Which may you use in L12 code **without** special permission?",
+   "choices": [
+    "string-length",
+    "string-append",
+    "string->list",
+    "substring"
+   ],
+   "answer": 2,
+   "explain": "Allowed: string->list, list->string, string=?, string<? (and <=, >, >=), char=?, char<? (and friends). All else needs permission."
+  },
+  {
+   "id": "L12-mcq-sort-order",
+   "lecture": 12,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "string<? order",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Sorted ascending by `string<?`, the strings `\"b\" \"B\" \"a\" \"A\" \"ab\"` become:",
+   "choices": [
+    "\"A\" \"B\" \"a\" \"ab\" \"b\"",
+    "\"a\" \"A\" \"ab\" \"b\" \"B\"",
+    "\"A\" \"a\" \"ab\" \"B\" \"b\"",
+    "\"a\" \"ab\" \"b\" \"A\" \"B\""
+   ],
+   "answer": 0,
+   "explain": "Code points: uppercase (65–90) < lowercase (97–122); a prefix comes before its extensions."
+  },
+  {
+   "id": "L13-count-nodes",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "count-nodes",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Helpers and `example-bt` are given. Write `(count-nodes bt)`: the number of nodes.\n\n`(count-nodes example-bt)` ⇒ `4`",
+   "tags": [
+    "binary tree"
+   ],
+   "preamble": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define example-bt\n  (mk-node 5 (mk-node 1 empty empty)\n             (mk-node 6 empty (mk-node 14 empty empty))))\n(define example-bt2\n  (mk-node 6\n           (mk-node 3 (mk-node 2 empty empty) (mk-node 45 empty empty))\n           (mk-node 10 empty\n                    (mk-node 3 (mk-node 9 empty empty) (mk-node 5 empty empty)))))",
+   "starter": ";; count-nodes: BT -> Nat\n(define (count-nodes bt)\n  ...)",
+   "tests": [
+    [
+     "(count-nodes empty)",
+     "0"
+    ],
+    [
+     "(count-nodes example-bt)",
+     "4"
+    ],
+    [
+     "(count-nodes (mk-node 7 empty empty))",
+     "1"
+    ],
+    [
+     "(count-nodes example-bt2)",
+     "8"
+    ],
+    [
+     "(count-nodes (mk-node 1 empty (mk-node 2 empty (mk-node 3 empty empty))))",
+     "3"
+    ]
+   ],
+   "solution": "(define (count-nodes bt)\n  (cond [(empty? bt) 0]\n        [else (+ 1 (count-nodes (get-left bt)) (count-nodes (get-right bt)))]))"
+  },
+  {
+   "id": "L13-bt-contains",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "bt-contains?",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Helpers are given. Write `(bt-contains? n bt)`: does any node of the (not necessarily ordered) binary tree of numbers have label `n`?\n\n`(bt-contains? 9 example-bt2)` ⇒ `true`",
+   "tags": [
+    "binary tree"
+   ],
+   "preamble": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define example-bt2\n  (mk-node 6\n           (mk-node 3 (mk-node 2 empty empty) (mk-node 45 empty empty))\n           (mk-node 10 empty\n                    (mk-node 3 (mk-node 9 empty empty) (mk-node 5 empty empty)))))",
+   "starter": ";; bt-contains?: Num BT -> Bool\n;; Requires: labels are numbers\n(define (bt-contains? n bt)\n  ...)",
+   "tests": [
+    [
+     "(bt-contains? 2 example-bt2)",
+     "true"
+    ],
+    [
+     "(bt-contains? 3 example-bt2)",
+     "true"
+    ],
+    [
+     "(bt-contains? 7 example-bt2)",
+     "false"
+    ],
+    [
+     "(bt-contains? 5 example-bt2)",
+     "true"
+    ],
+    [
+     "(bt-contains? 1 empty)",
+     "false"
+    ],
+    [
+     "(bt-contains? 45 example-bt2)",
+     "true"
+    ]
+   ],
+   "solution": "(define (bt-contains? n bt)\n  (cond [(empty? bt) false]\n        [(= (get-label bt) n) true]\n        [else (or (bt-contains? n (get-left bt))\n                  (bt-contains? n (get-right bt)))]))"
+  },
+  {
+   "id": "L13-bst-contains",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "bst-contains?",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Helpers, `example-bt` (a BST) and `bst7` are given. Write `(bst-contains? n bst)` using the BST ordering property — recur into **only one** subtree.\n\n`(bst-contains? 14 example-bt)` ⇒ `true`",
+   "hint": "No `or` of two recursive calls — that would be the plain BT search.",
+   "tags": [
+    "BST"
+   ],
+   "preamble": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define example-bt\n  (mk-node 5 (mk-node 1 empty empty)\n             (mk-node 6 empty (mk-node 14 empty empty))))\n(define bst7\n  (mk-node 8 (mk-node 4 (mk-node 2 empty empty) (mk-node 6 empty empty))\n             (mk-node 12 (mk-node 10 empty empty) (mk-node 14 empty empty))))",
+   "starter": ";; bst-contains?: Nat BST -> Bool\n(define (bst-contains? n bst)\n  ...)",
+   "tests": [
+    [
+     "(bst-contains? 1 example-bt)",
+     "true"
+    ],
+    [
+     "(bst-contains? 6 example-bt)",
+     "true"
+    ],
+    [
+     "(bst-contains? 8 example-bt)",
+     "false"
+    ],
+    [
+     "(bst-contains? 10 bst7)",
+     "true"
+    ],
+    [
+     "(bst-contains? 7 bst7)",
+     "false"
+    ],
+    [
+     "(bst-contains? 3 empty)",
+     "false"
+    ]
+   ],
+   "solution": "(define (bst-contains? n bst)\n  (cond [(empty? bst) false]\n        [(= (get-label bst) n) true]\n        [(> (get-label bst) n) (bst-contains? n (get-left bst))]\n        [else (bst-contains? n (get-right bst))]))"
+  },
+  {
+   "id": "L13-bst-max",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "bst-max",
+   "src": "original",
+   "diff": 1,
+   "prompt": "Helpers and `bst7` are given. Write `(bst-max bst)`: the largest label of a non-empty BST, without visiting left subtrees.\n\n`(bst-max bst7)` ⇒ `14`",
+   "tags": [
+    "BST"
+   ],
+   "preamble": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define bst7\n  (mk-node 8 (mk-node 4 (mk-node 2 empty empty) (mk-node 6 empty empty))\n             (mk-node 12 (mk-node 10 empty empty) (mk-node 14 empty empty))))",
+   "starter": ";; bst-max: BST -> Nat\n;; Requires: bst is non-empty\n(define (bst-max bst)\n  ...)",
+   "tests": [
+    [
+     "(bst-max bst7)",
+     "14"
+    ],
+    [
+     "(bst-max (mk-node 7 empty empty))",
+     "7"
+    ],
+    [
+     "(bst-max (mk-node 9 (mk-node 3 empty empty) empty))",
+     "9"
+    ],
+    [
+     "(bst-max (mk-node 2 (mk-node 1 empty empty) (mk-node 50 (mk-node 20 empty empty) empty)))",
+     "50"
+    ],
+    [
+     "(bst-max (mk-node 1 empty (mk-node 2 empty (mk-node 3 empty empty))))",
+     "3"
+    ]
+   ],
+   "solution": "(define (bst-max bst)\n  (cond [(empty? (get-right bst)) (get-label bst)]\n        [else (bst-max (get-right bst))]))"
+  },
+  {
+   "id": "L13-height",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "height",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Helpers, `example-bt`, `example-bt2` are given. Write `(height bt)`: number of nodes on the longest root-to-leaf path (`empty` ⇒ 0, a single node ⇒ 1).\n\n`(height example-bt)` ⇒ `3`",
+   "tags": [
+    "binary tree"
+   ],
+   "preamble": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define example-bt\n  (mk-node 5 (mk-node 1 empty empty)\n             (mk-node 6 empty (mk-node 14 empty empty))))\n(define example-bt2\n  (mk-node 6\n           (mk-node 3 (mk-node 2 empty empty) (mk-node 45 empty empty))\n           (mk-node 10 empty\n                    (mk-node 3 (mk-node 9 empty empty) (mk-node 5 empty empty)))))",
+   "starter": ";; height: BT -> Nat\n(define (height bt)\n  ...)",
+   "tests": [
+    [
+     "(height empty)",
+     "0"
+    ],
+    [
+     "(height (mk-node 7 empty empty))",
+     "1"
+    ],
+    [
+     "(height example-bt)",
+     "3"
+    ],
+    [
+     "(height example-bt2)",
+     "4"
+    ],
+    [
+     "(height (mk-node 1 empty (mk-node 2 empty (mk-node 3 empty empty))))",
+     "3"
+    ],
+    [
+     "(height (mk-node 1 (mk-node 2 (mk-node 3 empty empty) empty) (mk-node 4 empty empty)))",
+     "3"
+    ]
+   ],
+   "solution": "(define (height bt)\n  (cond [(empty? bt) 0]\n        [else (add1 (max (height (get-left bt)) (height (get-right bt))))]))"
+  },
+  {
+   "id": "L13-mirror",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "mirror",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Helpers and `example-bt` are given. Write `(mirror bt)`: swap left and right children at **every** node.\n\n`(mirror (mk-node 1 (mk-node 2 empty empty) empty))` ⇒ `(list 1 empty (list 2 empty empty))`",
+   "tags": [
+    "binary tree"
+   ],
+   "preamble": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define example-bt\n  (mk-node 5 (mk-node 1 empty empty)\n             (mk-node 6 empty (mk-node 14 empty empty))))",
+   "starter": ";; mirror: BT -> BT\n(define (mirror bt)\n  ...)",
+   "tests": [
+    [
+     "(mirror empty)",
+     "empty"
+    ],
+    [
+     "(mirror (mk-node 7 empty empty))",
+     "(mk-node 7 empty empty)"
+    ],
+    [
+     "(mirror (mk-node 1 (mk-node 2 empty empty) empty))",
+     "(list 1 empty (list 2 empty empty))"
+    ],
+    [
+     "(mirror example-bt)",
+     "(mk-node 5 (mk-node 6 (mk-node 14 empty empty) empty) (mk-node 1 empty empty))"
+    ],
+    [
+     "(mirror (mk-node 1 empty (mk-node 2 empty (mk-node 3 empty empty))))",
+     "(mk-node 1 (mk-node 2 (mk-node 3 empty empty) empty) empty)"
+    ],
+    [
+     "(mirror (mirror example-bt))",
+     "example-bt"
+    ]
+   ],
+   "solution": "(define (mirror bt)\n  (cond [(empty? bt) empty]\n        [else (mk-node (get-label bt)\n                       (mirror (get-right bt))\n                       (mirror (get-left bt)))]))"
+  },
+  {
+   "id": "L13-count-leaves",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "count-leaves",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Helpers, `example-bt`, `example-bt2` are given. Write `(count-leaves bt)`: number of nodes whose children are **both** empty.\n\n`(count-leaves example-bt)` ⇒ `2`",
+   "tags": [
+    "binary tree"
+   ],
+   "preamble": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define example-bt\n  (mk-node 5 (mk-node 1 empty empty)\n             (mk-node 6 empty (mk-node 14 empty empty))))\n(define example-bt2\n  (mk-node 6\n           (mk-node 3 (mk-node 2 empty empty) (mk-node 45 empty empty))\n           (mk-node 10 empty\n                    (mk-node 3 (mk-node 9 empty empty) (mk-node 5 empty empty)))))",
+   "starter": ";; count-leaves: BT -> Nat\n(define (count-leaves bt)\n  ...)",
+   "tests": [
+    [
+     "(count-leaves empty)",
+     "0"
+    ],
+    [
+     "(count-leaves (mk-node 7 empty empty))",
+     "1"
+    ],
+    [
+     "(count-leaves example-bt)",
+     "2"
+    ],
+    [
+     "(count-leaves example-bt2)",
+     "4"
+    ],
+    [
+     "(count-leaves (mk-node 1 empty (mk-node 2 empty (mk-node 3 empty empty))))",
+     "1"
+    ]
+   ],
+   "solution": "(define (count-leaves bt)\n  (cond [(empty? bt) 0]\n        [(and (empty? (get-left bt)) (empty? (get-right bt))) 1]\n        [else (+ (count-leaves (get-left bt)) (count-leaves (get-right bt)))]))"
+  },
+  {
+   "id": "L13-inorder",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "in-order list",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Helpers, `example-bt`, `example-bt2` are given. Write `(inorder bt)`: all labels in **in-order** (left subtree, node, right subtree). For a BST this is sorted.\n\n`(inorder example-bt)` ⇒ `(list 1 5 6 14)`",
+   "tags": [
+    "binary tree"
+   ],
+   "preamble": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define example-bt\n  (mk-node 5 (mk-node 1 empty empty)\n             (mk-node 6 empty (mk-node 14 empty empty))))\n(define example-bt2\n  (mk-node 6\n           (mk-node 3 (mk-node 2 empty empty) (mk-node 45 empty empty))\n           (mk-node 10 empty\n                    (mk-node 3 (mk-node 9 empty empty) (mk-node 5 empty empty)))))",
+   "starter": ";; inorder: BT -> (listof Any)\n(define (inorder bt)\n  ...)",
+   "tests": [
+    [
+     "(inorder empty)",
+     "empty"
+    ],
+    [
+     "(inorder example-bt)",
+     "(list 1 5 6 14)"
+    ],
+    [
+     "(inorder example-bt2)",
+     "(list 2 3 45 6 10 9 3 5)"
+    ],
+    [
+     "(inorder (mk-node 7 empty empty))",
+     "(list 7)"
+    ],
+    [
+     "(inorder (mk-node 1 empty (mk-node 2 empty (mk-node 3 empty empty))))",
+     "(list 1 2 3)"
+    ],
+    [
+     "(inorder (mk-node 'b (mk-node 'a empty empty) (mk-node 'c empty empty)))",
+     "(list 'a 'b 'c)"
+    ]
+   ],
+   "solution": "(define (inorder bt)\n  (cond [(empty? bt) empty]\n        [else (append (inorder (get-left bt))\n                      (cons (get-label bt) (inorder (get-right bt))))]))"
+  },
+  {
+   "id": "L13-bst-add",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "bst-add",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Helpers, `example-bt` (a BST) and `bst7` are given. Write `(bst-add n bst)`: insert `n` as a new leaf in the correct place; if `n` is already present, produce `bst` unchanged.\n\n`(bst-add 3 empty)` ⇒ `(list 3 empty empty)`",
+   "hint": "Rebuild every node on the path with mk-node; untouched subtrees are reused.",
+   "tags": [
+    "BST"
+   ],
+   "preamble": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define example-bt\n  (mk-node 5 (mk-node 1 empty empty)\n             (mk-node 6 empty (mk-node 14 empty empty))))\n(define bst7\n  (mk-node 8 (mk-node 4 (mk-node 2 empty empty) (mk-node 6 empty empty))\n             (mk-node 12 (mk-node 10 empty empty) (mk-node 14 empty empty))))",
+   "starter": ";; bst-add: Nat BST -> BST\n(define (bst-add n bst)\n  ...)",
+   "tests": [
+    [
+     "(bst-add 3 empty)",
+     "(list 3 empty empty)"
+    ],
+    [
+     "(bst-add 10 example-bt)",
+     "(list 5 (list 1 empty empty) (list 6 empty (list 14 (list 10 empty empty) empty)))"
+    ],
+    [
+     "(bst-add 6 example-bt)",
+     "example-bt"
+    ],
+    [
+     "(bst-add 0 example-bt)",
+     "(mk-node 5 (mk-node 1 (mk-node 0 empty empty) empty) (mk-node 6 empty (mk-node 14 empty empty)))"
+    ],
+    [
+     "(bst-add 7 bst7)",
+     "(mk-node 8 (mk-node 4 (mk-node 2 empty empty) (mk-node 6 empty (mk-node 7 empty empty))) (mk-node 12 (mk-node 10 empty empty) (mk-node 14 empty empty)))"
+    ]
+   ],
+   "solution": "(define (bst-add n bst)\n  (cond [(empty? bst) (mk-node n empty empty)]\n        [(= (get-label bst) n) bst]\n        [(> (get-label bst) n)\n         (mk-node (get-label bst) (bst-add n (get-left bst)) (get-right bst))]\n        [else (mk-node (get-label bst) (get-left bst) (bst-add n (get-right bst)))]))"
+  },
+  {
+   "id": "L13-at-depth",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "labels at depth",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Helpers, `example-bt`, `example-bt2` are given. Write `(at-depth k bt)`: labels of all nodes at depth `k` (root is depth 0), left to right.\n\n`(at-depth 1 example-bt)` ⇒ `(list 1 6)`",
+   "tags": [
+    "binary tree"
+   ],
+   "preamble": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define example-bt\n  (mk-node 5 (mk-node 1 empty empty)\n             (mk-node 6 empty (mk-node 14 empty empty))))\n(define example-bt2\n  (mk-node 6\n           (mk-node 3 (mk-node 2 empty empty) (mk-node 45 empty empty))\n           (mk-node 10 empty\n                    (mk-node 3 (mk-node 9 empty empty) (mk-node 5 empty empty)))))",
+   "starter": ";; at-depth: Nat BT -> (listof Any)\n(define (at-depth k bt)\n  ...)",
+   "tests": [
+    [
+     "(at-depth 0 example-bt)",
+     "(list 5)"
+    ],
+    [
+     "(at-depth 1 example-bt)",
+     "(list 1 6)"
+    ],
+    [
+     "(at-depth 2 example-bt)",
+     "(list 14)"
+    ],
+    [
+     "(at-depth 3 example-bt)",
+     "empty"
+    ],
+    [
+     "(at-depth 0 empty)",
+     "empty"
+    ],
+    [
+     "(at-depth 2 example-bt2)",
+     "(list 2 45 3)"
+    ],
+    [
+     "(at-depth 3 example-bt2)",
+     "(list 9 5)"
+    ]
+   ],
+   "solution": "(define (at-depth k bt)\n  (cond [(empty? bt) empty]\n        [(zero? k) (list (get-label bt))]\n        [else (append (at-depth (sub1 k) (get-left bt))\n                      (at-depth (sub1 k) (get-right bt)))]))"
+  },
+  {
+   "id": "L13-bst-path",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "bst-path",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Helpers, `example-bt` (a BST) and `bst7` are given. Write `(bst-path n bst)`: the moves `'left`/`'right` from the root to `n`, ending in `'found`; `empty` if `n` is absent (no partial path!). Use the BST property.\n\n`(bst-path 14 example-bt)` ⇒ `(list 'right 'right 'found)`",
+   "hint": "Only cons a direction onto a non-empty result.",
+   "tags": [
+    "BST"
+   ],
+   "preamble": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define example-bt\n  (mk-node 5 (mk-node 1 empty empty)\n             (mk-node 6 empty (mk-node 14 empty empty))))\n(define bst7\n  (mk-node 8 (mk-node 4 (mk-node 2 empty empty) (mk-node 6 empty empty))\n             (mk-node 12 (mk-node 10 empty empty) (mk-node 14 empty empty))))",
+   "starter": ";; bst-path: Nat BST -> (listof Sym)\n(define (bst-path n bst)\n  ...)",
+   "tests": [
+    [
+     "(bst-path 5 example-bt)",
+     "(list 'found)"
+    ],
+    [
+     "(bst-path 14 example-bt)",
+     "(list 'right 'right 'found)"
+    ],
+    [
+     "(bst-path 1 example-bt)",
+     "(list 'left 'found)"
+    ],
+    [
+     "(bst-path 8 example-bt)",
+     "empty"
+    ],
+    [
+     "(bst-path 10 bst7)",
+     "(list 'right 'left 'found)"
+    ],
+    [
+     "(bst-path 7 bst7)",
+     "empty"
+    ],
+    [
+     "(bst-path 3 empty)",
+     "empty"
+    ]
+   ],
+   "solution": "(define (prepend-if-found dir path)\n  (cond [(empty? path) empty]\n        [else (cons dir path)]))\n(define (bst-path n bst)\n  (cond [(empty? bst) empty]\n        [(= n (get-label bst)) (list 'found)]\n        [(< n (get-label bst)) (prepend-if-found 'left (bst-path n (get-left bst)))]\n        [else (prepend-if-found 'right (bst-path n (get-right bst)))]))"
+  },
+  {
+   "id": "L13-trending",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "trending?",
+   "src": "A07",
+   "diff": 2,
+   "prompt": "`BSongT` (a BST ordered by play count; each node holds `(list count titles)`) and `play-count-tree` are given. Write `(trending? title min t)`: `true` iff `title` is in the tree with play count ≥ `min`.\n\n`(trending? \"Thunder\" 1000 play-count-tree)` ⇒ `true`",
+   "hint": "The tree is ordered by count, not title — you must search both subtrees for a title.",
+   "tags": [
+    "BST"
+   ],
+   "preamble": ";; A Label is a (list Nat (listof Str))        ; (list play-count titles)\n;; A BSongT is one of: empty, (list Label BSongT BSongT)\n;; Requires: play count > every count in left subtree, < every count in right subtree\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define play-count-tree\n  (mk-node (list 1000 (list \"Moonlight\"))\n           (mk-node (list 500 (list \"Sunrise\" \"Dawn\")) empty empty)\n           (mk-node (list 1500 (list \"Thunder\")) empty\n                    (mk-node (list 2000 (list \"Storm\")) empty empty))))",
+   "starter": ";; trending?: Str Nat BSongT -> Bool\n(define (trending? title min t)\n  ...)",
+   "tests": [
+    [
+     "(trending? \"Thunder\" 1000 play-count-tree)",
+     "true"
+    ],
+    [
+     "(trending? \"Sunrise\" 1000 play-count-tree)",
+     "false"
+    ],
+    [
+     "(trending? \"Eclipse\" 700 play-count-tree)",
+     "false"
+    ],
+    [
+     "(trending? \"Dawn\" 500 play-count-tree)",
+     "true"
+    ],
+    [
+     "(trending? \"Storm\" 2000 play-count-tree)",
+     "true"
+    ],
+    [
+     "(trending? \"Moonlight\" 1001 play-count-tree)",
+     "false"
+    ],
+    [
+     "(trending? \"Storm\" 0 empty)",
+     "false"
+    ]
+   ],
+   "solution": "(define (str-in? s los)\n  (cond [(empty? los) false]\n        [(string=? s (first los)) true]\n        [else (str-in? s (rest los))]))\n(define (trending? title min t)\n  (cond [(empty? t) false]\n        [(str-in? title (second (get-label t))) (>= (first (get-label t)) min)]\n        [else (or (trending? title min (get-left t))\n                  (trending? title min (get-right t)))]))",
+   "forbid": [
+    "member?",
+    "member",
+    "equal?"
+   ]
+  },
+  {
+   "id": "L13-bstd-lookup",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "BST dictionary lookup",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "A `BSTD` node is `(list (list key value) left right)`, ordered by `string<?` on keys. Helpers and `dict` are given. Write `(bstd-lookup k d)`: the value for key `k`, or `empty`. Visit only one subtree per node.\n\n`(bstd-lookup \"p\" dict)` ⇒ `16`",
+   "tags": [
+    "BST",
+    "dictionary"
+   ],
+   "preamble": ";; A BSTD is one of: empty, (list (list Str Nat) BSTD BSTD)\n;; Requires: keys in left subtree string<? key string<? keys in right subtree\n(define (mk-node key value left right) (list (list key value) left right))\n(define (get-key d) (first (first d)))\n(define (get-val d) (second (first d)))\n(define (get-left d) (second d))\n(define (get-right d) (third d))\n(define dict\n  (mk-node \"m\" 13\n           (mk-node \"c\" 3 (mk-node \"a\" 1 empty empty) empty)\n           (mk-node \"t\" 20 (mk-node \"p\" 16 empty empty) (mk-node \"z\" 26 empty empty))))",
+   "starter": ";; bstd-lookup: Str BSTD -> (anyof Nat empty)\n(define (bstd-lookup k d)\n  ...)",
+   "tests": [
+    [
+     "(bstd-lookup \"m\" dict)",
+     "13"
+    ],
+    [
+     "(bstd-lookup \"a\" dict)",
+     "1"
+    ],
+    [
+     "(bstd-lookup \"p\" dict)",
+     "16"
+    ],
+    [
+     "(bstd-lookup \"z\" dict)",
+     "26"
+    ],
+    [
+     "(bstd-lookup \"q\" dict)",
+     "empty"
+    ],
+    [
+     "(bstd-lookup \"m\" empty)",
+     "empty"
+    ],
+    [
+     "(bstd-lookup \"M\" dict)",
+     "empty"
+    ]
+   ],
+   "solution": "(define (bstd-lookup k d)\n  (cond [(empty? d) empty]\n        [(string=? k (get-key d)) (get-val d)]\n        [(string<? k (get-key d)) (bstd-lookup k (get-left d))]\n        [else (bstd-lookup k (get-right d))]))"
+  },
+  {
+   "id": "L13-bt-path",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "bt-path",
+   "src": "slides",
+   "diff": 3,
+   "prompt": "Helpers and `example-bt2` (not ordered; has duplicate 3s) are given. Write `(bt-path n bt)`: list of `'left`/`'right` from the root to `n`, ending in `'found`; prefer the **leftmost** match (check the root, then the left subtree, then the right); `empty` if absent.\n\n`(bt-path 9 example-bt2)` ⇒ `(list 'right 'right 'left 'found)`",
+   "hint": "Decide the direction with a contains? helper before recurring.",
+   "tags": [
+    "binary tree"
+   ],
+   "preamble": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define example-bt2\n  (mk-node 6\n           (mk-node 3 (mk-node 2 empty empty) (mk-node 45 empty empty))\n           (mk-node 10 empty\n                    (mk-node 3 (mk-node 9 empty empty) (mk-node 5 empty empty)))))",
+   "starter": ";; bt-path: Num BT -> (listof Sym)\n(define (bt-path n bt)\n  ...)",
+   "tests": [
+    [
+     "(bt-path 2 example-bt2)",
+     "(list 'left 'left 'found)"
+    ],
+    [
+     "(bt-path 3 example-bt2)",
+     "(list 'left 'found)"
+    ],
+    [
+     "(bt-path 7 example-bt2)",
+     "empty"
+    ],
+    [
+     "(bt-path 9 example-bt2)",
+     "(list 'right 'right 'left 'found)"
+    ],
+    [
+     "(bt-path 999 empty)",
+     "empty"
+    ],
+    [
+     "(bt-path 6 example-bt2)",
+     "(list 'found)"
+    ],
+    [
+     "(bt-path 5 example-bt2)",
+     "(list 'right 'right 'right 'found)"
+    ]
+   ],
+   "solution": "(define (bt-contains? n bt)\n  (cond [(empty? bt) false]\n        [(= (get-label bt) n) true]\n        [else (or (bt-contains? n (get-left bt))\n                  (bt-contains? n (get-right bt)))]))\n(define (bt-path n bt)\n  (cond [(empty? bt) empty]\n        [(= (get-label bt) n) (list 'found)]\n        [(bt-contains? n (get-left bt)) (cons 'left (bt-path n (get-left bt)))]\n        [(bt-contains? n (get-right bt)) (cons 'right (bt-path n (get-right bt)))]\n        [else empty]))"
+  },
+  {
+   "id": "L13-depth",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "depth of label",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Helpers, `example-bt` and `bst7` are given. Write `(depth n bt)`: the depth of the node labelled `n` (root = 0), or `false` if absent. Labels are unique. Recurse into each subtree at most **once** per node.\n\n`(depth 14 example-bt)` ⇒ `2`",
+   "hint": "Helpers that pass false through avoid calling depth twice on the same subtree.",
+   "tags": [
+    "binary tree"
+   ],
+   "preamble": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define example-bt\n  (mk-node 5 (mk-node 1 empty empty)\n             (mk-node 6 empty (mk-node 14 empty empty))))\n(define bst7\n  (mk-node 8 (mk-node 4 (mk-node 2 empty empty) (mk-node 6 empty empty))\n             (mk-node 12 (mk-node 10 empty empty) (mk-node 14 empty empty))))",
+   "starter": ";; depth: Num BT -> (anyof Nat false)\n;; Requires: labels are unique numbers\n(define (depth n bt)\n  ...)",
+   "tests": [
+    [
+     "(depth 5 example-bt)",
+     "0"
+    ],
+    [
+     "(depth 14 example-bt)",
+     "2"
+    ],
+    [
+     "(depth 6 example-bt)",
+     "1"
+    ],
+    [
+     "(depth 99 example-bt)",
+     "false"
+    ],
+    [
+     "(depth 1 empty)",
+     "false"
+    ],
+    [
+     "(depth 6 bst7)",
+     "2"
+    ],
+    [
+     "(depth 3 (mk-node 1 empty (mk-node 2 empty (mk-node 3 empty empty))))",
+     "2"
+    ],
+    [
+     "(depth 1 example-bt)",
+     "1"
+    ]
+   ],
+   "solution": "(define (add1-or-false r)\n  (cond [(boolean? r) false]\n        [else (add1 r)]))\n(define (first-number a b)\n  (cond [(boolean? a) b]\n        [else a]))\n(define (depth n bt)\n  (cond [(empty? bt) false]\n        [(= (get-label bt) n) 0]\n        [else (add1-or-false (first-number (depth n (get-left bt))\n                                           (depth n (get-right bt))))]))"
+  },
+  {
+   "id": "L13-valid-bst",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "valid-bst?",
+   "src": "exam",
+   "diff": 3,
+   "prompt": "Helpers, `example-bt`, `bst7` are given. Write `(valid-bst? bt)` for a BT with `Nat` labels: `true` iff **every** label is > all labels in its left subtree and < all labels in its right subtree (so no duplicates).\n\n`(valid-bst? (mk-node 5 (mk-node 1 empty (mk-node 7 empty empty)) empty))` ⇒ `false`",
+   "hint": "Checking only each node's children is not enough. In-order of a valid BST is strictly increasing.",
+   "tags": [
+    "BST"
+   ],
+   "preamble": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define example-bt\n  (mk-node 5 (mk-node 1 empty empty)\n             (mk-node 6 empty (mk-node 14 empty empty))))\n(define bst7\n  (mk-node 8 (mk-node 4 (mk-node 2 empty empty) (mk-node 6 empty empty))\n             (mk-node 12 (mk-node 10 empty empty) (mk-node 14 empty empty))))",
+   "starter": ";; valid-bst?: BT -> Bool\n;; Requires: labels are Nat\n(define (valid-bst? bt)\n  ...)",
+   "tests": [
+    [
+     "(valid-bst? empty)",
+     "true"
+    ],
+    [
+     "(valid-bst? (mk-node 7 empty empty))",
+     "true"
+    ],
+    [
+     "(valid-bst? example-bt)",
+     "true"
+    ],
+    [
+     "(valid-bst? bst7)",
+     "true"
+    ],
+    [
+     "(valid-bst? (mk-node 5 (mk-node 14 empty empty) empty))",
+     "false"
+    ],
+    [
+     "(valid-bst? (mk-node 5 (mk-node 1 empty (mk-node 7 empty empty)) (mk-node 9 empty empty)))",
+     "false"
+    ],
+    [
+     "(valid-bst? (mk-node 5 (mk-node 5 empty empty) empty))",
+     "false"
+    ],
+    [
+     "(valid-bst? (mk-node 10 (mk-node 5 empty empty) (mk-node 15 (mk-node 6 empty empty) empty)))",
+     "false"
+    ]
+   ],
+   "solution": "(define (inorder bt)\n  (cond [(empty? bt) empty]\n        [else (append (inorder (get-left bt))\n                      (cons (get-label bt) (inorder (get-right bt))))]))\n(define (increasing? lon)\n  (cond [(or (empty? lon) (empty? (rest lon))) true]\n        [else (and (< (first lon) (second lon)) (increasing? (rest lon)))]))\n(define (valid-bst? bt)\n  (increasing? (inorder bt)))"
+  },
+  {
+   "id": "L13-add-song",
+   "lecture": 13,
+   "type": "code",
+   "lang": "bsl+",
+   "title": "add-song",
+   "src": "A07",
+   "diff": 3,
+   "prompt": "`BSongT` and helpers are given. Write `(add-song title count t)`: if a node with play count `count` exists, put `title` at the **front** of its list; otherwise insert a new node `(list count (list title))` in BST position.\n\n`(add-song \"First\" 100 empty)` ⇒ `(mk-node (list 100 (list \"First\")) empty empty)`",
+   "tags": [
+    "BST"
+   ],
+   "preamble": ";; A Label is a (list Nat (listof Str))        ; (list play-count titles)\n;; A BSongT is one of: empty, (list Label BSongT BSongT)\n;; Requires: play count > every count in left subtree, < every count in right subtree\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define library1\n  (mk-node (list 1000 (list \"Moonlight\"))\n           (mk-node (list 500 (list \"Sunrise\")) empty empty)\n           (mk-node (list 1500 (list \"Thunder\")) empty empty)))",
+   "starter": ";; add-song: Str Nat BSongT -> BSongT\n;; Requires: title is not already in t\n(define (add-song title count t)\n  ...)",
+   "tests": [
+    [
+     "(add-song \"First\" 100 empty)",
+     "(mk-node (list 100 (list \"First\")) empty empty)"
+    ],
+    [
+     "(add-song \"Twilight\" 1000 library1)",
+     "(mk-node (list 1000 (list \"Twilight\" \"Moonlight\")) (mk-node (list 500 (list \"Sunrise\")) empty empty) (mk-node (list 1500 (list \"Thunder\")) empty empty))"
+    ],
+    [
+     "(add-song \"Rainbow\" 750 library1)",
+     "(mk-node (list 1000 (list \"Moonlight\")) (mk-node (list 500 (list \"Sunrise\")) empty (mk-node (list 750 (list \"Rainbow\")) empty empty)) (mk-node (list 1500 (list \"Thunder\")) empty empty))"
+    ],
+    [
+     "(add-song \"Hail\" 1500 library1)",
+     "(mk-node (list 1000 (list \"Moonlight\")) (mk-node (list 500 (list \"Sunrise\")) empty empty) (mk-node (list 1500 (list \"Hail\" \"Thunder\")) empty empty))"
+    ],
+    [
+     "(add-song \"Quiet\" 1 library1)",
+     "(mk-node (list 1000 (list \"Moonlight\")) (mk-node (list 500 (list \"Sunrise\")) (mk-node (list 1 (list \"Quiet\")) empty empty) empty) (mk-node (list 1500 (list \"Thunder\")) empty empty))"
+    ]
+   ],
+   "solution": "(define (add-song title count t)\n  (cond [(empty? t) (mk-node (list count (list title)) empty empty)]\n        [(= count (first (get-label t)))\n         (mk-node (list count (cons title (second (get-label t))))\n                  (get-left t) (get-right t))]\n        [(< count (first (get-label t)))\n         (mk-node (get-label t) (add-song title count (get-left t)) (get-right t))]\n        [else (mk-node (get-label t) (get-left t) (add-song title count (get-right t)))]))"
+  },
+  {
+   "id": "L13-pred-get-right",
+   "lecture": 13,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "selectors",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "setup": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define example-bt\n  (mk-node 5 (mk-node 1 empty empty)\n             (mk-node 6 empty (mk-node 14 empty empty))))\n(define example-bt2\n  (mk-node 6\n           (mk-node 3 (mk-node 2 empty empty) (mk-node 45 empty empty))\n           (mk-node 10 empty\n                    (mk-node 3 (mk-node 9 empty empty) (mk-node 5 empty empty)))))",
+   "expr": "(get-label (get-right example-bt))"
+  },
+  {
+   "id": "L13-pred-mk-node",
+   "lecture": 13,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "mk-node value",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "setup": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))",
+   "expr": "(mk-node 3 empty (mk-node 4 empty empty))"
+  },
+  {
+   "id": "L13-pred-empty-selector",
+   "lecture": 13,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "selector on empty",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "hint": "get-label is first; what is (first empty)?",
+   "setup": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define example-bt\n  (mk-node 5 (mk-node 1 empty empty)\n             (mk-node 6 empty (mk-node 14 empty empty))))\n(define example-bt2\n  (mk-node 6\n           (mk-node 3 (mk-node 2 empty empty) (mk-node 45 empty empty))\n           (mk-node 10 empty\n                    (mk-node 3 (mk-node 9 empty empty) (mk-node 5 empty empty)))))",
+   "expr": "(get-label (get-left (get-left example-bt)))"
+  },
+  {
+   "id": "L13-pred-bt-path",
+   "lecture": 13,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "bt-path leftmost",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "setup": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define example-bt\n  (mk-node 5 (mk-node 1 empty empty)\n             (mk-node 6 empty (mk-node 14 empty empty))))\n(define example-bt2\n  (mk-node 6\n           (mk-node 3 (mk-node 2 empty empty) (mk-node 45 empty empty))\n           (mk-node 10 empty\n                    (mk-node 3 (mk-node 9 empty empty) (mk-node 5 empty empty)))))\n(define (bt-contains? n bt)\n  (cond [(empty? bt) false]\n        [(= (get-label bt) n) true]\n        [else (or (bt-contains? n (get-left bt)) (bt-contains? n (get-right bt)))]))\n(define (bt-path n bt)\n  (cond [(empty? bt) empty]\n        [(= (get-label bt) n) (list 'found)]\n        [(bt-contains? n (get-left bt)) (cons 'left (bt-path n (get-left bt)))]\n        [(bt-contains? n (get-right bt)) (cons 'right (bt-path n (get-right bt)))]\n        [else empty]))",
+   "expr": "(bt-path 3 example-bt2)"
+  },
+  {
+   "id": "L13-pred-bst-add-chain",
+   "lecture": 13,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "bst-add chain",
+   "src": "slides",
+   "diff": 3,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "hint": "Innermost call first: 2 is inserted first and becomes the root.",
+   "setup": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define (bst-add n bst)\n  (cond [(empty? bst) (mk-node n empty empty)]\n        [(= (get-label bst) n) bst]\n        [(> (get-label bst) n)\n         (mk-node (get-label bst) (bst-add n (get-left bst)) (get-right bst))]\n        [else (mk-node (get-label bst) (get-left bst) (bst-add n (get-right bst)))]))",
+   "expr": "(bst-add 3 (bst-add 1 (bst-add 2 empty)))"
+  },
+  {
+   "id": "L13-pred-bst-add-order",
+   "lecture": 13,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "insertion order",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "hint": "Sorted insertions build a 'stick'.",
+   "setup": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define (bst-add n bst)\n  (cond [(empty? bst) (mk-node n empty empty)]\n        [(= (get-label bst) n) bst]\n        [(> (get-label bst) n)\n         (mk-node (get-label bst) (bst-add n (get-left bst)) (get-right bst))]\n        [else (mk-node (get-label bst) (get-left bst) (bst-add n (get-right bst)))]))",
+   "expr": "(bst-add 3 (bst-add 2 (bst-add 1 empty)))"
+  },
+  {
+   "id": "L13-pred-invalid-bst",
+   "lecture": 13,
+   "type": "predict",
+   "lang": "bsl+",
+   "title": "search a non-BST",
+   "src": "original",
+   "diff": 3,
+   "prompt": "Value? (Type `error` if it errors.)",
+   "hint": "bst-contains? trusts the ordering property.",
+   "setup": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define (bst-contains? n bst)\n  (cond [(empty? bst) false]\n        [(= (get-label bst) n) true]\n        [(> (get-label bst) n) (bst-contains? n (get-left bst))]\n        [else (bst-contains? n (get-right bst))]))",
+   "expr": "(bst-contains? 14 (mk-node 5 (mk-node 14 empty empty) empty))"
+  },
+  {
+   "id": "L13-step-selectors",
+   "lecture": 13,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "selectors",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Show each substitution step.",
+   "setup": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))",
+   "expr": "(get-label (get-right (mk-node 5 empty (mk-node 6 empty empty))))"
+  },
+  {
+   "id": "L13-step-count-leaf",
+   "lecture": 13,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "count-nodes leaf",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Show each substitution step.",
+   "setup": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define (count-nodes bt)\n  (cond [(empty? bt) 0]\n        [else (+ 1 (count-nodes (get-left bt)) (count-nodes (get-right bt)))]))",
+   "expr": "(count-nodes (list 7 empty empty))"
+  },
+  {
+   "id": "L13-step-bst-contains",
+   "lecture": 13,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "bst-contains? trace",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Show each substitution step.",
+   "setup": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define (bst-contains? n bst)\n  (cond [(empty? bst) false]\n        [(= (get-label bst) n) true]\n        [(> (get-label bst) n) (bst-contains? n (get-left bst))]\n        [else (bst-contains? n (get-right bst))]))",
+   "expr": "(bst-contains? 6 (list 5 empty (list 6 empty empty)))"
+  },
+  {
+   "id": "L13-step-bst-add",
+   "lecture": 13,
+   "type": "step",
+   "lang": "bsl+",
+   "title": "bst-add trace",
+   "src": "slides",
+   "diff": 3,
+   "prompt": "Show each substitution step.",
+   "setup": ";; A BT is one of: empty, (list Any BT BT)\n(define (mk-node label left right) (list label left right))\n(define (get-label bt) (first bt))\n(define (get-left bt) (second bt))\n(define (get-right bt) (third bt))\n(define (bst-add n bst)\n  (cond [(empty? bst) (mk-node n empty empty)]\n        [(= (get-label bst) n) bst]\n        [(> (get-label bst) n)\n         (mk-node (get-label bst) (bst-add n (get-left bst)) (get-right bst))]\n        [else (mk-node (get-label bst) (get-left bst) (bst-add n (get-right bst)))]))",
+   "expr": "(bst-add 3 (list 5 empty empty))"
+  },
+  {
+   "id": "L13-mcq-requires",
+   "lecture": 13,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "BST Requires",
+   "src": "post-mortem",
+   "diff": 2,
+   "prompt": "Complete the data definition `;; A BST is one of: empty, (list Nat BST BST)` — which Requires line is correct?",
+   "choices": [
+    ";; Requires: label > every label in the left subtree and < every label in the right subtree",
+    ";; Requires: label > the left child's label and < the right child's label",
+    ";; Requires: it is a binary search tree",
+    ";; Requires: labels are unique"
+   ],
+   "answer": 0,
+   "explain": "Children-only is too weak (a grandchild can violate it); A07 post-mortem: say more than \"it's a BST\"."
+  },
+  {
+   "id": "L13-mcq-bst-time",
+   "lecture": 13,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "BST search time",
+   "src": "slides",
+   "diff": 2,
+   "prompt": "Worst-case running time of `bst-contains?` on an arbitrary BST with n nodes?",
+   "choices": [
+    "O(1)",
+    "O(log n)",
+    "O(n)",
+    "O(n log n)",
+    "O(n^2)"
+   ],
+   "answer": 2,
+   "explain": "An unbalanced BST (e.g. inserted in sorted order) is a 'stick' — searching it is linear. O(log n) needs a balanced/complete tree."
+  },
+  {
+   "id": "L13-mcq-which-bst",
+   "lecture": 13,
+   "type": "mcq",
+   "lang": "bsl+",
+   "title": "which is a BST",
+   "src": "original",
+   "diff": 2,
+   "prompt": "Which of these is a valid BST?",
+   "choices": [
+    "(mk-node 5 (mk-node 3 empty (mk-node 6 empty empty)) (mk-node 8 empty empty))",
+    "(mk-node 5 (mk-node 3 (mk-node 1 empty empty) (mk-node 4 empty empty)) (mk-node 8 (mk-node 7 empty empty) empty))",
+    "(mk-node 5 (mk-node 5 empty empty) (mk-node 8 empty empty))",
+    "(mk-node 5 (mk-node 8 empty empty) (mk-node 3 empty empty))"
+   ],
+   "answer": 1,
+   "explain": "Option 1 has 6 in 5's left subtree; option 3 duplicates 5; option 4 is reversed."
+  },
+  {
+   "id": "L13-contract-bt-path",
+   "lecture": 13,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "contract: bt-path",
+   "src": "slides",
+   "diff": 1,
+   "prompt": "Contract for `(bt-path n bt)` (number label, binary tree; produces a list of `'left`/`'right` ending in `'found`, or `empty`)?",
+   "accept": [
+    "bt-path: Num BT -> (listof Sym)",
+    "bt-path: Num BT -> (listof (anyof 'left 'right 'found))"
+   ],
+   "explain": "A list of symbols. The slides use (listof (anyof 'left 'right 'found))."
+  },
+  {
+   "id": "L13-contract-trending",
+   "lecture": 13,
+   "type": "text",
+   "lang": "bsl+",
+   "title": "contract: trending?",
+   "src": "post-mortem",
+   "diff": 2,
+   "prompt": "Contract for `(trending? title min t)` where `t` is a `BSongT` and `min` is a minimum play count?",
+   "accept": [
+    "trending?: Str Nat BSongT -> Bool"
+   ],
+   "explain": "A07 post-mortem: write Str (not String) and the exact type name BSongT (not Tree/BST)."
+  }
+ ]
+}
