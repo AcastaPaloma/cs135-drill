@@ -1,0 +1,120 @@
+:root {
+  --bg: #0c0c0c;
+  --bg2: #141414;
+  --line: #262626;
+  --fg: #f4f4f4;
+  --dim: #8a8a8a;
+  --faint: #7a7a7a;
+  --ok: #9fd3a8;
+  --bad: #e39a9a;
+  --serif: "Times New Roman", Times, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+  --code-size: 13.5px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font-family: var(--serif); font-size: 18px; }
+body { display: flex; flex-direction: column; overflow: hidden; }
+button, select, input { font-family: var(--serif); font-size: 16px; color: var(--fg); }
+a { color: var(--fg); }
+::selection { background: #3a3a3a; }
+
+/* top bar */
+#bar { display: flex; align-items: center; gap: 22px; padding: 10px 22px; border-bottom: 1px solid var(--line); flex: none; }
+#bar .brand { font-style: italic; letter-spacing: .02em; }
+#bar .tab { background: none; border: 0; padding: 0; color: var(--dim); cursor: pointer; }
+#bar .tab.on { color: var(--fg); text-decoration: underline; text-underline-offset: 5px; }
+#bar .grow { flex: 1; }
+#bar select { background: var(--bg); border: 0; border-bottom: 1px solid var(--line); padding: 1px 2px; cursor: pointer; }
+#bar .types { display: flex; gap: 12px; }
+#bar .types button { background: none; border: 0; padding: 0; color: var(--faint); cursor: pointer; }
+#bar .types button.on { color: var(--fg); }
+#bar .stat { color: var(--dim); font-size: 15px; }
+
+/* split */
+#main { flex: 1; display: flex; min-height: 0; }
+#left { width: 42%; min-width: 320px; padding: 34px 40px 60px; overflow-y: auto; border-right: 1px solid var(--line); }
+#right { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+.meta { color: var(--dim); font-size: 15px; display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.meta .link { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--faint); }
+.meta .dots { letter-spacing: 2px; }
+h1.qt { font-weight: normal; font-size: 30px; margin: 10px 0 18px; }
+.prompt { line-height: 1.5; }
+.prompt p { margin: 0 0 12px; }
+.label { color: var(--dim); font-size: 14px; text-transform: lowercase; letter-spacing: .06em; margin: 22px 0 6px; }
+.after { margin-top: 26px; display: flex; gap: 18px; color: var(--dim); font-size: 15px; }
+.after span { cursor: pointer; }
+.after span:hover { color: var(--fg); }
+.reveal { margin-top: 14px; }
+
+/* markdown */
+.md h1 { font-weight: normal; font-size: 30px; margin: 0 0 14px; }
+.md h2 { font-weight: normal; font-style: italic; font-size: 21px; margin: 26px 0 8px; }
+.md h3 { font-weight: normal; font-size: 18px; text-decoration: underline; margin: 18px 0 6px; }
+.md ul, .md ol { margin: 6px 0 12px; padding-left: 22px; line-height: 1.5; }
+.md li { margin: 3px 0; }
+.md p { line-height: 1.5; margin: 0 0 12px; }
+.md table { border-collapse: collapse; margin: 8px 0 14px; font-size: 16px; }
+.md td, .md th { border-bottom: 1px solid var(--line); padding: 4px 14px 4px 0; text-align: left; vertical-align: top; }
+.md th { font-weight: normal; color: var(--dim); }
+code { font-family: var(--mono); font-size: 0.82em; background: var(--bg2); padding: 1px 4px; border-radius: 3px; }
+pre.code { font-family: var(--mono); font-size: var(--code-size); line-height: 1.5; background: var(--bg2); padding: 12px 14px; margin: 8px 0 14px; overflow-x: auto; border-radius: 4px; white-space: pre; }
+pre.code code { background: none; padding: 0; font-size: inherit; }
+
+/* syntax */
+.k { color: #ffffff; font-weight: 600; }
+.c { color: #808080; font-style: italic; }
+.s { color: #c9c9b0; }
+.n { color: #b9cde0; }
+.q { color: #d9b9d9; }
+.p { color: #8a8a8a; }
+.pm { background: #3a3a3a; color: #fff; border-radius: 2px; }
+
+/* editor */
+#edwrap { flex: 1; min-height: 0; position: relative; }
+.editor { position: absolute; inset: 0; overflow: hidden; }
+.editor pre, .editor textarea {
+  position: absolute; inset: 0; margin: 0; border: 0; padding: 26px 28px 40px 64px;
+  font-family: var(--mono); font-size: var(--code-size); line-height: 1.55; tab-size: 2;
+  white-space: pre; overflow: auto; letter-spacing: 0; word-wrap: normal;
+}
+.editor pre { color: #dcdcdc; pointer-events: none; }
+.editor textarea { background: transparent; color: transparent; caret-color: #fff; resize: none; outline: none; }
+.editor .gutter { position: absolute; top: 0; left: 0; width: 48px; padding-top: 26px; text-align: right; color: #5c5c5c;
+  font-family: var(--mono); font-size: 12px; line-height: calc(var(--code-size) * 1.55); pointer-events: none; overflow: hidden; }
+.editor textarea::placeholder { color: #707070; }
+
+/* run bar + results */
+#runbar { display: flex; align-items: center; gap: 18px; padding: 10px 28px; border-top: 1px solid var(--line); flex: none; }
+#runbar button { background: none; border: 1px solid #3a3a3a; padding: 5px 16px; cursor: pointer; border-radius: 2px; }
+#runbar button:hover { border-color: var(--fg); }
+#runbar .keys { color: var(--faint); font-size: 14px; }
+#runbar .verdict { margin-left: auto; font-size: 17px; }
+.ok { color: var(--ok); }
+.bad { color: var(--bad); }
+#results { max-height: 38%; overflow-y: auto; padding: 0 28px 18px; flex: none; }
+#results:empty { display: none; }
+.res { font-family: var(--mono); font-size: 12.5px; line-height: 1.55; margin: 6px 0; white-space: pre-wrap; }
+.res .x { color: var(--bad); }
+.res .v { color: var(--ok); }
+.res .d { color: var(--dim); }
+.res-h { color: var(--dim); font-size: 14px; margin: 14px 0 4px; }
+
+/* choices / text answer */
+#answer { flex: 1; overflow-y: auto; padding: 30px 32px; }
+.choice { padding: 9px 0; cursor: pointer; border-bottom: 1px solid var(--line); display: flex; gap: 14px; }
+.choice:hover { color: #fff; }
+.choice .ix { color: var(--faint); width: 18px; }
+.choice.right { color: var(--ok); }
+.choice.wrong { color: var(--bad); }
+.textans { width: 100%; background: transparent; border: 0; border-bottom: 1px solid #3a3a3a; padding: 8px 0; font-family: var(--mono); font-size: 15px; outline: none; }
+
+/* notes mode */
+#notesnav { width: 210px; padding: 30px 0 40px 24px; overflow-y: auto; border-right: 1px solid var(--line); flex: none; }
+#notesnav div { padding: 3px 0; color: var(--dim); cursor: pointer; font-size: 16px; }
+#notesnav div.on, #notesnav div:hover { color: var(--fg); }
+#notesbody { flex: 1; overflow-y: auto; padding: 34px 56px 80px; max-width: 900px; }
+
+.hidden { display: none !important; }
+.muted { color: var(--dim); }
+.empty { color: var(--dim); padding: 60px; }

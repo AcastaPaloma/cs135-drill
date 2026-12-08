@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>cs135 drill</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bar">
+  <span class="brand">cs135</span>
+  <button class="tab on" data-mode="drill">drill</button>
+  <button class="tab" data-mode="notes">notes</button>
+  <span class="range">L <select id="from"></select> → <select id="to"></select></span>
+  <span class="types" id="types"></span>
+  <span class="grow"></span>
+  <span class="stat" id="stat"></span>
+</div>
+
+<div id="main">
+  <!-- drill -->
+  <div id="left"></div>
+  <div id="right">
+    <div id="edwrap"></div>
+    <div id="answer" class="hidden"></div>
+    <div id="runbar">
+      <button id="run">run</button>
+      <button id="next">next</button>
+      <span class="keys">⌘↵ run · ⌘↵ again for next · ⌥N skip · tab indents</span>
+      <span class="verdict" id="verdict"></span>
+    </div>
+    <div id="results"></div>
+  </div>
+  <!-- notes -->
+  <div id="notesnav" class="hidden"></div>
+  <div id="notesbody" class="md hidden"></div>
+</div>
+
+<script src="editor.js"></script>
+<script src="md.js"></script>
+<script src="gen.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
